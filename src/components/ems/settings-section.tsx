@@ -1,11 +1,11 @@
 'use client'
 
 import React from 'react'
-import { useAppStore } from '@/store/app-store'
+import { useAppStore, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
 import {
   Sun, Moon, Type, Palette, BarChart3, Trash2, Download,
   Info, Shield, Eye, Volume2, AlertTriangle, BookOpen,
-  ClipboardCheck, Heart
+  ClipboardCheck, Heart, Zap, Flame, Award, Target, RotateCcw
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { Progress } from '@/components/ui/progress'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +27,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useToast } from '@/hooks/use-toast'
 import { roadmapTopics } from '@/data/roadmap'
+import { BadgeDisplay, XPBar, GoalsTracker } from '@/components/ems/shared-components'
 
 export function SettingsSection() {
   const { settings, updateSettings, progress, resetProgress } = useAppStore()
@@ -39,6 +41,7 @@ export function SettingsSection() {
     : 0
   const totalSimulations = progress.completedSimulations.length
   const totalBookmarks = progress.bookmarks.length
+  const xpInfo = getXpForNextLevel(progress.xp)
 
   const accentColors = [
     { id: 'navy' as const, label: 'Navy Blue', color: '#1E3A5F' },
@@ -70,6 +73,42 @@ export function SettingsSection() {
 
   return (
     <div className="content-transition space-y-6">
+      {/* XP & Gamification Summary */}
+      <XPBar />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Card className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-800/30">
+          <CardContent className="p-4 text-center">
+            <Zap className="w-6 h-6 mx-auto text-amber-500 mb-1" />
+            <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{progress.xp}</p>
+            <p className="text-xs text-muted-foreground">Total XP</p>
+            <p className="text-[10px] text-amber-500">Level {getLevelFromXp(progress.xp)}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-orange-50/50 dark:bg-orange-950/20 border-orange-200/50 dark:border-orange-800/30">
+          <CardContent className="p-4 text-center">
+            <Flame className="w-6 h-6 mx-auto text-orange-500 mb-1" />
+            <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{progress.streak}</p>
+            <p className="text-xs text-muted-foreground">Day Streak</p>
+            <p className="text-[10px] text-orange-500">Keep it going!</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-purple-50/50 dark:bg-purple-950/20 border-purple-200/50 dark:border-purple-800/30">
+          <CardContent className="p-4 text-center">
+            <Award className="w-6 h-6 mx-auto text-purple-500 mb-1" />
+            <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{progress.badges.length}/{BADGE_DEFINITIONS.length}</p>
+            <p className="text-xs text-muted-foreground">Badges</p>
+            <p className="text-[10px] text-purple-500">{BADGE_DEFINITIONS.length - progress.badges.length} to unlock</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Badges */}
+      <BadgeDisplay />
+
+      {/* Learning Goals */}
+      <GoalsTracker />
+
       {/* Appearance */}
       <Card>
         <CardHeader>
@@ -194,6 +233,22 @@ export function SettingsSection() {
 
           <Separator />
 
+          {/* XP Progress */}
+          <div>
+            <p className="text-sm font-medium mb-2">XP Progress</p>
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <Progress value={xpInfo.progress * 100} className="h-2.5 [&>div]:bg-gradient-to-r [&>div]:from-amber-400 [&>div]:to-amber-500" />
+              </div>
+              <span className="text-xs text-muted-foreground">{xpInfo.current}/{xpInfo.needed} XP</span>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-1">
+              Level {getLevelFromXp(progress.xp)} → Level {getLevelFromXp(progress.xp) + 1}
+            </p>
+          </div>
+
+          <Separator />
+
           {/* Recent quiz scores */}
           {progress.quizScores.length > 0 && (
             <div>
@@ -232,7 +287,7 @@ export function SettingsSection() {
                     Reset All Progress?
                   </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete all your study progress, quiz scores, bookmarks,
+                    This will permanently delete all your study progress, XP, badges, quiz scores, bookmarks,
                     and completed simulations. This action cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
@@ -299,6 +354,24 @@ export function SettingsSection() {
               }}
             />
           </div>
+
+          <Separator />
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <RotateCcw className="w-4 h-4" />
+              <div>
+                <p className="text-sm font-medium">Reduced Motion</p>
+                <p className="text-xs text-muted-foreground">Minimize animations and transitions</p>
+              </div>
+            </div>
+            <Switch
+              checked={settings.reducedMotion}
+              onCheckedChange={(checked) => {
+                updateSettings({ reducedMotion: checked })
+              }}
+            />
+          </div>
         </CardContent>
       </Card>
 
@@ -313,7 +386,7 @@ export function SettingsSection() {
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-ems-teal" />
             <span className="font-bold">EMS NCII TESDA Reviewer</span>
-            <Badge variant="outline" className="text-[10px]">v1.0.0</Badge>
+            <Badge variant="outline" className="text-[10px]">v2.0.0</Badge>
           </div>
 
           <p className="text-sm text-foreground/80">

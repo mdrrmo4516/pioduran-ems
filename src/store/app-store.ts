@@ -3,12 +3,41 @@ import { create } from 'zustand'
 export type Section = 'roadmap' | 'study' | 'visual' | 'assessment' | 'settings'
 export type SubSection = string
 
+export interface BadgeData {
+  id: string
+  title: string
+  description: string
+  icon: string
+  category: 'progress' | 'quiz' | 'simulation' | 'streak' | 'special'
+  unlockedAt?: string
+}
+
+export interface LearningGoal {
+  id: string
+  text: string
+  targetDate: string
+  completed: boolean
+}
+
 export interface ProgressData {
   readTopics: string[]
   quizScores: { date: string; score: number; total: number; category: string }[]
   completedSimulations: string[]
   bookmarks: string[]
   completedChecklists: Record<string, boolean[]>
+  // New gamification fields
+  xp: number
+  level: number
+  streak: number
+  lastStudyDate: string
+  badges: string[]
+  goals: LearningGoal[]
+  timeSpent: Record<string, number> // topicId -> seconds
+  diagnosticCompleted: boolean
+  diagnosticScores: Record<string, number> // category -> percentage
+  suggestedPath: string[]
+  onboarded: boolean
+  moduleQuizScores: Record<string, { score: number; total: number }> // topicId -> quiz result
 }
 
 export interface AppSettings {
@@ -17,6 +46,7 @@ export interface AppSettings {
   accentColor: 'navy' | 'teal' | 'red'
   highContrast: boolean
   textToSpeech: boolean
+  reducedMotion: boolean
 }
 
 interface AppState {
@@ -24,10 +54,12 @@ interface AppState {
   activeSection: Section
   activeSubSection: SubSection
   sidebarOpen: boolean
+  searchOpen: boolean
   setActiveSection: (section: Section) => void
   setActiveSubSection: (sub: SubSection) => void
   setSidebarOpen: (open: boolean) => void
   toggleSidebar: () => void
+  setSearchOpen: (open: boolean) => void
 
   // Progress
   progress: ProgressData
@@ -36,6 +68,15 @@ interface AppState {
   addCompletedSimulation: (id: string) => void
   toggleBookmark: (term: string) => void
   updateChecklist: (sceneId: string, index: number, checked: boolean) => void
+  addXp: (amount: number) => void
+  updateTimeSpent: (topicId: string, seconds: number) => void
+  setDiagnosticScores: (scores: Record<string, number>) => void
+  setOnboarded: () => void
+  addModuleQuizScore: (topicId: string, score: number, total: number) => void
+  addGoal: (text: string, targetDate: string) => void
+  toggleGoal: (id: string) => void
+  removeGoal: (id: string) => void
+  unlockBadge: (badgeId: string) => void
 
   // Settings
   settings: AppSettings
@@ -49,6 +90,18 @@ const defaultProgress: ProgressData = {
   completedSimulations: [],
   bookmarks: [],
   completedChecklists: {},
+  xp: 0,
+  level: 1,
+  streak: 0,
+  lastStudyDate: '',
+  badges: [],
+  goals: [],
+  timeSpent: {},
+  diagnosticCompleted: false,
+  diagnosticScores: {},
+  suggestedPath: [],
+  onboarded: false,
+  moduleQuizScores: {},
 }
 
 const defaultSettings: AppSettings = {
@@ -57,6 +110,47 @@ const defaultSettings: AppSettings = {
   accentColor: 'navy',
   highContrast: false,
   textToSpeech: false,
+  reducedMotion: false,
+}
+
+// Badge definitions
+export const BADGE_DEFINITIONS: BadgeData[] = [
+  { id: 'first-step', title: 'First Step', description: 'Read your first topic', icon: '👣', category: 'progress' },
+  { id: 'halfway', title: 'Halfway There', description: 'Complete 4 of 8 roadmap topics', icon: '🏁', category: 'progress' },
+  { id: 'roadmap-complete', title: 'Roadmap Master', description: 'Complete all 8 roadmap topics', icon: '🏆', category: 'progress' },
+  { id: 'quiz-novice', title: 'Quiz Novice', description: 'Complete your first quiz', icon: '📝', category: 'quiz' },
+  { id: 'quiz-ace', title: 'Quiz Ace', description: 'Score 90%+ on a quiz', icon: '⭐', category: 'quiz' },
+  { id: 'quiz-master', title: 'Quiz Master', description: 'Complete 5 quizzes', icon: '🧠', category: 'quiz' },
+  { id: 'sim-hero', title: 'Scenario Hero', description: 'Complete your first simulation', icon: '🦸', category: 'simulation' },
+  { id: 'sim-veteran', title: 'Scenario Veteran', description: 'Complete 5 simulations', icon: '🎖️', category: 'simulation' },
+  { id: 'streak-3', title: '3-Day Streak', description: 'Study 3 days in a row', icon: '🔥', category: 'streak' },
+  { id: 'streak-7', title: '7-Day Streak', description: 'Study 7 days in a row', icon: '🔥', category: 'streak' },
+  { id: 'streak-30', title: '30-Day Streak', description: 'Study 30 days in a row', icon: '💎', category: 'streak' },
+  { id: 'bookworm', title: 'Bookworm', description: 'Bookmark 10 terms', icon: '📚', category: 'special' },
+  { id: 'drug-expert', title: 'Drug Expert', description: 'Review all drug cards', icon: '💊', category: 'special' },
+  { id: 'diagnostic-done', title: 'Self-Aware', description: 'Complete the diagnostic assessment', icon: '🎯', category: 'special' },
+  { id: 'full-checklist', title: 'Assessment Ready', description: 'Complete a full assessment checklist', icon: '✅', category: 'special' },
+]
+
+export const XP_PER_ACTION = {
+  READ_TOPIC: 25,
+  QUIZ_COMPLETE: 30,
+  QUIZ_PERFECT: 50,
+  SIMULATION_COMPLETE: 40,
+  BOOKMARK: 5,
+  DAILY_LOGIN: 10,
+  MODULE_QUIZ: 15,
+}
+
+export function getLevelFromXp(xp: number): number {
+  return Math.floor(xp / 100) + 1
+}
+
+export function getXpForNextLevel(xp: number): { current: number; needed: number; progress: number } {
+  const level = getLevelFromXp(xp)
+  const currentLevelXp = (level - 1) * 100
+  const xpInLevel = xp - currentLevelXp
+  return { current: xpInLevel, needed: 100, progress: xpInLevel / 100 }
 }
 
 function loadFromStorage<T>(key: string, fallback: T): T {
@@ -78,10 +172,55 @@ function saveToStorage(key: string, value: unknown) {
   }
 }
 
+function checkStreak(lastStudyDate: string): { streak: number; lastDate: string } {
+  const today = new Date().toISOString().split('T')[0]
+  if (lastStudyDate === today) return { streak: 0, lastDate: today }
+
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]
+  if (lastStudyDate === yesterday) {
+    return { streak: 1, lastDate: today }
+  }
+  // Streak broken - reset to 1 for today
+  return { streak: 1, lastDate: today }
+}
+
+function checkAndUnlockBadges(progress: ProgressData): string[] {
+  const newBadges: string[] = []
+  const badges = progress.badges
+
+  const unlock = (id: string) => {
+    if (!badges.includes(id)) newBadges.push(id)
+  }
+
+  if (progress.readTopics.length >= 1) unlock('first-step')
+  if (progress.readTopics.length >= 4) unlock('halfway')
+  if (progress.readTopics.length >= 8) unlock('roadmap-complete')
+  if (progress.quizScores.length >= 1) unlock('quiz-novice')
+  if (progress.quizScores.some(q => (q.score / q.total) >= 0.9)) unlock('quiz-ace')
+  if (progress.quizScores.length >= 5) unlock('quiz-master')
+  if (progress.completedSimulations.length >= 1) unlock('sim-hero')
+  if (progress.completedSimulations.length >= 5) unlock('sim-veteran')
+  if (progress.streak >= 3) unlock('streak-3')
+  if (progress.streak >= 7) unlock('streak-7')
+  if (progress.streak >= 30) unlock('streak-30')
+  if (progress.bookmarks.length >= 10) unlock('bookworm')
+  if (progress.diagnosticCompleted) unlock('diagnostic-done')
+
+  // Check if any checklist is fully completed
+  const fullChecklist = Object.entries(progress.completedChecklists).some(([sceneId, checks]) => {
+    const scene = checks
+    return scene && scene.length > 0 && scene.every(c => c === true)
+  })
+  if (fullChecklist) unlock('full-checklist')
+
+  return newBadges
+}
+
 export const useAppStore = create<AppState>((set, get) => ({
   activeSection: 'roadmap',
   activeSubSection: '',
   sidebarOpen: false,
+  searchOpen: false,
 
   setActiveSection: (section) => {
     set({ activeSection: section, activeSubSection: '' })
@@ -91,40 +230,97 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+  setSearchOpen: (open) => set({ searchOpen: open }),
 
   progress: defaultProgress,
+
   markTopicRead: (topicId) => {
     const p = get().progress
     if (p.readTopics.includes(topicId)) return
-    const updated = { ...p, readTopics: [...p.readTopics, topicId] }
+    const today = new Date().toISOString().split('T')[0]
+    const { streak: streakAdd } = checkStreak(p.lastStudyDate)
+    const newStreak = p.lastStudyDate === today ? p.streak : p.streak + streakAdd
+    const newXp = p.xp + XP_PER_ACTION.READ_TOPIC
+
+    const updated = {
+      ...p,
+      readTopics: [...p.readTopics, topicId],
+      xp: newXp,
+      level: getLevelFromXp(newXp),
+      streak: newStreak,
+      lastStudyDate: today,
+    }
+    // Check badges
+    const newBadges = checkAndUnlockBadges(updated)
+    if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
   },
+
   addQuizScore: (score, total, category) => {
     const p = get().progress
+    const isPerfect = score === total
+    const xpGain = XP_PER_ACTION.QUIZ_COMPLETE + (isPerfect ? XP_PER_ACTION.QUIZ_PERFECT : 0)
+    const newXp = p.xp + xpGain
+    const today = new Date().toISOString().split('T')[0]
+    const { streak: streakAdd } = checkStreak(p.lastStudyDate)
+    const newStreak = p.lastStudyDate === today ? p.streak : p.streak + streakAdd
+
     const updated = {
       ...p,
       quizScores: [...p.quizScores, { date: new Date().toISOString(), score, total, category }],
+      xp: newXp,
+      level: getLevelFromXp(newXp),
+      streak: newStreak,
+      lastStudyDate: today,
     }
+    const newBadges = checkAndUnlockBadges(updated)
+    if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
   },
+
   addCompletedSimulation: (id) => {
     const p = get().progress
     if (p.completedSimulations.includes(id)) return
-    const updated = { ...p, completedSimulations: [...p.completedSimulations, id] }
+    const newXp = p.xp + XP_PER_ACTION.SIMULATION_COMPLETE
+    const today = new Date().toISOString().split('T')[0]
+    const { streak: streakAdd } = checkStreak(p.lastStudyDate)
+    const newStreak = p.lastStudyDate === today ? p.streak : p.streak + streakAdd
+
+    const updated = {
+      ...p,
+      completedSimulations: [...p.completedSimulations, id],
+      xp: newXp,
+      level: getLevelFromXp(newXp),
+      streak: newStreak,
+      lastStudyDate: today,
+    }
+    const newBadges = checkAndUnlockBadges(updated)
+    if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
   },
+
   toggleBookmark: (term) => {
     const p = get().progress
-    const bookmarks = p.bookmarks.includes(term)
-      ? p.bookmarks.filter((b) => b !== term)
-      : [...p.bookmarks, term]
-    const updated = { ...p, bookmarks }
+    const isAdding = !p.bookmarks.includes(term)
+    const bookmarks = isAdding
+      ? [...p.bookmarks, term]
+      : p.bookmarks.filter((b) => b !== term)
+    const newXp = isAdding ? p.xp + XP_PER_ACTION.BOOKMARK : p.xp
+    const updated = { ...p, bookmarks, xp: newXp, level: getLevelFromXp(newXp) }
+
+    const newBadges = checkAndUnlockBadges(updated)
+    if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
   },
+
   updateChecklist: (sceneId, index, checked) => {
     const p = get().progress
     const checks = [...(p.completedChecklists[sceneId] || [])]
@@ -133,6 +329,120 @@ export const useAppStore = create<AppState>((set, get) => ({
       ...p,
       completedChecklists: { ...p.completedChecklists, [sceneId]: checks },
     }
+    const newBadges = checkAndUnlockBadges(updated)
+    if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  addXp: (amount) => {
+    const p = get().progress
+    const newXp = p.xp + amount
+    const updated = { ...p, xp: newXp, level: getLevelFromXp(newXp) }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  updateTimeSpent: (topicId, seconds) => {
+    const p = get().progress
+    const updated = {
+      ...p,
+      timeSpent: { ...p.timeSpent, [topicId]: (p.timeSpent[topicId] || 0) + seconds },
+    }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  setDiagnosticScores: (scores) => {
+    const p = get().progress
+    const categories = Object.keys(scores)
+    const weakCategories = categories.filter(c => scores[c] < 60).sort((a, b) => scores[a] - scores[b])
+    const strongCategories = categories.filter(c => scores[c] >= 60).sort((a, b) => scores[a] - scores[b])
+
+    // Build suggested path: weak categories first, then strong
+    const topicMapping: Record<string, string> = {
+      'OSH': 'osh',
+      'First Aid': 'first-aider',
+      'BLS/CPR': 'chain-of-survival',
+      'Patient Assessment': 'assessment-procedure',
+      'Trauma': 'action-plan',
+      'Medical Emergencies': 'chain-of-survival',
+      'AMATS': 'amats',
+      'Legal/Ethical': 'rules-law',
+      'Drugs': 'assessment-procedure',
+      'TESDA Standards': 'life-on-the-line',
+    }
+
+    const suggestedPath = [
+      ...weakCategories.map(c => topicMapping[c] || c),
+      ...strongCategories.map(c => topicMapping[c] || c),
+    ].filter((v, i, a) => a.indexOf(v) === i)
+
+    const updated = {
+      ...p,
+      diagnosticCompleted: true,
+      diagnosticScores: scores,
+      suggestedPath,
+      xp: p.xp + XP_PER_ACTION.DAILY_LOGIN,
+      level: getLevelFromXp(p.xp + XP_PER_ACTION.DAILY_LOGIN),
+    }
+    const newBadges = checkAndUnlockBadges(updated)
+    if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  setOnboarded: () => {
+    const p = get().progress
+    const updated = { ...p, onboarded: true }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  addModuleQuizScore: (topicId, score, total) => {
+    const p = get().progress
+    const newXp = p.xp + XP_PER_ACTION.MODULE_QUIZ
+    const updated = {
+      ...p,
+      moduleQuizScores: { ...p.moduleQuizScores, [topicId]: { score, total } },
+      xp: newXp,
+      level: getLevelFromXp(newXp),
+    }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  addGoal: (text, targetDate) => {
+    const p = get().progress
+    const goal: LearningGoal = { id: Date.now().toString(), text, targetDate, completed: false }
+    const updated = { ...p, goals: [...p.goals, goal] }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  toggleGoal: (id) => {
+    const p = get().progress
+    const updated = {
+      ...p,
+      goals: p.goals.map(g => g.id === id ? { ...g, completed: !g.completed } : g),
+    }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  removeGoal: (id) => {
+    const p = get().progress
+    const updated = { ...p, goals: p.goals.filter(g => g.id !== id) }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  unlockBadge: (badgeId) => {
+    const p = get().progress
+    if (p.badges.includes(badgeId)) return
+    const updated = { ...p, badges: [...p.badges, badgeId] }
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
   },
@@ -142,12 +452,14 @@ export const useAppStore = create<AppState>((set, get) => ({
     const updated = { ...get().settings, ...partial }
     saveToStorage('ems-settings', updated)
     set({ settings: updated })
-    // Apply theme
     if (partial.theme !== undefined) {
       document.documentElement.classList.toggle('dark', partial.theme === 'dark')
     }
     if (partial.fontSize !== undefined) {
       document.documentElement.setAttribute('data-font-size', partial.fontSize)
+    }
+    if (partial.reducedMotion !== undefined) {
+      document.documentElement.classList.toggle('reduce-motion', partial.reducedMotion)
     }
   },
   resetProgress: () => {
@@ -161,14 +473,51 @@ if (typeof window !== 'undefined') {
   const storedProgress = loadFromStorage<ProgressData>('ems-progress', defaultProgress)
   const storedSettings = loadFromStorage<AppSettings>('ems-settings', defaultSettings)
 
+  // Migrate old data that doesn't have new fields
+  const migratedProgress: ProgressData = {
+    ...defaultProgress,
+    ...storedProgress,
+    xp: storedProgress.xp || 0,
+    level: storedProgress.level || 1,
+    streak: storedProgress.streak || 0,
+    lastStudyDate: storedProgress.lastStudyDate || '',
+    badges: storedProgress.badges || [],
+    goals: storedProgress.goals || [],
+    timeSpent: storedProgress.timeSpent || {},
+    diagnosticCompleted: storedProgress.diagnosticCompleted || false,
+    diagnosticScores: storedProgress.diagnosticScores || {},
+    suggestedPath: storedProgress.suggestedPath || [],
+    onboarded: storedProgress.onboarded || false,
+    moduleQuizScores: storedProgress.moduleQuizScores || {},
+  }
+
+  const migratedSettings: AppSettings = {
+    ...defaultSettings,
+    ...storedSettings,
+  }
+
   useAppStore.setState({
-    progress: storedProgress,
-    settings: storedSettings,
+    progress: migratedProgress,
+    settings: migratedSettings,
   })
 
-  // Apply initial theme
-  if (storedSettings.theme === 'dark') {
+  if (migratedSettings.theme === 'dark') {
     document.documentElement.classList.add('dark')
   }
-  document.documentElement.setAttribute('data-font-size', storedSettings.fontSize)
+  document.documentElement.setAttribute('data-font-size', migratedSettings.fontSize)
+  if (migratedSettings.reducedMotion) {
+    document.documentElement.classList.add('reduce-motion')
+  }
+
+  // Check daily login streak
+  const today = new Date().toISOString().split('T')[0]
+  if (migratedProgress.lastStudyDate !== today) {
+    const { streak: streakAdd } = checkStreak(migratedProgress.lastStudyDate)
+    if (streakAdd > 0) {
+      const newStreak = migratedProgress.streak + streakAdd
+      const updatedProgress = { ...migratedProgress, streak: newStreak, lastStudyDate: today }
+      saveToStorage('ems-progress', updatedProgress)
+      useAppStore.setState({ progress: updatedProgress })
+    }
+  }
 }

@@ -1,8 +1,9 @@
 'use client'
 
 import React from 'react'
-import { useAppStore, type Section } from '@/store/app-store'
-import { Menu, Shield } from 'lucide-react'
+import { useAppStore, type Section, getLevelFromXp } from '@/store/app-store'
+import { Menu, Shield, Search, Zap, Flame } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 const sectionTitles: Record<Section, string> = {
   roadmap: 'Learning Roadmap',
@@ -32,14 +33,15 @@ const subTitles: Record<string, string> = {
 }
 
 export function Header() {
-  const { activeSection, activeSubSection, toggleSidebar } = useAppStore()
+  const { activeSection, activeSubSection, toggleSidebar, progress, setSearchOpen } = useAppStore()
 
   const title = activeSubSection
     ? subTitles[activeSubSection] || sectionTitles[activeSection]
     : sectionTitles[activeSection]
 
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-3 px-4 md:px-6 h-14 bg-card border-b border-border shadow-sm no-print">
+    <header className="sticky top-0 z-20 flex items-center gap-2 md:gap-3 px-3 md:px-6 h-14 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm no-print" role="banner">
+      {/* Mobile menu toggle */}
       <button
         onClick={toggleSidebar}
         className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
@@ -48,19 +50,61 @@ export function Header() {
         <Menu className="w-5 h-5" />
       </button>
 
+      {/* Mobile logo */}
       <div className="flex items-center gap-2 md:hidden">
         <div className="w-7 h-7 rounded-md bg-ems-teal flex items-center justify-center">
           <Shield className="w-4 h-4 text-white" />
         </div>
       </div>
 
+      {/* Title & breadcrumbs */}
       <div className="flex-1 min-w-0">
-        <h1 className="text-base font-semibold text-foreground truncate">{title}</h1>
+        <h1 className="text-sm md:text-base font-semibold text-foreground truncate">{title}</h1>
+        <div className="hidden md:block">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span>EMS NCII</span>
+            <span>›</span>
+            <span className="text-foreground font-medium truncate">{sectionTitles[activeSection]}</span>
+            {activeSubSection && subTitles[activeSubSection] && (
+              <>
+                <span>›</span>
+                <span className="truncate">{subTitles[activeSubSection]}</span>
+              </>
+            )}
+          </nav>
+        </div>
       </div>
 
-      <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="px-2 py-1 rounded bg-primary/10 text-primary font-medium">EMS NCII</span>
-        <span>TESDA Philippines</span>
+      {/* Search button */}
+      <button
+        onClick={() => setSearchOpen(true)}
+        className="p-2 rounded-lg hover:bg-muted transition-colors"
+        aria-label="Search (Ctrl+K)"
+      >
+        <Search className="w-4 h-4 text-muted-foreground" />
+      </button>
+
+      {/* Streak */}
+      <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/50">
+        <Flame className={cn('w-3.5 h-3.5', progress.streak > 0 ? 'text-orange-500' : 'text-muted-foreground')} />
+        <span className={cn('text-[11px] font-bold', progress.streak > 0 ? 'text-orange-600 dark:text-orange-400' : 'text-muted-foreground')}>
+          {progress.streak}
+        </span>
+      </div>
+
+      {/* XP / Level */}
+      <div className="hidden sm:flex items-center gap-1.5">
+        <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+          <Zap className="w-3.5 h-3.5 text-amber-500" />
+          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+            Lv.{getLevelFromXp(progress.xp)}
+          </span>
+        </div>
+      </div>
+
+      {/* Desktop badge */}
+      <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="px-2 py-1 rounded bg-primary/10 text-primary font-medium">TESDA</span>
       </div>
     </header>
   )
