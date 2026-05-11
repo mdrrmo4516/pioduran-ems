@@ -1,0 +1,875 @@
+'use client'
+
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useAppStore } from '@/store/app-store'
+import { questions } from '@/data/questions'
+import { scenarios } from '@/data/scenarios'
+import { assessmentScenes } from '@/data/assessment-scenes'
+import {
+  Play, Clock, CheckCircle2, XCircle, ArrowRight, ArrowLeft,
+  RotateCcw, Trophy, AlertTriangle, ChevronDown, ChevronUp,
+  Timer, ClipboardCheck, AlertOctagon, FileText, Flag
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Separator } from '@/components/ui/separator'
+import { useToast } from '@/hooks/use-toast'
+
+// ==================== QUIZ ENGINE ====================
+type QuizMode = 'timed' | 'practice' | 'category'
+
+export function QuizEngine() {
+  const { addQuizScore } = useAppStore()
+  const { toast } = useToast()
+  const [mode, setMode] = useState<QuizMode | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
+  const [quizQuestions, setQuizQuestions] = useState<typeof questions>([])
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
+  const [showResult, setShowResult] = useState(false)
+  const [answers, setAnswers] = useState<(number | null)[]>([])
+  const [timeLeft, setTimeLeft] = useState(0)
+  const [quizComplete, setQuizComplete] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const categories = useMemo(() => [...new Set(questions.map((q) => q.category))], [])
+
+  const startQuiz = useCallback((quizMode: QuizMode) => {
+    let pool = questions
+    if (selectedCategory !== 'all') {
+      pool = pool.filter((q) => q.category === selectedCategory)
+    }
+    const shuffled = [...pool].sort(() => Math.random() - 0.5)
+    const count = quizMode === 'timed' ? 60 : quizMode === 'category' ? 20 : 10
+    const selected = shuffled.slice(0, Math.min(count, shuffled.length))
+
+    setQuizQuestions(selected)
+    setCurrentIndex(0)
+    setSelectedAnswer(null)
+    setShowResult(false)
+    setAnswers(new Array(selected.length).fill(null))
+    setQuizComplete(false)
+    setMode(quizMode)
+
+    if (quizMode === 'timed') {
+      setTimeLeft(60 * 60) // 60 minutes
+    }
+  }, [selectedCategory])
+
+  // Timer
+  useEffect(() => {
+    if (mode === 'timed' && timeLeft > 0 && !quizComplete) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((t) => {
+          if (t <= 1) {
+            clearInterval(timerRef.current!)
+            handleFinishQuiz()
+            return 0
+          }
+          return t - 1
+        })
+      }, 1000)
+      return () => {
+        if (timerRef.current) clearInterval(timerRef.current)
+      }
+    }
+  }, [mode, timeLeft, quizComplete])
+
+  const handleSelectAnswer = (idx: number) => {
+    if (showResult && mode !== 'timed') return
+    setSelectedAnswer(idx)
+    const newAnswers = [...answers]
+    newAnswers[currentIndex] = idx
+    setAnswers(newAnswers)
+
+    if (mode === 'practice') {
+      setShowResult(true)
+    }
+  }
+
+  const handleNext = () => {
+    if (currentIndex < quizQuestions.length - 1) {
+      setCurrentIndex((i) => i + 1)
+      setSelectedAnswer(answers[currentIndex + 1])
+      setShowResult(mode === 'practice')
+    }
+  }
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((i) => i - 1)
+      setSelectedAnswer(answers[currentIndex - 1])
+      setShowResult(mode === 'practice')
+    }
+  }
+
+  const handleFinishQuiz = useCallback(() => {
+    setQuizComplete(true)
+    if (timerRef.current) clearInterval(timerRef.current)
+    let correct = 0
+    quizQuestions.forEach((q, i) => {
+      if (answers[i] === q.correctAnswer) correct++
+    })
+    addQuizScore(correct, quizQuestions.length, selectedCategory)
+    toast({
+      title: 'Quiz Complete!',
+      description: `Score: ${correct}/${quizQuestions.length} (${Math.round((correct / quizQuestions.length) * 100)}%)`,
+    })
+  }, [quizQuestions, answers, addQuizScore, selectedCategory, toast])
+
+  // Setup screen
+  if (!mode) {
+    return (
+      <div className="content-transition space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">EMS NCII Self-Assessment Quiz</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Category selector */}
+            <div>
+              <h3 className="font-semibold text-sm mb-2">Select Category</h3>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={cn(
+                    'px-3 py-1.5 rounded-full text-xs font-medium transition-all',
+                    selectedCategory === 'all'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  )}
+                  onClick={() => setSelectedCategory('all')}
+                >
+                  All Categories ({questions.length})
+                </button>
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    className={cn(
+                      'px-3 py-1.5 rounded-full text-xs font-medium transition-all',
+                      selectedCategory === cat
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    )}
+                    onClick={() => setSelectedCategory(cat)}
+                  >
+                    {cat} ({questions.filter((q) => q.category === cat).length})
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Mode selection */}
+            <div>
+              <h3 className="font-semibold text-sm mb-3">Choose Quiz Mode</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <Card
+                  className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                  onClick={() => startQuiz('timed')}
+                >
+                  <CardContent className="p-4 text-center">
+                    <Clock className="w-8 h-8 mx-auto mb-2 text-ems-red" />
+                    <h4 className="font-semibold text-sm">Timed Mode</h4>
+                    <p className="text-xs text-muted-foreground mt-1">60 questions / 60 minutes</p>
+                    <p className="text-xs text-muted-foreground">Simulates actual exam</p>
+                  </CardContent>
+                </Card>
+                <Card
+                  className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                  onClick={() => startQuiz('practice')}
+                >
+                  <CardContent className="p-4 text-center">
+                    <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-ems-teal" />
+                    <h4 className="font-semibold text-sm">Practice Mode</h4>
+                    <p className="text-xs text-muted-foreground mt-1">10 questions, no timer</p>
+                    <p className="text-xs text-muted-foreground">See answer after each Q</p>
+                  </CardContent>
+                </Card>
+                <Card
+                  className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                  onClick={() => startQuiz('category')}
+                >
+                  <CardContent className="p-4 text-center">
+                    <Flag className="w-8 h-8 mx-auto mb-2 text-primary" />
+                    <h4 className="font-semibold text-sm">Category Mode</h4>
+                    <p className="text-xs text-muted-foreground mt-1">20 questions per category</p>
+                    <p className="text-xs text-muted-foreground">Focus on weak areas</p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // Quiz complete
+  if (quizComplete) {
+    let correct = 0
+    const categoryBreakdown: Record<string, { correct: number; total: number }> = {}
+    quizQuestions.forEach((q, i) => {
+      if (!categoryBreakdown[q.category]) categoryBreakdown[q.category] = { correct: 0, total: 0 }
+      categoryBreakdown[q.category].total++
+      if (answers[i] === q.correctAnswer) {
+        correct++
+        categoryBreakdown[q.category].correct++
+      }
+    })
+    const scorePercent = Math.round((correct / quizQuestions.length) * 100)
+
+    return (
+      <div className="content-transition space-y-6">
+        <Card className="text-center">
+          <CardContent className="p-8">
+            <Trophy className={cn('w-16 h-16 mx-auto mb-4', scorePercent >= 70 ? 'text-yellow-500' : 'text-muted-foreground')} />
+            <h2 className="text-2xl font-bold mb-2">Quiz Complete!</h2>
+            <div className={cn('text-5xl font-bold mb-2', scorePercent >= 70 ? 'text-green-500' : 'text-ems-red')}>
+              {scorePercent}%
+            </div>
+            <p className="text-muted-foreground">
+              {correct} out of {quizQuestions.length} correct
+            </p>
+            <Badge className={cn('mt-2', scorePercent >= 70 ? 'bg-green-500' : 'bg-ems-red')}>
+              {scorePercent >= 70 ? 'PASS' : 'NEEDS IMPROVEMENT'}
+            </Badge>
+          </CardContent>
+        </Card>
+
+        {/* Category breakdown */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Score by Category</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {Object.entries(categoryBreakdown).map(([cat, data]) => {
+              const pct = Math.round((data.correct / data.total) * 100)
+              return (
+                <div key={cat} className="flex items-center gap-3">
+                  <span className="text-xs font-medium w-36 truncate">{cat}</span>
+                  <Progress value={pct} className="flex-1 h-2" />
+                  <span className="text-xs text-muted-foreground w-16 text-right">
+                    {data.correct}/{data.total} ({pct}%)
+                  </span>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+
+        {/* Review answers */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Review Answers</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 max-h-96 overflow-y-auto custom-scrollbar">
+            {quizQuestions.map((q, i) => {
+              const isCorrect = answers[i] === q.correctAnswer
+              return (
+                <div key={q.id} className={cn('p-3 rounded-lg border', isCorrect ? 'border-green-200 bg-green-50 dark:bg-green-950/30 dark:border-green-800' : 'border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-800')}>
+                  <div className="flex items-start gap-2">
+                    {isCorrect ? (
+                      <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+                    )}
+                    <div>
+                      <p className="text-sm font-medium">{q.question}</p>
+                      {!isCorrect && (
+                        <p className="text-xs text-red-600 mt-1">
+                          Your answer: {answers[i] !== null ? q.options[answers[i]!] : 'Not answered'}
+                        </p>
+                      )}
+                      <p className="text-xs text-green-600 mt-0.5">
+                        Correct: {q.options[q.correctAnswer]}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">{q.explanation}</p>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+
+        <Button onClick={() => setMode(null)} className="w-full">
+          <RotateCcw className="w-4 h-4 mr-2" /> Take Another Quiz
+        </Button>
+      </div>
+    )
+  }
+
+  // Active quiz
+  const current = quizQuestions[currentIndex]
+  const answeredCount = answers.filter((a) => a !== null).length
+
+  return (
+    <div className="content-transition space-y-4">
+      {/* Progress bar */}
+      <div className="flex items-center gap-3">
+        <Progress value={(answeredCount / quizQuestions.length) * 100} className="flex-1 h-2" />
+        <span className="text-xs text-muted-foreground">
+          {answeredCount}/{quizQuestions.length}
+        </span>
+        {mode === 'timed' && (
+          <div className={cn('flex items-center gap-1 text-sm font-mono', timeLeft < 300 ? 'text-ems-red' : 'text-foreground')}>
+            <Timer className="w-4 h-4" />
+            {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
+          </div>
+        )}
+      </div>
+
+      {/* Question */}
+      <Card>
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <Badge variant="outline" className="text-[10px]">{current.category}</Badge>
+            <span className="text-xs text-muted-foreground">
+              Question {currentIndex + 1} of {quizQuestions.length}
+            </span>
+          </div>
+          <h3 className="font-semibold text-sm md:text-base mb-4">{current.question}</h3>
+
+          {/* Options */}
+          <div className="space-y-2">
+            {current.options.map((option, idx) => {
+              const isSelected = selectedAnswer === idx
+              const isCorrect = idx === current.correctAnswer
+              let optionClass = 'quiz-option border-2 rounded-lg p-3'
+              if (showResult) {
+                if (isCorrect) optionClass += ' correct'
+                else if (isSelected && !isCorrect) optionClass += ' incorrect'
+              } else if (isSelected) {
+                optionClass += ' selected'
+              }
+
+              return (
+                <button
+                  key={idx}
+                  className={optionClass}
+                  onClick={() => handleSelectAnswer(idx)}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={cn(
+                      'w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0',
+                      isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                      showResult && isCorrect && 'border-green-500 bg-green-500 text-white',
+                      showResult && isSelected && !isCorrect && 'border-ems-red bg-ems-red text-white'
+                    )}>
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span className="text-sm text-left">{option}</span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Explanation (practice mode) */}
+          {showResult && mode === 'practice' && (
+            <div className={cn(
+              'mt-4 p-3 rounded-lg content-transition',
+              selectedAnswer === current.correctAnswer
+                ? 'bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800'
+                : 'bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800'
+            )}>
+              <p className="text-sm font-semibold mb-1">
+                {selectedAnswer === current.correctAnswer ? '✓ Correct!' : '✗ Incorrect'}
+              </p>
+              <p className="text-xs text-foreground/70">{current.explanation}</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Navigation */}
+      <div className="flex items-center justify-between">
+        <Button variant="outline" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
+          <ArrowLeft className="w-4 h-4 mr-1" /> Previous
+        </Button>
+
+        {mode === 'timed' ? (
+          <Button size="sm" onClick={handleFinishQuiz} variant="destructive">
+            Finish Quiz
+          </Button>
+        ) : mode === 'practice' && !showResult ? (
+          <Button size="sm" onClick={() => setShowResult(true)} disabled={selectedAnswer === null}>
+            Check Answer
+          </Button>
+        ) : null}
+
+        {currentIndex < quizQuestions.length - 1 ? (
+          <Button size="sm" onClick={handleNext}>
+            Next <ArrowRight className="w-4 h-4 ml-1" />
+          </Button>
+        ) : (
+          <Button size="sm" onClick={handleFinishQuiz}>
+            Finish <CheckCircle2 className="w-4 h-4 ml-1" />
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ==================== SIMULATION ENGINE ====================
+export function SimulationEngine() {
+  const { addCompletedSimulation, progress } = useAppStore()
+  const { toast } = useToast()
+  const [activeScenario, setActiveScenario] = useState<string | null>(null)
+  const [currentStepId, setCurrentStepId] = useState<string>('')
+  const [pathHistory, setPathHistory] = useState<{ stepId: string; choiceText: string; isCorrect: boolean; feedback: string }[]>([])
+  const [showFeedback, setShowFeedback] = useState(false)
+  const [lastFeedback, setLastFeedback] = useState<{ isCorrect: boolean; feedback: string; choiceText: string } | null>(null)
+  const [simulationComplete, setSimulationComplete] = useState(false)
+
+  const startScenario = (id: string) => {
+    const scenario = scenarios.find((s) => s.id === id)
+    if (!scenario) return
+    setActiveScenario(id)
+    setCurrentStepId(scenario.startStepId)
+    setPathHistory([])
+    setShowFeedback(false)
+    setLastFeedback(null)
+    setSimulationComplete(false)
+  }
+
+  const scenario = activeScenario ? scenarios.find((s) => s.id === activeScenario) : null
+
+  const handleChoice = (choice: { text: string; nextStepId: string; isCorrect: boolean; feedback: string }) => {
+    setLastFeedback({ isCorrect: choice.isCorrect, feedback: choice.feedback, choiceText: choice.text })
+    setPathHistory((h) => [...h, { stepId: currentStepId, choiceText: choice.text, isCorrect: choice.isCorrect, feedback: choice.feedback }])
+    setShowFeedback(true)
+
+    // Check if next step is "end"
+    if (choice.nextStepId === 'end' || (scenario && !scenario.steps[choice.nextStepId])) {
+      setTimeout(() => {
+        setSimulationComplete(true)
+        addCompletedSimulation(activeScenario!)
+        toast({ title: 'Scenario Complete!', description: scenario?.title })
+      }, 1500)
+    } else {
+      setTimeout(() => {
+        setCurrentStepId(choice.nextStepId)
+        setShowFeedback(false)
+      }, 2000)
+    }
+  }
+
+  const resetSimulation = () => {
+    setActiveScenario(null)
+    setCurrentStepId('')
+    setPathHistory([])
+    setShowFeedback(false)
+    setLastFeedback(null)
+    setSimulationComplete(false)
+  }
+
+  // Scenario selection
+  if (!scenario) {
+    return (
+      <div className="content-transition space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Emergency Scenario Simulation</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground mb-4">
+              Step-by-step interactive simulations. Make choices at each decision point and get immediate feedback.
+            </p>
+          </CardContent>
+        </Card>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {scenarios.map((s) => {
+            const isCompleted = progress.completedSimulations.includes(s.id)
+            return (
+              <Card
+                key={s.id}
+                className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                onClick={() => startScenario(s.id)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant="outline" className="text-[10px]">{s.category}</Badge>
+                    {isCompleted && (
+                      <CheckCircle2 className="w-4 h-4 text-ems-teal" />
+                    )}
+                  </div>
+                  <h4 className="font-semibold text-sm">{s.title}</h4>
+                  <p className="text-xs text-muted-foreground mt-1">{s.description}</p>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  const currentStep = scenario.steps[currentStepId]
+  const correctChoices = pathHistory.filter((p) => p.isCorrect).length
+  const totalChoices = pathHistory.length
+
+  // Simulation complete
+  if (simulationComplete) {
+    const scorePercent = totalChoices > 0 ? Math.round((correctChoices / totalChoices) * 100) : 0
+
+    return (
+      <div className="content-transition space-y-4">
+        <Card className="text-center">
+          <CardContent className="p-6">
+            <Trophy className={cn('w-12 h-12 mx-auto mb-3', scorePercent >= 80 ? 'text-yellow-500' : 'text-muted-foreground')} />
+            <h2 className="text-xl font-bold mb-2">Scenario Complete!</h2>
+            <p className="text-muted-foreground text-sm">{scenario.title}</p>
+            <div className={cn('text-3xl font-bold mt-3', scorePercent >= 80 ? 'text-green-500' : 'text-ems-red')}>
+              {scorePercent}%
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {correctChoices} of {totalChoices} correct decisions
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Path summary */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Decision Summary</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
+            {pathHistory.map((p, i) => (
+              <div key={i} className={cn('flex items-start gap-2 p-2 rounded text-sm', p.isCorrect ? 'bg-green-50 dark:bg-green-950/30' : 'bg-red-50 dark:bg-red-950/30')}>
+                {p.isCorrect ? (
+                  <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                ) : (
+                  <XCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <p className="font-medium text-xs">{p.choiceText}</p>
+                  <p className="text-xs text-muted-foreground">{p.feedback}</p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={() => startScenario(activeScenario!)} className="flex-1">
+            <RotateCcw className="w-4 h-4 mr-1" /> Retry
+          </Button>
+          <Button onClick={resetSimulation} className="flex-1">
+            All Scenarios
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  // Active simulation
+  return (
+    <div className="content-transition space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-sm">{scenario.title}</h3>
+          <p className="text-xs text-muted-foreground">
+            Decision {pathHistory.length + 1} • {correctChoices}/{totalChoices} correct
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={resetSimulation}>
+          Exit
+        </Button>
+      </div>
+
+      {/* Current step */}
+      {currentStep && (
+        <Card>
+          <CardContent className="p-5">
+            <p className="text-sm leading-relaxed mb-4">{currentStep.text}</p>
+
+            {!showFeedback ? (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground mb-2">What do you do?</p>
+                {currentStep.choices.map((choice, idx) => (
+                  <button
+                    key={idx}
+                    className="w-full text-left p-3 rounded-lg border-2 border-border hover:border-primary hover:bg-muted/50 transition-all text-sm"
+                    onClick={() => handleChoice(choice)}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-full border border-primary flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      {choice.text}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className={cn(
+                'p-4 rounded-lg content-transition',
+                lastFeedback?.isCorrect
+                  ? 'bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800'
+                  : 'bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800'
+              )}>
+                <div className="flex items-center gap-2 mb-1">
+                  {lastFeedback?.isCorrect ? (
+                    <CheckCircle2 className="w-4 h-4 text-green-500" />
+                  ) : (
+                    <XCircle className="w-4 h-4 text-red-500" />
+                  )}
+                  <span className="font-semibold text-sm">
+                    {lastFeedback?.isCorrect ? 'Correct!' : 'Incorrect'}
+                  </span>
+                </div>
+                <p className="text-sm text-foreground/70">{lastFeedback?.feedback}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Step indicator */}
+      <div className="flex items-center gap-1 justify-center">
+        {pathHistory.map((p, i) => (
+          <div
+            key={i}
+            className={cn(
+              'w-2.5 h-2.5 rounded-full',
+              p.isCorrect ? 'bg-green-500' : 'bg-red-500'
+            )}
+          />
+        ))}
+        <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+      </div>
+    </div>
+  )
+}
+
+// ==================== PRE-ASSESSMENT ====================
+export function PreAssessmentPanel() {
+  const { progress, updateChecklist } = useAppStore()
+  const { toast } = useToast()
+  const [activeScene, setActiveScene] = useState<string | null>(null)
+  const [timerRunning, setTimerRunning] = useState(false)
+  const [timeElapsed, setTimeElapsed] = useState(0)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    if (timerRunning) {
+      timerRef.current = setInterval(() => {
+        setTimeElapsed((t) => t + 1)
+      }, 1000)
+      return () => {
+        if (timerRef.current) clearInterval(timerRef.current)
+      }
+    } else {
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [timerRunning])
+
+  const scene = activeScene ? assessmentScenes.find((s) => s.id === activeScene) : null
+
+  const getCheckState = (sceneId: string, index: number): boolean => {
+    return progress.completedChecklists[sceneId]?.[index] || false
+  }
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60)
+    const s = seconds % 60
+    return `${m}:${String(s).padStart(2, '0')}`
+  }
+
+  // Scene selection
+  if (!scene) {
+    return (
+      <div className="content-transition space-y-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Step-by-Step Assessment Guide</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground mb-2">
+              Guides you through the actual group assessment process for TESDA EMS NCII competency evaluation.
+            </p>
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-ems-red/10 border border-ems-red/20">
+              <AlertOctagon className="w-4 h-4 text-ems-red flex-shrink-0" />
+              <p className="text-xs text-foreground/80">
+                Steps marked in <span className="text-ems-red font-bold">red</span> are critical — missing them results in automatic failure.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {assessmentScenes.map((s) => {
+            const completedSteps = (progress.completedChecklists[s.id] || []).filter(Boolean).length
+            const totalSteps = s.steps.length
+            const pct = Math.round((completedSteps / totalSteps) * 100)
+
+            return (
+              <Card
+                key={s.id}
+                className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                onClick={() => {
+                  setActiveScene(s.id)
+                  setTimeElapsed(0)
+                  setTimerRunning(false)
+                }}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant="outline" className="text-[10px]">Scene {assessmentScenes.indexOf(s) + 1}</Badge>
+                    <span className="text-xs text-muted-foreground">{pct}%</span>
+                  </div>
+                  <h4 className="font-semibold text-sm mb-1">{s.title}</h4>
+                  <Progress value={pct} className="h-1.5 mb-1" />
+                  <p className="text-xs text-muted-foreground">{completedSteps}/{totalSteps} steps completed</p>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  // Active scene
+  const completedSteps = (progress.completedChecklists[scene.id] || []).filter(Boolean).length
+  const totalSteps = scene.steps.length
+  const pct = Math.round((completedSteps / totalSteps) * 100)
+
+  return (
+    <div className="content-transition space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h3 className="font-semibold text-base">{scene.title}</h3>
+          <p className="text-sm text-muted-foreground">{scene.overview}</p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={() => setActiveScene(null)}>
+          Back to Scenes
+        </Button>
+      </div>
+
+      {/* Timer & Progress */}
+      <div className="flex items-center gap-4 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Button
+            variant={timerRunning ? 'destructive' : 'outline'}
+            size="sm"
+            onClick={() => setTimerRunning(!timerRunning)}
+          >
+            <Timer className="w-4 h-4 mr-1" />
+            {timerRunning ? 'Stop' : 'Start'} Timer
+          </Button>
+          <span className="text-sm font-mono">{formatTime(timeElapsed)}</span>
+        </div>
+        <div className="flex items-center gap-2 flex-1">
+          <Progress value={pct} className="flex-1 h-2" />
+          <span className="text-xs text-muted-foreground">{completedSteps}/{totalSteps}</span>
+        </div>
+      </div>
+
+      {/* Steps checklist */}
+      <Card>
+        <CardContent className="p-4 space-y-2">
+          {scene.steps.map((step, index) => {
+            const isChecked = getCheckState(scene.id, index)
+            return (
+              <div
+                key={step.id}
+                className={cn(
+                  'flex items-start gap-3 p-3 rounded-lg transition-all',
+                  step.isCritical && !isChecked && 'bg-ems-red/5 border border-ems-red/20',
+                  step.isCritical && isChecked && 'bg-green-50/50 dark:bg-green-950/20 border border-green-200 dark:border-green-800',
+                  !step.isCritical && isChecked && 'bg-muted/50',
+                  !step.isCritical && !isChecked && 'bg-card border border-border'
+                )}
+              >
+                <button
+                  className="mt-0.5 flex-shrink-0"
+                  onClick={() => {
+                    updateChecklist(scene.id, index, !isChecked)
+                    if (!isChecked) {
+                      toast({ title: step.isCritical ? '✓ Critical step completed!' : '✓ Step completed', description: step.description.slice(0, 50) + '...' })
+                    }
+                  }}
+                >
+                  {isChecked ? (
+                    <CheckCircle2 className={cn('w-5 h-5', step.isCritical ? 'text-green-500' : 'text-ems-teal')} />
+                  ) : (
+                    <div className={cn(
+                      'w-5 h-5 rounded-full border-2',
+                      step.isCritical ? 'border-ems-red' : 'border-muted-foreground/30'
+                    )} />
+                  )}
+                </button>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground font-mono">{step.id}.</span>
+                    <p className={cn('text-sm', isChecked && 'line-through text-muted-foreground')}>
+                      {step.description}
+                    </p>
+                    {step.isCritical && (
+                      <Badge className="bg-ems-red text-[9px] px-1.5 py-0">CRITICAL</Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </CardContent>
+      </Card>
+
+      {/* Reset button */}
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full"
+        onClick={() => {
+          scene.steps.forEach((_, i) => updateChecklist(scene.id, i, false))
+          setTimeElapsed(0)
+          setTimerRunning(false)
+        }}
+      >
+        <RotateCcw className="w-4 h-4 mr-1" /> Reset Checklist
+      </Button>
+    </div>
+  )
+}
+
+// ==================== ASSESSMENT SECTION ====================
+export function AssessmentSection() {
+  const { activeSubSection, setActiveSubSection } = useAppStore()
+  const defaultTab = activeSubSection || 'quiz'
+
+  return (
+    <Tabs
+      defaultValue={defaultTab}
+      value={activeSubSection || undefined}
+      onValueChange={(v) => setActiveSubSection(v)}
+      className="content-transition"
+    >
+      <TabsList className="w-full justify-start mb-4">
+        <TabsTrigger value="quiz" className="text-xs sm:text-sm">Pre-Self Exam</TabsTrigger>
+        <TabsTrigger value="simulation" className="text-xs sm:text-sm">Simulation</TabsTrigger>
+        <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm">Pre-Assessment</TabsTrigger>
+      </TabsList>
+      <TabsContent value="quiz">
+        <QuizEngine />
+      </TabsContent>
+      <TabsContent value="simulation">
+        <SimulationEngine />
+      </TabsContent>
+      <TabsContent value="pre-assessment">
+        <PreAssessmentPanel />
+      </TabsContent>
+    </Tabs>
+  )
+}
