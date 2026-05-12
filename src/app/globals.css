@@ -659,6 +659,48 @@
   }
 }
 
+/* 13b. Responsive utility enhancements */
+@media (max-width: 640px) {
+  /* Smaller dialog padding on mobile */
+  [role="dialog"] > div {
+    max-width: calc(100vw - 24px) !important;
+    margin: 12px;
+  }
+  /* Better touch scrolling */
+  .custom-scrollbar {
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Prevent horizontal overflow */
+  main {
+    overflow-x: hidden;
+  }
+  /* Ensure cards don't stretch too wide on mobile */
+  .card-modern {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Smooth scroll on mobile for anchor links */
+@media (max-width: 768px) {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Better text selection on touch */
+  .svg-interactive-region {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Ensure minimum touch targets for interactive elements */
+@media (pointer: coarse) {
+  button:not(.touch-override),
+  a:not(.touch-override),
+  [role="button"]:not(.touch-override) {
+    min-height: 44px;
+  }
+}
+
 /* 14. Knowledge block visual style */
 .knowledge-block {
   display: flex;

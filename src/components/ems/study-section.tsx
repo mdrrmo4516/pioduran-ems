@@ -321,7 +321,7 @@ export function AcronymsPanel() {
           <button
             key={letter}
             className={cn(
-              'alpha-tab text-xs',
+              'alpha-tab text-xs min-w-[32px] min-h-[32px]',
               activeLetter === letter && 'active'
             )}
             onClick={() => setActiveLetter(activeLetter === letter ? '' : letter)}
@@ -337,7 +337,7 @@ export function AcronymsPanel() {
       </p>
 
       {/* Acronym list */}
-      <div className="space-y-2 max-h-[calc(100vh-350px)] overflow-y-auto custom-scrollbar pr-1">
+      <div className="space-y-2 max-h-[calc(100vh-280px)] sm:max-h-[calc(100vh-350px)] overflow-y-auto custom-scrollbar pr-1">
         {filtered.map((item) => {
           const isFlipped = flippedCards.has(item.acronym)
           const catColor = getCategoryColor(item.category)
@@ -432,7 +432,7 @@ export function AcronymsPanel() {
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button
                   onClick={() => copyToClipboard(`${item.acronym}: ${item.fullTerm}`)}
-                  className="p-1.5 rounded hover:bg-muted transition-colors"
+                  className="p-2.5 rounded hover:bg-muted transition-colors"
                   title="Copy"
                 >
                   <Copy className="w-3.5 h-3.5 text-muted-foreground" />
@@ -523,7 +523,7 @@ export function DefinitionsPanel() {
         {alphabet.map((letter) => (
           <button
             key={letter}
-            className={cn('alpha-tab text-xs', activeLetter === letter && 'active')}
+            className={cn('alpha-tab text-xs min-w-[32px] min-h-[32px]', activeLetter === letter && 'active')}
             onClick={() => setActiveLetter(activeLetter === letter ? '' : letter)}
           >
             {letter}
@@ -536,7 +536,7 @@ export function DefinitionsPanel() {
       </p>
 
       {/* Terms list */}
-      <div className="space-y-3 max-h-[calc(100vh-400px)] overflow-y-auto custom-scrollbar pr-1">
+      <div className="space-y-3 max-h-[calc(100vh-300px)] sm:max-h-[calc(100vh-400px)] overflow-y-auto custom-scrollbar pr-1">
         {filtered.map((item) => {
           const isBookmarked = progress.bookmarks.includes(item.term)
           const isExpanded = expandedTerms.has(item.term)
@@ -580,7 +580,7 @@ export function DefinitionsPanel() {
                     </div>
                   </button>
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-0 content-transition" style={{ borderLeftWidth: '4px', borderLeftColor: catColor, marginLeft: '16px', paddingLeft: '16px' }}>
+                    <div className="px-4 pb-4 pt-0 content-transition ml-4 pl-4" style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}>
                       <p className="text-sm text-foreground/80">{item.definition}</p>
                       <p className="text-xs text-muted-foreground mt-2 italic">
                         <strong>Example:</strong> {item.example}
@@ -725,7 +725,7 @@ export function DrugReferencePanel() {
       </div>
 
       {/* Filter chips */}
-      <div className="flex flex-wrap gap-3 items-center">
+      <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-muted-foreground">Scope:</span>
           {['all', 'BLS', 'ALS'].map((scope) => (
@@ -743,7 +743,7 @@ export function DrugReferencePanel() {
           <select
             value={filterRoute}
             onChange={(e) => setFilterRoute(e.target.value)}
-            className="text-xs rounded-full border border-input bg-background px-3 py-1.5 font-medium"
+            className="text-xs rounded-full border border-input bg-background px-3 py-1.5 font-medium w-full sm:w-auto"
           >
             {routes.map((r) => (
               <option key={r} value={r}>
@@ -759,7 +759,7 @@ export function DrugReferencePanel() {
       </p>
 
       {/* Drug cards */}
-      <div className="space-y-3 max-h-[calc(100vh-450px)] overflow-y-auto custom-scrollbar pr-1">
+      <div className="space-y-3 max-h-[calc(100vh-320px)] sm:max-h-[calc(100vh-450px)] overflow-y-auto custom-scrollbar pr-1">
         {filtered.map((drug) => {
           const isExpanded = expandedId === drug.id
           const scopeColor = drug.scope === 'BLS' ? 'text-ems-teal' : drug.scope === 'ALS' ? 'text-ems-red' : 'text-primary'

@@ -201,7 +201,7 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
     <div className="space-y-4">
       {/* Controls */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <Button
             variant="outline"
             size="sm"
@@ -240,7 +240,7 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <Button
             variant="outline"
             size="sm"
@@ -274,10 +274,9 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
               <div
                 ref={svgContainerRef}
                 className={cn(
-                  'relative overflow-hidden bg-gradient-to-b from-muted/20 to-muted/5',
+                  'relative overflow-hidden bg-gradient-to-b from-muted/20 to-muted/5 min-h-[320px] sm:min-h-[420px]',
                   isPanning ? 'cursor-grabbing' : zoom > 1 ? 'cursor-grab' : 'cursor-default'
                 )}
-                style={{ minHeight: '420px' }}
                 onMouseDown={handlePanStart}
                 onMouseMove={handlePanMove}
                 onMouseUp={handlePanEnd}
@@ -292,7 +291,7 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
                   style={{
                     transform: `scale(${zoom}) translate(${effectivePanOffset.x / zoom}px, ${effectivePanOffset.y / zoom}px)`,
                     transformOrigin: 'top left',
-                    minWidth: '300px',
+                    minWidth: '260px',
                     transition: isPanning ? 'none' : 'transform 0.2s ease-out',
                   }}
                 >
@@ -804,7 +803,7 @@ function EquipmentGallery() {
       </div>
 
       {/* Gallery Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {filteredItems.map((item, idx) => (
           <Card
             key={item.id}
@@ -826,11 +825,12 @@ function EquipmentGallery() {
                 <img
                   src={item.image}
                   alt={item.name}
+                  loading="lazy"
                   className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
                 />
                 {/* Category badge */}
                 <div
-                  className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold text-white shadow-sm"
+                  className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold text-white shadow-sm"
                   style={{ backgroundColor: item.color }}
                 >
                   {item.category}
@@ -874,10 +874,10 @@ function EquipmentGallery() {
             style={{ background: `linear-gradient(90deg, ${selectedItem.color}, ${selectedItem.color}88)` }}
           />
           <CardContent className="p-4 sm:p-6">
-            <div className="flex gap-4 sm:gap-6">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
               {/* Equipment image */}
               <div
-                className="w-28 h-28 sm:w-36 sm:h-36 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-3 border border-border/30"
+                className="w-full h-40 sm:w-36 sm:h-36 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-3 border border-border/30"
                 style={{
                   background: `linear-gradient(135deg, ${selectedItem.color}10, ${selectedItem.color}05)`
                 }}
@@ -885,6 +885,7 @@ function EquipmentGallery() {
                 <img
                   src={selectedItem.image}
                   alt={selectedItem.name}
+                  loading="lazy"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -1049,7 +1050,7 @@ const infographics: Infographic[] = [
       <div className="space-y-3">
         <h3 className="font-bold text-center text-ems-red mb-2">Choking Management</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
+          <div className="p-3 sm:p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
             <h4 className="font-semibold text-sm mb-2 text-ems-red flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">A</span>
               Adult / Child (1yr+)
@@ -1062,7 +1063,7 @@ const infographics: Infographic[] = [
               <li className="flex gap-1.5"><span className="text-red-400">•</span>If see object: finger sweep (only if visible)</li>
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-gradient-to-br from-blue-50/80 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10 border border-blue-200/50 dark:border-blue-900/30">
+          <div className="p-3 sm:p-3.5 rounded-xl bg-gradient-to-br from-blue-50/80 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10 border border-blue-200/50 dark:border-blue-900/30">
             <h4 className="font-semibold text-sm mb-2 text-primary flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] flex items-center justify-center font-bold">I</span>
               Infant (&lt;1yr)
@@ -1358,7 +1359,7 @@ const infographics: Infographic[] = [
       <div className="space-y-3">
         <div className="p-3.5 rounded-xl bg-gradient-to-br from-teal-50/80 to-teal-50/30 dark:from-teal-950/20 dark:to-teal-950/10 border border-teal-200/50 dark:border-teal-900/30">
           <h4 className="font-semibold text-xs mb-2 text-ems-teal flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-teal-500 text-white text-[9px] flex items-center justify-center font-bold">→</span>
+            <span className="w-4 h-4 rounded-full bg-teal-500 text-white text-[10px] flex items-center justify-center font-bold">→</span>
             Donning (Putting On) Sequence
           </h4>
           <ol className="space-y-0.5 text-xs list-decimal ml-4">
@@ -1371,7 +1372,7 @@ const infographics: Infographic[] = [
         </div>
         <div className="p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
           <h4 className="font-semibold text-xs mb-2 text-ems-red flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] flex items-center justify-center font-bold">←</span>
+            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">←</span>
             Doffing (Taking Off) Sequence
           </h4>
           <ol className="space-y-0.5 text-xs list-decimal ml-4">

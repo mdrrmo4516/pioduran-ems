@@ -75,7 +75,7 @@ function DifficultyBadge({ difficulty }: { difficulty: 'beginner' | 'intermediat
     advanced: { label: 'Advanced', color: 'bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400' },
   }
   const c = config[difficulty]
-  return <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded-full', c.color)}>{c.label}</span>
+  return <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', c.color)}>{c.label}</span>
 }
 
 // Mini progress bar component
@@ -101,7 +101,7 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
 
   return (
     <div className="flashcard" onClick={() => setFlipped(!flipped)}>
-      <div className={cn('flashcard-inner', flipped && 'flipped')} style={{ minHeight: '200px' }}>
+      <div className={cn('flashcard-inner min-h-[180px] sm:min-h-[200px]', flipped && 'flipped')}>
         {/* Front */}
         <div className="flashcard-front p-5 rounded-xl border-2 border-primary/20 bg-card">
           <div className="flex items-center gap-2 mb-3">
@@ -202,7 +202,7 @@ export function RoadmapSection() {
   return (
     <div className="content-transition space-y-6">
       {/* Mode Toggle */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="mode-toggle">
           <div
             className={cn(
@@ -290,26 +290,26 @@ export function RoadmapSection() {
 
           {/* Stats Row */}
           <div className="grid grid-cols-3 gap-3 mt-4">
-            <div className="p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 text-center">
+            <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
                 <Zap className="w-3.5 h-3.5 text-amber-500" />
                 <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{progress.xp}</span>
               </div>
-              <p className="text-[9px] text-muted-foreground">Total XP</p>
+              <p className="text-[10px] text-muted-foreground">Total XP</p>
             </div>
-            <div className="p-2.5 rounded-lg bg-orange-50/50 dark:bg-orange-950/20 text-center">
+            <div className="p-2 sm:p-2.5 rounded-lg bg-orange-50/50 dark:bg-orange-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
                 <Flame className="w-3.5 h-3.5 text-orange-500" />
                 <span className="text-sm font-bold text-orange-600 dark:text-orange-400">{progress.streak}d</span>
               </div>
-              <p className="text-[9px] text-muted-foreground">Day Streak</p>
+              <p className="text-[10px] text-muted-foreground">Day Streak</p>
             </div>
-            <div className="p-2.5 rounded-lg bg-green-50/50 dark:bg-green-950/20 text-center">
+            <div className="p-2 sm:p-2.5 rounded-lg bg-green-50/50 dark:bg-green-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
                 <Target className="w-3.5 h-3.5 text-green-500" />
                 <span className="text-sm font-bold text-green-600 dark:text-green-400">{preparednessScore}%</span>
               </div>
-              <p className="text-[9px] text-muted-foreground">Prepared</p>
+              <p className="text-[10px] text-muted-foreground">Prepared</p>
             </div>
           </div>
         </CardContent>
@@ -419,7 +419,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
       {/* Timeline node - Enhanced */}
       <div
         className={cn(
-          'absolute left-[-30px] md:left-[-32px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
+          'absolute left-[-26px] sm:left-[-30px] md:left-[-32px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
           isCompleted
             ? 'bg-ems-teal border-ems-teal scale-110 status-dot-active'
             : isInProgress
@@ -491,7 +491,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
                 {/* Status label */}
                 {statusLabel && (
-                  <span className={cn('text-[9px] font-bold px-2 py-0.5 rounded-full', statusColor)}>
+                  <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', statusColor)}>
                     {statusIcon} {statusLabel}
                   </span>
                 )}
@@ -506,7 +506,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
           {/* "What You'll Learn" Preview */}
           {!isExpanded && (
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {topic.whatYoullLearn.slice(0, 4).map((item, i) => (
                 <div key={i} className="knowledge-block !p-2.5 !gap-2">
                   <span className="text-xs text-foreground/70">{item}</span>
@@ -552,7 +552,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
             <div className="flex items-center gap-2">
               <button
-                className="p-1.5 rounded-lg hover:bg-muted transition-colors"
+                className="p-2 rounded-lg hover:bg-muted transition-colors"
                 onClick={(e) => {
                   e.stopPropagation()
                   toggleBookmark(topic.title)
@@ -766,7 +766,7 @@ function ChainOfSurvivalDiagram() {
           <span className="w-5 h-5 rounded bg-ems-red/20 flex items-center justify-center text-ems-red text-xs font-bold">⚡</span>
           Interactive Chain of Survival (AHA 2025)
         </h4>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           {links.map((link) => (
             <button
               key={link.num}
@@ -778,7 +778,7 @@ function ChainOfSurvivalDiagram() {
               onClick={() => setActiveLink(activeLink === link.num ? null : link.num)}
             >
               <div
-                className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold text-lg"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold text-lg"
                 style={{ backgroundColor: link.color }}
               >
                 {link.num}
@@ -811,7 +811,7 @@ function ChainOfSurvivalDiagram() {
       <div>
         <h4 className="font-semibold text-sm mb-3">AHA 2020 vs AHA 2025 Comparison</h4>
         <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[500px] text-xs sm:text-sm">
             <thead>
               <tr className="bg-muted">
                 <th className="px-3 py-2 text-left font-semibold">Aspect</th>

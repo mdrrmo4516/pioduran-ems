@@ -348,7 +348,7 @@ export function QuizEngine() {
                       {catInfo.icon}
                     </span>
                   )}
-                  <span className="text-xs font-medium w-36 truncate">{cat}</span>
+                  <span className="text-xs font-medium w-24 sm:w-36 truncate">{cat}</span>
                   <Progress value={pct} className="flex-1 h-2" />
                   <span className="text-xs text-muted-foreground w-16 text-right">
                     {data.correct}/{data.total} ({pct}%)
@@ -924,7 +924,7 @@ export function PreAssessmentPanel() {
                       {step.description}
                     </p>
                     {step.isCritical && (
-                      <Badge className="bg-ems-red text-[9px] px-1.5 py-0">CRITICAL</Badge>
+                      <Badge className="bg-ems-red text-[10px] px-1.5 py-0">CRITICAL</Badge>
                     )}
                   </div>
                 </div>

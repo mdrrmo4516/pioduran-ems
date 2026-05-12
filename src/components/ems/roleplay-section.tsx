@@ -140,12 +140,12 @@ function ScenarioCard({ scenario, onStart, onStudy, onReview }: {
 
         <div className="flex flex-wrap gap-1">
           {scenario.skills.slice(0, 3).map((skill) => (
-            <Badge key={skill} variant="outline" className="text-[9px] px-1.5 py-0">
+            <Badge key={skill} variant="outline" className="text-[10px] px-1.5 py-0">
               {skill}
             </Badge>
           ))}
           {scenario.skills.length > 3 && (
-            <Badge variant="outline" className="text-[9px] px-1.5 py-0">
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0">
               +{scenario.skills.length - 3} more
             </Badge>
           )}
@@ -556,7 +556,7 @@ function DialogueLineItem({ line }: { line: DialogueLine }) {
           {speakerLabel}
         </span>
         {line.isCritical && (
-          <Badge className="bg-amber-500 text-[8px] px-1 py-0 text-white">CRITICAL</Badge>
+          <Badge className="bg-amber-500 text-[10px] px-1 py-0 text-white">CRITICAL</Badge>
         )}
       </div>
       <p className="text-sm">{line.text}</p>
@@ -725,7 +725,7 @@ function QuickReviewMode({ scenario, onBack }: {
               <h4 className="text-xs font-semibold mb-1">Skills Assessed</h4>
               <div className="flex flex-wrap gap-1">
                 {scenario.skills.map((s) => (
-                  <Badge key={s} variant="outline" className="text-[9px]">{s}</Badge>
+                  <Badge key={s} variant="outline" className="text-[10px]">{s}</Badge>
                 ))}
               </div>
             </div>

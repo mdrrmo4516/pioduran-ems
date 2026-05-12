@@ -36,7 +36,7 @@ function MobileBottomNav() {
               setSidebarOpen(false)
             }}
             className={cn(
-              'flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-colors min-w-[56px]',
+              'flex flex-col items-center gap-0.5 py-2 px-3 rounded-lg min-h-[44px] transition-colors min-w-[56px]',
               isActive
                 ? 'text-primary'
                 : 'text-muted-foreground hover:text-foreground'
@@ -45,7 +45,7 @@ function MobileBottomNav() {
             aria-current={isActive ? 'page' : undefined}
           >
             <Icon className={cn('w-5 h-5', isActive && 'text-primary')} />
-            <span className={cn('text-[10px] leading-tight', isActive && 'font-semibold text-primary')}>
+            <span className={cn('text-[11px] leading-tight', isActive && 'font-semibold text-primary')}>
               {label}
             </span>
           </button>
@@ -81,12 +81,12 @@ export default function HomePage() {
       <Sidebar />
 
       {/* Main area */}
-      <div className="flex-1 md:ml-[260px] flex flex-col min-h-screen">
+      <div className="flex-1 md:ml-[240px] lg:ml-[260px] flex flex-col min-h-screen">
         {/* Header */}
         <Header />
 
         {/* Content */}
-        <main className="flex-1 p-4 md:p-6 pb-16 md:pb-6 overflow-y-auto" role="main">
+        <main className="flex-1 px-3 sm:px-4 md:px-6 pt-4 md:pt-6 pb-20 md:pb-6 overflow-y-auto" role="main">
           <div className="max-w-4xl mx-auto">
             <SectionContent />
           </div>

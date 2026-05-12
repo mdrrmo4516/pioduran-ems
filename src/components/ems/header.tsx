@@ -83,7 +83,7 @@ export function Header() {
         <div className="flex-1 min-w-0">
           <h1 className="text-sm md:text-base font-semibold text-foreground truncate">{title}</h1>
           {/* Breadcrumbs - visible on both mobile and desktop */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground overflow-hidden">
             <span className="hidden sm:inline">EMS NCII</span>
             <span className="hidden sm:inline">›</span>
             <span className="text-foreground font-medium truncate">{sectionTitles[activeSection]}</span>
@@ -106,7 +106,7 @@ export function Header() {
         </button>
 
         {/* Streak */}
-        <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/50">
+        <div className="hidden md:flex items-center gap-1 px-2 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/50">
           <Flame className={cn('w-3.5 h-3.5', progress.streak > 0 ? 'text-orange-500' : 'text-muted-foreground')} />
           <span className={cn('text-[11px] font-bold', progress.streak > 0 ? 'text-orange-600 dark:text-orange-400' : 'text-muted-foreground')}>
             {progress.streak}
@@ -114,7 +114,7 @@ export function Header() {
         </div>
 
         {/* XP / Level */}
-        <div className="hidden sm:flex items-center gap-1.5">
+        <div className="hidden md:flex items-center gap-1.5">
           <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
             <Zap className="w-3.5 h-3.5 text-amber-500" />
             <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
@@ -142,7 +142,7 @@ export function Header() {
           </div>
           <button
             onClick={handleResume}
-            className="flex items-center gap-1 px-3 py-1 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0"
+            className="flex items-center gap-1 px-3 py-2 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0"
             aria-label={`Resume ${lastViewedTitle}`}
           >
             Resume

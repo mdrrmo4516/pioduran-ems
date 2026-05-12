@@ -181,17 +181,17 @@ export function SettingsSection() {
             <div className="bg-card p-3 text-center">
               <p className="text-xs text-muted-foreground">Roadmap</p>
               <p className="text-sm font-bold">{Math.round(roadmapProgress * 100)}%</p>
-              <p className="text-[9px] text-muted-foreground">35% weight</p>
+              <p className="text-[10px] text-muted-foreground">35% weight</p>
             </div>
             <div className="bg-card p-3 text-center">
               <p className="text-xs text-muted-foreground">Quiz Avg</p>
               <p className="text-sm font-bold">{avgScore}%</p>
-              <p className="text-[9px] text-muted-foreground">35% weight</p>
+              <p className="text-[10px] text-muted-foreground">35% weight</p>
             </div>
             <div className="bg-card p-3 text-center">
               <p className="text-xs text-muted-foreground">Simulations</p>
               <p className="text-sm font-bold">{Math.round(simProgress * 100)}%</p>
-              <p className="text-[9px] text-muted-foreground">30% weight</p>
+              <p className="text-[10px] text-muted-foreground">30% weight</p>
             </div>
           </div>
         </CardContent>
@@ -222,7 +222,7 @@ export function SettingsSection() {
               <p className="text-[10px] text-muted-foreground mt-1">Read a topic, take a quiz, or complete a simulation</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto custom-scrollbar">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto custom-scrollbar">
               {progress.milestones.map((milestone) => {
                 const info = MILESTONE_INFO[milestone]
                 return (
@@ -303,7 +303,7 @@ export function SettingsSection() {
                 <p className="text-xs text-muted-foreground">Set your daily study target</p>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {dailyGoalOptions.map((minutes) => (
                 <button
                   key={minutes}
@@ -367,7 +367,7 @@ export function SettingsSection() {
               <Type className="w-4 h-4" />
               <p className="text-sm font-medium">Font Size</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {fontSizes.map((size) => (
                 <button
                   key={size.id}
@@ -393,7 +393,7 @@ export function SettingsSection() {
               <Palette className="w-4 h-4" />
               <p className="text-sm font-medium">Accent Color</p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {accentColors.map((color) => (
                 <button
                   key={color.id}

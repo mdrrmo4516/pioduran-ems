@@ -178,7 +178,7 @@ export function Sidebar() {
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-white truncate">EMS NCII</h2>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-ems-teal/20 text-ems-teal">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ems-teal/20 text-ems-teal">
               TESDA Standard
             </span>
           </div>
@@ -220,7 +220,7 @@ export function Sidebar() {
             />
           </div>
           <div className="flex items-center justify-between mt-1">
-            <span className="text-[9px] text-sidebar-foreground/40">{xpInfo.current}/{xpInfo.needed} to next</span>
+            <span className="text-[10px] text-sidebar-foreground/40">{xpInfo.current}/{xpInfo.needed} to next</span>
           </div>
         </div>
 
@@ -255,7 +255,7 @@ export function Sidebar() {
                     <span className="flex-1 text-left">{item.label}</span>
                     {sectionPct > 0 && (
                       <span className={cn(
-                        'text-[9px] font-bold px-1.5 py-0.5 rounded-full min-w-[32px] text-center',
+                        'text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[32px] text-center',
                         sectionPct === 100
                           ? 'bg-ems-teal/30 text-ems-teal'
                           : sectionPct >= 50
@@ -309,7 +309,7 @@ export function Sidebar() {
                               <button
                                 onClick={() => handleSubClick(item.id, sub.id)}
                                 className={cn(
-                                  'w-full text-left px-2.5 py-1.5 rounded-md text-[11px] transition-all duration-200 flex items-center gap-2 group',
+                                  'w-full text-left px-3 py-2.5 rounded-md text-[11px] transition-all duration-200 flex items-center gap-2 group',
                                   isSubActive
                                     ? 'bg-ems-teal/20 text-ems-teal font-semibold sidebar-item-active'
                                     : 'text-sidebar-foreground/45 hover:bg-sidebar-accent/40 hover:text-sidebar-foreground/80'
@@ -331,7 +331,7 @@ export function Sidebar() {
 
                                 {/* Per-item progress badge or thin bar */}
                                 {!isCompleted && subPct > 0 && item.id === 'roadmap' && (
-                                  <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-ems-teal/15 text-ems-teal/80 flex-shrink-0">
+                                  <span className="text-[10px] font-bold px-1 py-0.5 rounded bg-ems-teal/15 text-ems-teal/80 flex-shrink-0">
                                     {subPct}%
                                   </span>
                                 )}

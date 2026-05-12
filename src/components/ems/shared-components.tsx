@@ -161,7 +161,7 @@ export function BadgeDisplay() {
         </div>
 
         {/* Unlocked badges grid */}
-        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2">
           {unlockedBadges.map((badge) => (
             <div
               key={badge.id}
@@ -169,7 +169,7 @@ export function BadgeDisplay() {
               title={`${badge.title}: ${badge.description}`}
             >
               <span className="text-2xl mb-1">{badge.icon}</span>
-              <span className="text-[9px] font-medium text-center text-amber-700 dark:text-amber-300 leading-tight">{badge.title}</span>
+              <span className="text-[10px] font-medium text-center text-amber-700 dark:text-amber-300 leading-tight">{badge.title}</span>
             </div>
           ))}
 
@@ -181,7 +181,7 @@ export function BadgeDisplay() {
               title={`Locked: ${badge.description}`}
             >
               <span className="text-2xl mb-1 grayscale">🔒</span>
-              <span className="text-[9px] font-medium text-center text-muted-foreground leading-tight">{badge.title}</span>
+              <span className="text-[10px] font-medium text-center text-muted-foreground leading-tight">{badge.title}</span>
             </div>
           ))}
         </div>
@@ -319,7 +319,7 @@ export function GlobalSearch() {
           </kbd>
         </div>
         {query.trim() && (
-          <div className="max-h-72 overflow-y-auto custom-scrollbar p-2">
+          <div className="max-h-[50vh] sm:max-h-72 overflow-y-auto custom-scrollbar p-2">
             {searchResults.length > 0 ? (
               searchResults.map((result, i) => (
                 <button
@@ -395,7 +395,7 @@ export function OnboardingWalkthrough() {
   return (
     <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4">
       <Card className="w-full max-w-md content-transition">
-        <CardContent className="p-8 text-center">
+        <CardContent className="p-6 sm:p-8 text-center">
           <div className="flex justify-center mb-4">{current.icon}</div>
           <h2 className="text-xl font-bold mb-2">{current.title}</h2>
           <p className="text-sm text-muted-foreground mb-6">{current.description}</p>
@@ -632,7 +632,7 @@ export function DiagnosticAssessment() {
           <div className="space-y-2 mb-3">
             {Object.entries(progress.diagnosticScores).map(([cat, pct]) => (
               <div key={cat} className="flex items-center gap-2">
-                <span className="text-xs w-28 truncate">{cat}</span>
+                <span className="text-xs w-24 sm:w-28 truncate">{cat}</span>
                 <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
                   <div
                     className={cn('h-full rounded-full transition-all', pct >= 70 ? 'bg-green-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500')}
@@ -741,7 +741,7 @@ export function GoalsTracker() {
             <Target className="w-4 h-4 text-primary" />
             Learning Goals
           </h3>
-          <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => setShowInput(!showInput)}>
+          <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setShowInput(!showInput)}>
             + Add Goal
           </Button>
         </div>
@@ -781,7 +781,7 @@ export function GoalsTracker() {
           <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
             {progress.goals.map((goal) => (
               <div key={goal.id} className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
-                <button onClick={() => toggleGoal(goal.id)} className="flex-shrink-0">
+                <button onClick={() => toggleGoal(goal.id)} className="flex-shrink-0 p-2 -m-2">
                   {goal.completed ? (
                     <CheckCircle2 className="w-4 h-4 text-green-500" />
                   ) : (
@@ -791,7 +791,7 @@ export function GoalsTracker() {
                 <span className={cn('text-sm flex-1', goal.completed && 'line-through text-muted-foreground')}>
                   {goal.text}
                 </span>
-                <button onClick={() => removeGoal(goal.id)} className="p-1 hover:bg-muted rounded">
+                <button onClick={() => removeGoal(goal.id)} className="p-2 hover:bg-muted rounded">
                   <X className="w-3 h-3 text-muted-foreground" />
                 </button>
               </div>
