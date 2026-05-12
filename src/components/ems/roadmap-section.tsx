@@ -100,7 +100,7 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
   const qn = topic.quickNotes
 
   return (
-    <div className="flashcard" onClick={() => setFlipped(!flipped)}>
+    <div className="flashcard overflow-hidden" onClick={() => setFlipped(!flipped)}>
       <div className={cn('flashcard-inner min-h-[180px] sm:min-h-[200px]', flipped && 'flipped')}>
         {/* Front */}
         <div className="flashcard-front p-5 rounded-xl border-2 border-primary/20 bg-card">
@@ -200,7 +200,7 @@ export function RoadmapSection() {
   }
 
   return (
-    <div className="content-transition space-y-6">
+    <div className="content-transition space-y-6 overflow-hidden w-full">
       {/* Mode Toggle */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="mode-toggle">
@@ -343,10 +343,10 @@ export function RoadmapSection() {
         </div>
       ) : (
         /* Timeline - Visual Progress Journey */
-        <div className="relative pl-10 md:pl-12">
+        <div className="relative pl-8 sm:pl-10 md:pl-12">
           {/* Timeline line - animated gradient */}
           <div
-            className="absolute left-[21px] md:left-[25px] top-4 bottom-4 w-1 rounded-full"
+            className="absolute left-[17px] sm:left-[21px] md:left-[25px] top-4 bottom-4 w-1 rounded-full"
             style={{
               background: `linear-gradient(to bottom, #2EC4B6 ${progressPercent}%, #DEE2E6 ${progressPercent}%)`,
               transition: 'background 0.7s ease',
@@ -419,7 +419,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
       {/* Timeline node - Enhanced */}
       <div
         className={cn(
-          'absolute left-[-26px] sm:left-[-30px] md:left-[-32px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
+          'absolute left-[-22px] sm:left-[-26px] md:left-[-30px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
           isCompleted
             ? 'bg-ems-teal border-ems-teal scale-110 status-dot-active'
             : isInProgress
@@ -438,7 +438,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
       {/* Connector line segment */}
       {isCompleted && (
-        <div className="absolute left-[-22px] md:left-[-24px] top-[52px] bottom-[-20px] w-1 bg-ems-teal/20 z-0" />
+        <div className="absolute left-[-18px] sm:left-[-22px] md:left-[-24px] top-[52px] bottom-[-20px] w-1 bg-ems-teal/20 z-0" />
       )}
 
       {/* Card - Modern Redesign */}
@@ -474,7 +474,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
             <div className="flex-1 min-w-0">
               {/* Badges row */}
-              <div className="flex items-center gap-2 flex-wrap mb-1.5">
+              <div className="flex items-center gap-2 flex-wrap overflow-hidden mb-1.5">
                 <Badge
                   className="text-[10px] px-2 py-0.5 font-semibold"
                   style={{ backgroundColor: topic.categoryColor, color: 'white' }}
@@ -485,7 +485,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Clock className="w-3 h-3" /> {topic.estimatedMinutes} min
                 </span>
-                <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-semibold">
+                <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap">
                   <Zap className="w-3 h-3" /> +{topic.xpReward} XP
                 </span>
 
@@ -506,10 +506,10 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
           {/* "What You'll Learn" Preview */}
           {!isExpanded && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {topic.whatYoullLearn.slice(0, 4).map((item, i) => (
                 <div key={i} className="knowledge-block !p-2.5 !gap-2">
-                  <span className="text-xs text-foreground/70">{item}</span>
+                  <span className="text-xs text-foreground/70 break-words">{item}</span>
                 </div>
               ))}
             </div>
@@ -760,13 +760,13 @@ function ChainOfSurvivalDiagram() {
   ]
 
   return (
-    <div className="mt-6 space-y-6">
+    <div className="mt-6 space-y-6 overflow-hidden w-full">
       <div>
         <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
           <span className="w-5 h-5 rounded bg-ems-red/20 flex items-center justify-center text-ems-red text-xs font-bold">⚡</span>
           Interactive Chain of Survival (AHA 2025)
         </h4>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-3">
           {links.map((link) => (
             <button
               key={link.num}

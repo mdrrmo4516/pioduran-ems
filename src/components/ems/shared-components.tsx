@@ -667,11 +667,11 @@ export function DiagnosticAssessment() {
 
   if (!started) {
     return (
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-ems-teal/5">
+      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-ems-teal/5 overflow-hidden">
         <CardContent className="p-5 text-center">
           <Target className="w-10 h-10 mx-auto text-primary mb-3" />
-          <h3 className="font-bold text-base mb-2">Diagnostic Pre-Assessment</h3>
-          <p className="text-sm text-muted-foreground mb-4">
+          <h3 className="font-bold text-base mb-2 break-words">Diagnostic Pre-Assessment</h3>
+          <p className="text-sm text-muted-foreground mb-4 break-words">
             Rate your confidence level in each topic area. We&apos;ll suggest a personalized learning path based on your results.
           </p>
           <Button className="bg-primary hover:bg-primary/90" onClick={() => setStarted(true)}>
@@ -685,13 +685,13 @@ export function DiagnosticAssessment() {
   const cat = categories[currentCat]
 
   return (
-    <Card className="border-primary/20">
+    <Card className="border-primary/20 overflow-hidden">
       <CardContent className="p-5">
         <div className="flex items-center justify-between mb-3">
           <Badge variant="outline" className="text-[10px]">Question {currentCat + 1} of {categories.length}</Badge>
           <Progress value={((currentCat) / categories.length) * 100} className="w-24 h-1.5" />
         </div>
-        <h3 className="font-semibold text-sm mb-4">How confident are you with: <span className="text-primary">{cat}</span>?</h3>
+        <h3 className="font-semibold text-sm mb-4 break-words">How confident are you with: <span className="text-primary">{cat}</span>?</h3>
         <div className="space-y-2">
           {selfAssessLevels.map((level) => (
             <button

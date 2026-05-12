@@ -251,7 +251,7 @@ function ChoiceButton({ choice, index, onSelect, disabled, showResult, wasSelect
 
       {/* Choice text */}
       <div className="flex-1 min-w-0">
-        <p className="text-xs sm:text-sm leading-relaxed">{choice.text}</p>
+        <p className="text-xs sm:text-sm leading-relaxed break-words">{choice.text}</p>
       </div>
     </motion.button>
   )
@@ -291,7 +291,7 @@ function FeedbackPanel({ choice, onContinue }: { choice: ScenarioChoice; onConti
 
       {/* Content */}
       <div className="p-4 space-y-3">
-        <p className="text-sm leading-relaxed">{choice.feedback}</p>
+        <p className="text-sm leading-relaxed break-words">{choice.feedback}</p>
 
         {/* Consequence warning */}
         {choice.consequence && (
@@ -302,7 +302,7 @@ function FeedbackPanel({ choice, onContinue }: { choice: ScenarioChoice; onConti
             className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40"
           >
             <AlertTriangle className="w-3.5 h-3.5 text-amber-500 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">{choice.consequence}</p>
+            <p className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed break-words">{choice.consequence}</p>
           </motion.div>
         )}
 
@@ -346,7 +346,7 @@ function CompletionScreen({ scenario, pathHistory, onRetry, onBack }: {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-4"
+      className="space-y-4 overflow-hidden w-full"
     >
       {/* Score card */}
       <motion.div
@@ -572,7 +572,7 @@ export function EmergencySimulation() {
   // ==================== GALLERY VIEW ====================
   if (!activeScenario) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 overflow-hidden w-full">
         {/* Header */}
         <motion.div {...fadeIn}>
           <Card className="overflow-hidden border-border/40">
@@ -645,7 +645,7 @@ export function EmergencySimulation() {
           variants={staggerContainer}
           initial="initial"
           animate="animate"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
         >
           {filteredScenarios.map((scenario, idx) => (
             <ScenarioCard
@@ -682,7 +682,7 @@ export function EmergencySimulation() {
 
   // ==================== ACTIVE SIMULATION VIEW ====================
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 overflow-hidden w-full">
       {/* Top bar: scenario info + progress */}
       <motion.div {...fadeIn} key={`header-${activeScenario.id}`}>
         <Card className="overflow-hidden border-border/40">
@@ -755,7 +755,7 @@ export function EmergencySimulation() {
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Scenario</span>
                     </div>
 
-                    <p className="text-sm leading-relaxed mb-3">{currentStep.narrative}</p>
+                    <p className="text-sm leading-relaxed mb-3 break-words">{currentStep.narrative}</p>
 
                     {/* Clinical findings */}
                     {currentStep.clinicalFindings && (
@@ -769,7 +769,7 @@ export function EmergencySimulation() {
                           <StethoscopeIcon className="w-3 h-3 text-muted-foreground" />
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Clinical Findings</span>
                         </div>
-                        <p className="text-xs leading-relaxed text-foreground/80">{currentStep.clinicalFindings}</p>
+                        <p className="text-xs leading-relaxed text-foreground/80 break-words">{currentStep.clinicalFindings}</p>
                       </motion.div>
                     )}
                   </CardContent>

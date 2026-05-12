@@ -170,7 +170,7 @@ export function QuizEngine() {
   // Setup screen
   if (!mode) {
     return (
-      <div className="content-transition space-y-6">
+      <div className="content-transition space-y-6 overflow-hidden w-full">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">EMS NCII Self-Assessment Quiz</CardTitle>
@@ -180,7 +180,7 @@ export function QuizEngine() {
             {/* Category selector with visual icons */}
             <div>
               <h3 className="font-semibold text-sm mb-2">Select Category</h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 overflow-hidden">
                 <button
                   className={cn(
                     'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5',
@@ -273,7 +273,7 @@ export function QuizEngine() {
                   {categoryWhatYoullLearn[selectedCategory].map((item, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
                       <CheckCircle2 className="w-3 h-3 text-ems-teal flex-shrink-0" />
-                      <span>{item}</span>
+                      <span className="break-words">{item}</span>
                     </div>
                   ))}
                 </div>
@@ -289,7 +289,7 @@ export function QuizEngine() {
                   {['Comprehensive exam preparation', 'All EMS NCII competency areas', 'Test-taking strategies', 'Identify knowledge gaps'].map((item, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
                       <CheckCircle2 className="w-3 h-3 text-ems-teal flex-shrink-0" />
-                      <span>{item}</span>
+                      <span className="break-words">{item}</span>
                     </div>
                   ))}
                 </div>
@@ -408,7 +408,7 @@ export function QuizEngine() {
   const currentCatInfo = categoryIcons[current.category]
 
   return (
-    <div className="content-transition space-y-4">
+    <div className="content-transition space-y-4 overflow-hidden w-full">
       {/* Progress bar */}
       <div className="flex items-center gap-3">
         <Progress value={(answeredCount / quizQuestions.length) * 100} className="flex-1 h-2" />
@@ -437,7 +437,7 @@ export function QuizEngine() {
               Question {currentIndex + 1} of {quizQuestions.length}
             </span>
           </div>
-          <h3 className="font-semibold text-sm md:text-base mb-4">{current.question}</h3>
+          <h3 className="font-semibold text-sm md:text-base mb-4 break-words">{current.question}</h3>
 
           {/* Options */}
           <div className="space-y-2">
@@ -796,7 +796,7 @@ export function PreAssessmentPanel() {
   // Scene selection
   if (!scene) {
     return (
-      <div className="content-transition space-y-4">
+      <div className="content-transition space-y-4 overflow-hidden w-full">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Step-by-Step Assessment Guide</CardTitle>
@@ -853,12 +853,12 @@ export function PreAssessmentPanel() {
   const pct = Math.round((completedSteps / totalSteps) * 100)
 
   return (
-    <div className="content-transition space-y-4">
+    <div className="content-transition space-y-4 overflow-hidden w-full">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h3 className="font-semibold text-base">{scene.title}</h3>
-          <p className="text-sm text-muted-foreground">{scene.overview}</p>
+          <h3 className="font-semibold text-base break-words">{scene.title}</h3>
+          <p className="text-sm text-muted-foreground break-words">{scene.overview}</p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => setActiveScene(null)}>
           Back to Scenes
@@ -1364,10 +1364,10 @@ export function AssessmentSection() {
         onValueChange={(v) => setActiveSubSection(v)}
       >
         <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
-          <TabsTrigger value="quiz" className="text-xs sm:text-sm flex-shrink-0">Exam</TabsTrigger>
-          <TabsTrigger value="simulation" className="text-xs sm:text-sm flex-shrink-0">🚨 Scenarios</TabsTrigger>
-          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm flex-shrink-0">Pre-Test</TabsTrigger>
-          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0">🎭 Roleplay</TabsTrigger>
+          <TabsTrigger value="quiz" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Exam</TabsTrigger>
+          <TabsTrigger value="simulation" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Scenarios</TabsTrigger>
+          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Pre-Test</TabsTrigger>
+          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Roleplay</TabsTrigger>
         </TabsList>
         <TabsContent value="quiz">
           <QuizEngine />

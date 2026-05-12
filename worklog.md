@@ -390,6 +390,36 @@ Stage Summary:
 - Global CSS: Added responsive utility rules for touch targets, dialog sizing, smooth scroll, overflow prevention
 - Files modified: page.tsx, sidebar.tsx, header.tsx, roadmap-section.tsx, study-section.tsx, visual-section.tsx, assessment-section.tsx, settings-section.tsx, shared-components.tsx, roleplay-section.tsx, globals.css
 - All lint checks pass, dev server compiles cleanly
+
+---
+
+## Task 4: Fix mobile responsiveness for Emergency Simulation component
+
+**Date:** 2026-03-05
+**Agent:** code-assistant
+
+### Changes Made
+
+All 9 fixes applied to `/home/z/my-project/src/components/ems/emergency-simulation.tsx`:
+
+#### A. Gallery view
+1. **Outer div overflow** (line 575): Added `overflow-hidden w-full` to `<div className="space-y-4">` → `<div className="space-y-4 overflow-hidden w-full">` to prevent horizontal overflow on mobile.
+2. **Scenario grid** (line 648): Changed `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3` to `grid-cols-1 sm:grid-cols-2 gap-3` — removed `lg:grid-cols-3` to keep it 2 columns max on mobile/tablet for better card sizing.
+
+#### B. Active simulation view
+3. **Outer div overflow** (line 685): Added `overflow-hidden w-full` to `<div className="space-y-3">` → `<div className="space-y-3 overflow-hidden w-full">` to prevent horizontal overflow.
+4. **Narrative text** (line 758): Added `break-words` to the narrative paragraph to prevent long words from overflowing.
+5. **Clinical findings text** (line 772): Added `break-words` to the clinical findings paragraph to prevent overflow.
+6. **Choice button text** (line 254): Added `break-words` to the choice text `<p>` to prevent long choice text from overflowing.
+7. **Feedback panel text** (line 294): Added `break-words` to the feedback text `<p>` to prevent long feedback from overflowing.
+8. **Consequence text** (line 305): Added `break-words` to the consequence text `<p>` to prevent long consequence text from overflowing.
+
+#### C. Completion screen
+9. **Outer div overflow** (line 349): Added `overflow-hidden w-full` to the CompletionScreen outer `<motion.div>` className to prevent horizontal overflow on the completion view.
+
+### Verification
+- `bun run lint` passed with no errors.
+- Dev server compiling successfully.
 ---
 Task ID: 1
 Agent: Main Agent
@@ -418,3 +448,103 @@ Stage Summary:
 - Wrong choices lead to different paths (consequences, recovery steps)
 - Modern UI features: animated cards, vital signs panel, progress tracking, feedback panel with consequence warnings, completion screen with score ring and key learning points
 - Framer Motion animations: fade-in, slide-up, scale-in, stagger containers
+
+## Task 2: Fix mobile responsiveness for Equipment Gallery in visual-section.tsx
+
+**Date:** 2026-03-05
+**Agent:** code-assistant
+
+### Changes Made
+
+All 6 fixes applied to `/home/z/my-project/src/components/ems/visual-section.tsx` (EquipmentGallery function):
+
+1. **Outer div overflow** (line 768): Added `overflow-hidden w-full` to the gallery wrapper `<div className="space-y-4">` → `<div className="space-y-4 overflow-hidden w-full">` to prevent horizontal overflow on mobile.
+
+2. **Gallery grid** (line 806): Changed `grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5` to `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4` — single column on mobile, fewer columns on larger screens.
+
+3. **Equipment card images** (lines 820, 829):
+   - Changed image container from `aspect-[4/3]` to `aspect-[3/2]` for taller image area.
+   - Removed `max-h-[120px]` from image className that was making images tiny.
+   - Image className now: `w-full h-full object-contain transition-transform duration-500 group-hover:scale-105`.
+
+4. **Card content text** (lines 840, 846, 848):
+   - Changed `p-2.5` to `p-3` for more breathing room.
+   - Changed title font from `text-[11px] sm:text-xs` to `text-xs sm:text-sm` for better readability.
+   - Changed description from `text-[9px] sm:text-[10px]` to `text-[10px] sm:text-xs`.
+
+5. **Category badge on image** (line 833): Reduced badge from `text-[9px]` to `text-[8px]` to prevent overflow on small cards.
+
+6. **Detail panel image** (line 880): Changed from `w-full h-32 sm:w-28 sm:h-28 md:w-32 md:h-32` to `w-full h-40 sm:w-36 sm:h-36` — bigger image on all screen sizes.
+
+### Verification
+- `bun run lint` passed with no errors.
+- Dev server compiling successfully (HTTP 200).
+
+---
+
+## Task 3: Fix mobile responsiveness for Assessment Section in assessment-section.tsx
+
+**Date:** 2026-03-05
+**Agent:** code-assistant
+
+### Changes Made
+
+All fixes applied to `/home/z/my-project/src/components/ems/assessment-section.tsx`:
+
+#### A. AssessmentSection tabs (lines 1367-1370)
+1. Removed emoji from "🚨 Scenarios" → "Scenarios" to save horizontal space
+2. Removed emoji from "🎭 Roleplay" → "Roleplay" to save horizontal space
+3. Added `px-2 sm:px-3` to all four TabsTrigger elements for compact mobile padding
+
+#### B. QuizEngine setup screen
+1. Added `overflow-hidden w-full` to outer div (line 173) — prevents horizontal scroll
+2. Added `overflow-hidden` to category selector flex container (line 183) — prevents pill overflow
+3. Added `break-words` to "What you'll learn" text spans (both selected-category and all-categories variants)
+
+#### C. PreAssessmentPanel
+1. Added `overflow-hidden w-full` to scene selection outer div (line 799) — prevents card overflow
+2. Added `overflow-hidden w-full` to active scene outer div (line 856) — prevents content overflow
+3. Added `break-words` to scene title h3 (line 860) — prevents long titles from overflowing
+4. Added `break-words` to overview text p (line 861) — prevents long overview text from overflowing
+
+#### D. QuizEngine active quiz
+1. Added `overflow-hidden w-full` to outer div (line 411) — prevents horizontal scroll during quiz
+2. Added `break-words` to question text h3 (line 440) — prevents long questions from overflowing
+
+### Verification
+- `bun run lint` passed with no errors.
+- Dev server compiling successfully (HTTP 200).
+
+---
+
+## Task 5: Fix mobile responsiveness for Learning Roadmap component
+
+**Date:** 2026-03-05
+**Agent:** code-assistant
+
+### Changes Made
+
+All 12 fixes applied to `/home/z/my-project/src/components/ems/roadmap-section.tsx`:
+
+#### A. RoadmapSection component
+1. **Outer div overflow** (line 203): Added `overflow-hidden w-full` to `<div className="content-transition space-y-6">` → prevents horizontal scroll on mobile.
+2. **Timeline padding** (line 346): Changed `relative pl-10 md:pl-12` to `relative pl-8 sm:pl-10 md:pl-12` — less left padding on small screens.
+3. **Timeline line position** (line 349): Changed `left-[21px] md:left-[25px]` to `left-[17px] sm:left-[21px] md:left-[25px]` — matches new padding offset.
+
+#### B. TopicCard component
+4. **Timeline node position** (line 422): Changed `left-[-26px] sm:left-[-30px] md:left-[-32px]` to `left-[-22px] sm:left-[-26px] md:left-[-30px]` — adjusted for new padding.
+5. **Connector line position** (line 441): Changed `left-[-22px] md:left-[-24px]` to `left-[-18px] sm:left-[-22px] md:left-[-24px]` — matches new padding.
+6. **Badges row overflow** (line 477): Added `overflow-hidden` after `flex-wrap` to prevent horizontal overflow from badge content.
+7. **XP badge text** (line 488): Added `whitespace-nowrap` to prevent "+X XP" text from wrapping.
+8. **"What You'll Learn" grid** (line 509): Changed `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` to `grid-cols-1 sm:grid-cols-2` — removed `lg:grid-cols-3` which caused overflow.
+9. **Knowledge block text** (line 512): Added `break-words` to the knowledge-block `<span>` to prevent long text from overflowing.
+
+#### C. ChainOfSurvivalDiagram
+10. **Outer div overflow** (line 763): Added `overflow-hidden w-full` to prevent horizontal overflow.
+11. **Chain links grid gap** (line 769): Changed `gap-2 sm:grid-cols-3 sm:gap-3` to `gap-1.5 sm:grid-cols-3 sm:gap-3` — tighter gap on mobile.
+
+#### D. QuickReviewCard
+12. **Flashcard overflow** (line 103): Added `overflow-hidden` to the flashcard container `<div>` to prevent text overflow.
+
+### Verification
+- `bun run lint` passed with no errors.
