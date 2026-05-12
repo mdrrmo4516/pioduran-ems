@@ -11,7 +11,7 @@ import {
   Timer, ClipboardCheck, AlertOctagon, FileText, Flag,
   Shield, Heart, Stethoscope, Scale, Activity, Users,
   Pill, BookOpen, Sparkles, Target, Zap, Eye,
-  MessageSquare, X
+  MessageSquare, X, GraduationCap, Siren, ClipboardList
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -1426,10 +1426,10 @@ export function AssessmentSection() {
         onValueChange={(v) => setActiveSubSection(v)}
       >
         <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
-          <TabsTrigger value="quiz" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Exam</TabsTrigger>
-          <TabsTrigger value="simulation" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Scenarios</TabsTrigger>
-          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Pre-Test</TabsTrigger>
-          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3 gap-1 font-semibold data-[state=active]:bg-ems-teal data-[state=active]:text-white">
+          <TabsTrigger value="quiz" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-amber/15 data-[state=active]:text-ems-amber"><GraduationCap className="w-3.5 h-3.5" />Exam</TabsTrigger>
+          <TabsTrigger value="simulation" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-red/15 data-[state=active]:text-ems-red"><Siren className="w-3.5 h-3.5" />Scenarios</TabsTrigger>
+          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-navy/15 data-[state=active]:text-ems-navy"><ClipboardList className="w-3.5 h-3.5" />Pre-Test</TabsTrigger>
+          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-teal/15 data-[state=active]:text-ems-teal font-semibold">
             <MessageSquare className="w-3.5 h-3.5" />
             Roleplay
           </TabsTrigger>

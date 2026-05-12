@@ -11,7 +11,7 @@ import {
   Shuffle, X, ArrowRight, Pill, ShieldAlert, Beaker,
   Eye, EyeOff, GraduationCap, Zap, Scale, Stethoscope,
   ClipboardCheck, Globe, Building2, Truck, Lightbulb,
-  RotateCcw, Star, StarOff
+  RotateCcw, Star, StarOff, Trophy, Brain, Sparkles, BookText, Type
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
@@ -1129,11 +1129,11 @@ export function StudySection() {
         onValueChange={(v) => setActiveSubSection(v)}
       >
         <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
-          <TabsTrigger value="competencies" className="text-xs sm:text-sm flex-shrink-0 gap-1">🏆 {t('sub.competencies')}</TabsTrigger>
-          <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0">{t('sub.acronyms')}</TabsTrigger>
-          <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0">{t('sub.definitions')}</TabsTrigger>
-          <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0">{t('sub.drugs')}</TabsTrigger>
-          <TabsTrigger value="ai-assistant" className="text-xs sm:text-sm flex-shrink-0 gap-1">✨ {t('sub.ai-assistant')}</TabsTrigger>
+          <TabsTrigger value="competencies" className="text-xs sm:text-sm flex-shrink-0 gap-1 data-[state=active]:bg-ems-amber/15 data-[state=active]:text-ems-amber"><Trophy className="w-3.5 h-3.5" />{t('sub.competencies')}</TabsTrigger>
+          <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0 gap-1 data-[state=active]:bg-ems-teal/15 data-[state=active]:text-ems-teal"><BookText className="w-3.5 h-3.5" />{t('sub.acronyms')}</TabsTrigger>
+          <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0 gap-1 data-[state=active]:bg-ems-navy/15 data-[state=active]:text-ems-navy"><Type className="w-3.5 h-3.5" />{t('sub.definitions')}</TabsTrigger>
+          <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0 gap-1 data-[state=active]:bg-ems-red/15 data-[state=active]:text-ems-red"><Pill className="w-3.5 h-3.5" />{t('sub.drugs')}</TabsTrigger>
+          <TabsTrigger value="ai-assistant" className="text-xs sm:text-sm flex-shrink-0 gap-1 data-[state=active]:bg-purple-500/15 data-[state=active]:text-purple-600"><Sparkles className="w-3.5 h-3.5" />{t('sub.ai-assistant')}</TabsTrigger>
         </TabsList>
         <TabsContent value="competencies">
           <CompetenciesSection />

@@ -12,7 +12,8 @@ import { useAppStore } from '@/store/app-store'
 import {
   ZoomIn, ZoomOut, Eye, EyeOff, Info, Heart, Wind, Activity,
   Download, Maximize2, X, Filter, Move, RotateCcw, MousePointer2,
-  ChevronRight, Sparkles, Wrench, Search, ChevronLeft, XCircle
+  ChevronRight, Sparkles, Wrench, Search, ChevronLeft, XCircle,
+  Scan, ImageIcon, LayoutGrid
 } from 'lucide-react'
 
 // ==================== ANATOMY DIAGRAMS ====================
@@ -1326,9 +1327,9 @@ export function VisualSection() {
       className="content-transition overflow-hidden w-full"
     >
       <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
-        <TabsTrigger value="diagrams" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Diagrams</TabsTrigger>
-        <TabsTrigger value="equipment" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Equipment</TabsTrigger>
-        <TabsTrigger value="infographics" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Infographics</TabsTrigger>
+        <TabsTrigger value="diagrams" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-teal/15 data-[state=active]:text-ems-teal"><Scan className="w-3.5 h-3.5" />Diagrams</TabsTrigger>
+        <TabsTrigger value="equipment" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-amber/15 data-[state=active]:text-ems-amber"><Wrench className="w-3.5 h-3.5" />Equipment</TabsTrigger>
+        <TabsTrigger value="infographics" className="text-xs sm:text-sm flex-shrink-0 gap-1 px-2 sm:px-3 data-[state=active]:bg-ems-navy/15 data-[state=active]:text-ems-navy"><LayoutGrid className="w-3.5 h-3.5" />Infographics</TabsTrigger>
       </TabsList>
       <TabsContent value="diagrams">
         <div className="space-y-4">

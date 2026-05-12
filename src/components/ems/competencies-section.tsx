@@ -395,28 +395,28 @@ function ModuleDetail({
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full justify-start overflow-x-auto flex-nowrap scrollbar-none gap-0.5 h-auto p-1">
-          <TabsTrigger value="reviewer-notes" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="reviewer-notes" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-ems-teal/15 data-[state=active]:text-ems-teal">
             <BookOpen className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.notes')}</span>
           </TabsTrigger>
-          <TabsTrigger value="procedures" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="procedures" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-ems-amber/15 data-[state=active]:text-ems-amber">
             <ClipboardList className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.procedures')}</span>
           </TabsTrigger>
-          <TabsTrigger value="visuals" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="visuals" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-purple-500/15 data-[state=active]:text-purple-600">
             <ImageIcon className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.visuals')}</span>
           </TabsTrigger>
-          <TabsTrigger value="key-points" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="key-points" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-ems-navy/15 data-[state=active]:text-ems-navy">
             <Star className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.keyPoints')}</span>
           </TabsTrigger>
-          <TabsTrigger value="assessor-questions" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="assessor-questions" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-ems-red/15 data-[state=active]:text-ems-red">
             <HelpCircle className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.assessor')}</span>
           </TabsTrigger>
-          <TabsTrigger value="memorization" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="memorization" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-orange-500/15 data-[state=active]:text-orange-600">
             <Lightbulb className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.tips')}</span>
           </TabsTrigger>
-          <TabsTrigger value="flashcards" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="flashcards" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-rose-500/15 data-[state=active]:text-rose-600">
             <CreditCard className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.cards')}</span>
           </TabsTrigger>
-          <TabsTrigger value="mini-quiz" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
+          <TabsTrigger value="mini-quiz" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5 data-[state=active]:bg-green-500/15 data-[state=active]:text-green-600">
             <PenTool className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.quiz')}</span>
           </TabsTrigger>
         </TabsList>

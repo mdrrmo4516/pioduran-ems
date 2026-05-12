@@ -539,15 +539,66 @@ export function AIAssistantSection() {
   )
 }
 
-// ==================== Floating Chat Button ====================
+// ==================== Floating Chat Button (Draggable & Closeable) ====================
 export function FloatingChatButton() {
   const { setActiveSection, setActiveSubSection } = useAppStore()
   const [isOpen, setIsOpen] = useState(false)
+  const [isHidden, setIsHidden] = useState(false)
+
+  // Drag state
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const dragRef = useRef<{ startX: number; startY: number; posX: number; posY: number; moved: boolean } | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   const handleOpen = () => {
     setActiveSection('study')
     setActiveSubSection('ai-assistant')
     setIsOpen(false)
+  }
+
+  // Drag handlers
+  const handlePointerDown = (e: React.PointerEvent) => {
+    e.preventDefault()
+    const startX = e.clientX
+    const startY = e.clientY
+    dragRef.current = { startX, startY, posX: position.x, posY: position.y, moved: false }
+    ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+  }
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!dragRef.current) return
+    const dx = e.clientX - dragRef.current.startX
+    const dy = e.clientY - dragRef.current.startY
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+      dragRef.current.moved = true
+    }
+    setPosition({
+      x: dragRef.current.posX + dx,
+      y: dragRef.current.posY + dy,
+    })
+  }
+
+  const handlePointerUp = () => {
+    const wasDragged = dragRef.current?.moved
+    dragRef.current = null
+    // Only toggle open on click (not drag)
+    if (!wasDragged) {
+      setIsOpen(!isOpen)
+    }
+  }
+
+  // Restore hidden button
+  if (isHidden) {
+    return (
+      <button
+        onClick={() => setIsHidden(false)}
+        className="fixed bottom-20 md:bottom-6 right-4 z-40 px-3 py-2 rounded-full bg-gradient-to-br from-ems-teal/80 to-ems-teal/60 text-white shadow-lg shadow-ems-teal/20 flex items-center gap-1.5 text-[11px] font-medium hover:shadow-xl hover:shadow-ems-teal/30 transition-all"
+        aria-label="Show AI Assistant"
+      >
+        <Brain className="w-4 h-4" />
+        <span className="hidden sm:inline">AI</span>
+      </button>
+    )
   }
 
   return (
@@ -559,7 +610,11 @@ export function FloatingChatButton() {
             initial={{ opacity: 0, y: 10, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.9 }}
-            className="fixed bottom-20 md:bottom-6 right-4 z-50 bg-card border border-border rounded-xl shadow-xl p-4 w-72"
+            className="fixed z-50 bg-card border border-border rounded-xl shadow-2xl shadow-ems-teal/10 p-4 w-72"
+            style={{
+              bottom: `calc(5rem + 56px + ${position.y}px)`,
+              right: `calc(1rem + ${-position.x}px)`,
+            }}
           >
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -571,9 +626,23 @@ export function FloatingChatButton() {
                   <p className="text-[10px] text-muted-foreground">Study Assistant</p>
                 </div>
               </div>
-              <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-muted">
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setIsHidden(true)}
+                  className="p-1 rounded hover:bg-muted transition-colors"
+                  aria-label="Hide assistant"
+                  title="Hide button"
+                >
+                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                </button>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-1 rounded hover:bg-muted transition-colors"
+                  aria-label="Close popup"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             <p className="text-xs text-muted-foreground mb-3">
               Ask me anything about EMS NCII — CPR, patient assessment, protocols, and more!
@@ -590,11 +659,17 @@ export function FloatingChatButton() {
       </AnimatePresence>
 
       <motion.button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-20 md:bottom-6 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-ems-teal to-ems-teal/80 text-white shadow-lg shadow-ems-teal/30 flex items-center justify-center hover:scale-110 transition-transform"
+        ref={buttonRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        className="fixed bottom-20 md:bottom-6 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-ems-teal to-ems-teal/80 text-white shadow-lg shadow-ems-teal/30 flex items-center justify-center hover:scale-110 transition-transform touch-none select-none cursor-grab active:cursor-grabbing"
+        style={{
+          transform: `translate(${-position.x}px, ${-position.y}px)`,
+        }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
-        aria-label="AI Study Assistant"
+        aria-label="AI Study Assistant (draggable)"
       >
         {isOpen ? (
           <X className="w-5 h-5" />
