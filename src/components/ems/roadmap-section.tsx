@@ -110,13 +110,13 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
     <div className="flashcard overflow-hidden" onClick={() => setFlipped(!flipped)}>
       <div className={cn('flashcard-inner min-h-[180px] sm:min-h-[200px]', flipped && 'flipped')}>
         {/* Front */}
-        <div className="flashcard-front p-5 rounded-xl border-2 border-primary/20 bg-card">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-2xl">{topic.icon}</span>
-            <h3 className="font-bold text-base">{title}</h3>
+        <div className="flashcard-front p-4 sm:p-5 rounded-xl border-2 border-primary/20 bg-card overflow-hidden">
+          <div className="flex items-center gap-2 mb-3 min-w-0">
+            <span className="text-2xl flex-shrink-0">{topic.icon}</span>
+            <h3 className="font-bold text-sm sm:text-base break-words min-w-0">{title}</h3>
           </div>
-          <div className="flex items-start gap-2 mb-4">
-            <p className="text-sm text-muted-foreground flex-1">{qn.summary}</p>
+          <div className="flex items-start gap-2 mb-4 min-w-0">
+            <p className="text-xs sm:text-sm text-muted-foreground flex-1 break-words min-w-0">{qn.summary}</p>
             <SpeakerButton text={qn.summary} size="xs" />
           </div>
           <div className="flex items-center gap-2 text-xs text-primary">
@@ -125,7 +125,7 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
           </div>
         </div>
         {/* Back */}
-        <div className="flashcard-back p-5 rounded-xl border-2 border-ems-teal/30 bg-card">
+        <div className="flashcard-back p-4 sm:p-5 rounded-xl border-2 border-ems-teal/30 bg-card overflow-hidden">
           <h4 className="font-bold text-sm mb-2 text-ems-teal">{t('roadmap.keyTerms')}</h4>
           <div className="flex flex-wrap gap-1.5 mb-3">
             {qn.keyTerms.map((term) => (
@@ -256,7 +256,7 @@ export function RoadmapSection() {
       {continueTopic && !isQuickReview && (
         <Card className="border-primary/20 bg-gradient-to-r from-primary/5 via-primary/10 to-ems-teal/5 card-modern">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center flex-shrink-0 shadow-md shadow-primary/20">
                   <Play className="w-5 h-5 text-white ml-0.5" />
@@ -301,27 +301,27 @@ export function RoadmapSection() {
           <Progress value={progressPercent} className="h-3 progress-bar-animated [&>div]:bg-gradient-to-r [&>div]:from-ems-teal [&>div]:to-ems-teal/70 [&>div]:transition-all [&>div]:duration-700" />
 
           {/* Stats Row */}
-          <div className="grid grid-cols-3 gap-3 mt-4">
-            <div className="p-2 sm:p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 text-center">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
+            <div className="p-1.5 sm:p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{progress.xp}</span>
+                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
+                <span className="text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400">{progress.xp}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">{t('roadmap.totalXp')}</p>
+              <p className="text-[9px] sm:text-[10px] text-muted-foreground">{t('roadmap.totalXp')}</p>
             </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-orange-50/50 dark:bg-orange-950/20 text-center">
+            <div className="p-1.5 sm:p-2.5 rounded-lg bg-orange-50/50 dark:bg-orange-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
-                <Flame className="w-3.5 h-3.5 text-orange-500" />
-                <span className="text-sm font-bold text-orange-600 dark:text-orange-400">{progress.streak}d</span>
+                <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-500" />
+                <span className="text-xs sm:text-sm font-bold text-orange-600 dark:text-orange-400">{progress.streak}d</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">{t('roadmap.dayStreak')}</p>
+              <p className="text-[9px] sm:text-[10px] text-muted-foreground">{t('roadmap.dayStreak')}</p>
             </div>
-            <div className="p-2 sm:p-2.5 rounded-lg bg-green-50/50 dark:bg-green-950/20 text-center">
+            <div className="p-1.5 sm:p-2.5 rounded-lg bg-green-50/50 dark:bg-green-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
-                <Target className="w-3.5 h-3.5 text-green-500" />
-                <span className="text-sm font-bold text-green-600 dark:text-green-400">{preparednessScore}%</span>
+                <Target className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-green-500" />
+                <span className="text-xs sm:text-sm font-bold text-green-600 dark:text-green-400">{preparednessScore}%</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">{t('roadmap.prepared')}</p>
+              <p className="text-[9px] sm:text-[10px] text-muted-foreground">{t('roadmap.prepared')}</p>
             </div>
           </div>
         </CardContent>
@@ -355,10 +355,10 @@ export function RoadmapSection() {
         </div>
       ) : (
         /* Timeline - Visual Progress Journey */
-        <div className="relative pl-6 sm:pl-10 md:pl-12">
+        <div className="relative pl-4 sm:pl-10 md:pl-12">
           {/* Timeline line - animated gradient */}
           <div
-            className="absolute left-[13px] sm:left-[21px] md:left-[25px] top-4 bottom-4 w-1 rounded-full"
+            className="absolute left-[8px] sm:left-[21px] md:left-[25px] top-4 bottom-4 w-1 rounded-full"
             style={{
               background: `linear-gradient(to bottom, #2EC4B6 ${progressPercent}%, #DEE2E6 ${progressPercent}%)`,
               transition: 'background 0.7s ease',
@@ -442,7 +442,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
       {/* Timeline node - Enhanced */}
       <div
         className={cn(
-          'absolute left-[-18px] sm:left-[-26px] md:left-[-30px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
+          'absolute left-[-12px] sm:left-[-26px] md:left-[-30px] top-6 w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
           isCompleted
             ? 'bg-ems-teal border-ems-teal scale-110 status-dot-active'
             : isInProgress
@@ -452,7 +452,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                 : 'bg-card border-muted-foreground/30'
         )}
       >
-        {isCompleted && <CheckCircle2 className="w-3.5 h-3.5 md:w-4 md:h-4 text-white" />}
+        {isCompleted && <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white" />}
         {isInProgress && <div className="w-2 h-2 rounded-full bg-white" />}
         {!isCompleted && !isInProgress && isSuggested && (
           <Sparkles className="w-3 h-3 text-ems-red" />
@@ -461,7 +461,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
       {/* Connector line segment */}
       {isCompleted && (
-        <div className="absolute left-[-14px] sm:left-[-22px] md:left-[-24px] top-[52px] bottom-[-20px] w-1 bg-ems-teal/20 z-0" />
+        <div className="absolute left-[-8px] sm:left-[-22px] md:left-[-24px] top-[52px] bottom-[-20px] w-1 bg-ems-teal/20 z-0" />
       )}
 
       {/* Card - Modern Redesign */}
@@ -497,19 +497,19 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
             <div className="flex-1 min-w-0">
               {/* Badges row */}
-              <div className="flex items-center gap-2 flex-wrap overflow-hidden mb-1.5">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0 mb-1.5">
                 <Badge
-                  className="text-[10px] px-2 py-0.5 font-semibold"
+                  className="text-[10px] px-1.5 sm:px-2 py-0.5 font-semibold min-w-0 break-words"
                   style={{ backgroundColor: topic.categoryColor, color: 'white' }}
                 >
                   {topic.badge}
                 </Badge>
                 <DifficultyBadge difficulty={topic.difficulty} />
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="w-3 h-3" /> {topic.estimatedMinutes} min
+                <span className="flex items-center gap-1 text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">
+                  <Clock className="w-3 h-3 flex-shrink-0" /> {topic.estimatedMinutes}min
                 </span>
-                <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap">
-                  <Zap className="w-3 h-3" /> +{topic.xpReward} XP
+                <span className="flex items-center gap-1 text-[10px] sm:text-xs text-amber-600 dark:text-amber-400 font-semibold whitespace-nowrap">
+                  <Zap className="w-3 h-3 flex-shrink-0" /> +{topic.xpReward}XP
                 </span>
 
                 {/* Status label */}
@@ -853,7 +853,7 @@ function ChainOfSurvivalDiagram() {
       <div>
         <h4 className="font-semibold text-sm mb-3">{t('roadmap.comparison')}</h4>
         <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[500px] text-xs sm:text-sm">
+          <table className="w-full min-w-0 sm:min-w-[500px] text-xs sm:text-sm">
             <thead>
               <tr className="bg-muted">
                 <th className="px-3 py-2 text-left font-semibold">{t('roadmap.aspect')}</th>

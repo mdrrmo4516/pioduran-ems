@@ -249,11 +249,11 @@ function ModuleCard({
               {module.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h4 className="font-semibold text-sm text-foreground leading-tight break-words">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h4 className="font-semibold text-sm text-foreground leading-tight break-words min-w-0 flex-1">
                   {tc.getModuleTitle(module)}
                 </h4>
-                <SpeakerButton text={tc.getModuleDesc(module)} size="xs" />
+                <SpeakerButton text={tc.getModuleDesc(module)} size="xs" className="flex-shrink-0" />
               </div>
               <p className="text-xs text-muted-foreground mt-0.5 break-words line-clamp-2">
                 {tc.getModuleDesc(module)}
@@ -331,9 +331,9 @@ function ModuleDetail({
   return (
     <div className="overflow-hidden w-full space-y-4">
       {/* Back Button */}
-      <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5">
-        <ArrowLeft className="w-4 h-4" />
-        {t('comp.backToModules')}
+      <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 min-w-0">
+        <ArrowLeft className="w-4 h-4 flex-shrink-0" />
+        <span className="truncate">{t('comp.backToModules')}</span>
       </Button>
 
       {/* Module Header */}
@@ -347,18 +347,18 @@ function ModuleDetail({
           style={{ borderLeftColor: module.color }}
         >
           <CardContent className="p-4 sm:p-6">
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-2 sm:gap-4">
               <div
-                className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl flex-shrink-0"
+                className="w-10 h-10 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0"
                 style={{ backgroundColor: `${module.color}15` }}
               >
                 {module.icon}
               </div>
               <div className="flex-1 min-w-0 space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="font-bold text-lg text-foreground break-words">{moduleTitle}</h2>
-                    <p className="text-sm text-muted-foreground mt-0.5 break-words">{moduleDesc}</p>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-bold text-base sm:text-lg text-foreground break-words">{moduleTitle}</h2>
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 break-words">{moduleDesc}</p>
                   </div>
                   <Badge
                     variant="outline"
@@ -394,29 +394,29 @@ function ModuleDetail({
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap scrollbar-none gap-0.5">
-          <TabsTrigger value="reviewer-notes" className="text-xs px-2 flex-shrink-0 gap-1">
+        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap scrollbar-none gap-0.5 h-auto p-1">
+          <TabsTrigger value="reviewer-notes" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <BookOpen className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.notes')}</span>
           </TabsTrigger>
-          <TabsTrigger value="procedures" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="procedures" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <ClipboardList className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.procedures')}</span>
           </TabsTrigger>
-          <TabsTrigger value="visuals" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="visuals" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <ImageIcon className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.visuals')}</span>
           </TabsTrigger>
-          <TabsTrigger value="key-points" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="key-points" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <Star className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.keyPoints')}</span>
           </TabsTrigger>
-          <TabsTrigger value="assessor-questions" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="assessor-questions" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <HelpCircle className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.assessor')}</span>
           </TabsTrigger>
-          <TabsTrigger value="memorization" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="memorization" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <Lightbulb className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.tips')}</span>
           </TabsTrigger>
-          <TabsTrigger value="flashcards" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="flashcards" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <CreditCard className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.cards')}</span>
           </TabsTrigger>
-          <TabsTrigger value="mini-quiz" className="text-xs px-2 flex-shrink-0 gap-1">
+          <TabsTrigger value="mini-quiz" className="text-xs px-1.5 sm:px-2 flex-shrink-0 gap-1 py-1.5">
             <PenTool className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.quiz')}</span>
           </TabsTrigger>
         </TabsList>
@@ -552,8 +552,8 @@ function ProceduresTab({
               >
                 {idx + 1}
               </div>
-              <span className="font-semibold text-sm text-foreground break-words">{proc.title}</span>
-              <SpeakerButton text={proc.title + '. ' + proc.steps.join('. ')} size="xs" />
+              <span className="font-semibold text-sm text-foreground break-words min-w-0 flex-1">{proc.title}</span>
+              <SpeakerButton text={proc.title + '. ' + proc.steps.join('. ')} size="xs" className="flex-shrink-0" />
             </div>
             {expandedIdx === idx ? (
               <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" />
@@ -902,18 +902,18 @@ function FlashcardsTab({
               left: 0,
             }}
           >
-            <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center min-h-[200px] relative">
+            <CardContent className="p-4 sm:p-8 flex flex-col items-center justify-center min-h-[200px] relative overflow-hidden">
               <SpeakerButton text={translatedFlashcards[currentCard]?.front || ''} size="xs" className="absolute top-2 right-2" />
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4"
                 style={{ backgroundColor: `${module.color}15` }}
               >
                 {module.icon}
               </div>
-              <p className="text-base sm:text-lg font-semibold text-foreground text-center break-words">
+              <p className="text-sm sm:text-lg font-semibold text-foreground text-center break-words min-w-0 w-full px-2">
                 {translatedFlashcards[currentCard]?.front}
               </p>
-              <p className="text-xs text-muted-foreground mt-4">{t('comp.tapToFlip')}</p>
+              <p className="text-xs text-muted-foreground mt-3 sm:mt-4">{t('comp.tapToFlip')}</p>
             </CardContent>
           </Card>
 
@@ -929,17 +929,17 @@ function FlashcardsTab({
               borderColor: module.color,
             }}
           >
-            <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center min-h-[200px]">
+            <CardContent className="p-4 sm:p-8 flex flex-col items-center justify-center min-h-[200px] overflow-hidden">
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4"
                 style={{ backgroundColor: `${module.color}15` }}
               >
                 💡
               </div>
-              <p className="text-base sm:text-lg font-semibold text-foreground text-center break-words">
+              <p className="text-sm sm:text-lg font-semibold text-foreground text-center break-words min-w-0 w-full px-2">
                 {translatedFlashcards[currentCard]?.back}
               </p>
-              <p className="text-xs text-muted-foreground mt-4">{t('comp.tapToFlipBack')}</p>
+              <p className="text-xs text-muted-foreground mt-3 sm:mt-4">{t('comp.tapToFlipBack')}</p>
             </CardContent>
           </Card>
         </motion.div>
@@ -1132,14 +1132,14 @@ function MiniQuizTab({
                   whileTap={!isRevealed ? { scale: 0.98 } : undefined}
                   disabled={isRevealed}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 sm:gap-3">
                     <div className={cn(
                       'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 border-2',
                       isSelected ? 'border-current' : 'border-muted-foreground/30'
                     )}>
                       {String.fromCharCode(65 + idx)}
                     </div>
-                    <span className="text-sm text-foreground min-w-0 break-words">{option}</span>
+                    <span className="text-sm text-foreground min-w-0 flex-1 break-words">{option}</span>
                     {isRevealed && isCorrectOption && (
                       <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0 ml-auto" />
                     )}

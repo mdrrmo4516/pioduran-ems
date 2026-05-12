@@ -414,7 +414,7 @@ export function AcronymsPanel() {
           <button
             key={letter}
             className={cn(
-              'alpha-tab text-xs min-w-[32px] min-h-[32px]',
+              'alpha-tab text-xs min-w-[28px] min-h-[28px] sm:min-w-[32px] sm:min-h-[32px]',
               activeLetter === letter && 'active'
             )}
             onClick={() => setActiveLetter(activeLetter === letter ? '' : letter)}
@@ -481,7 +481,7 @@ export function AcronymsPanel() {
                         {item.acronym}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                    <div className="flex items-center gap-1 flex-shrink-0 flex-wrap justify-end">
                       <InlineSpeakerButton text={`${item.acronym}: ${item.fullTerm}. ${item.definition}`} />
                       <Badge
                         variant="outline"
@@ -588,8 +588,8 @@ export function AcronymsPanel() {
                       </Badge>
                     )}
                   </div>
-                  <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{item.definition}</p>
+                  <p className="font-medium text-sm text-foreground break-words">{item.fullTerm}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 break-words">{item.definition}</p>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <InlineSpeakerButton text={`${item.acronym}: ${item.fullTerm}. ${item.definition}`} />
@@ -700,7 +700,7 @@ export function DefinitionsPanel() {
         {alphabet.map((letter) => (
           <button
             key={letter}
-            className={cn('alpha-tab text-xs min-w-[32px] min-h-[32px]', activeLetter === letter && 'active')}
+            className={cn('alpha-tab text-xs min-w-[28px] min-h-[28px] sm:min-w-[32px] sm:min-h-[32px]', activeLetter === letter && 'active')}
             onClick={() => setActiveLetter(activeLetter === letter ? '' : letter)}
           >
             {letter}
@@ -739,9 +739,9 @@ export function DefinitionsPanel() {
                       <CatIcon className="w-4 h-4" style={{ color: catColor }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <span className="font-semibold text-sm text-foreground">{item.term}</span>
+                      <span className="font-semibold text-sm text-foreground break-words">{item.term}</span>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap justify-end">
                       <InlineSpeakerButton text={`${item.term}. ${item.definition}`} />
                       <Badge
                         variant="outline"
@@ -759,8 +759,8 @@ export function DefinitionsPanel() {
                   </button>
                   {isExpanded && (
                     <div className="px-4 pb-4 pt-0 content-transition ml-4 pl-4" style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}>
-                      <p className="text-sm text-foreground/80">{item.definition}</p>
-                      <p className="text-xs text-muted-foreground mt-2 italic">
+                      <p className="text-sm text-foreground/80 break-words">{item.definition}</p>
+                      <p className="text-xs text-muted-foreground mt-2 italic break-words">
                         <strong>Example:</strong> {item.example}
                       </p>
                       <div className="mt-2 flex items-center gap-2">
@@ -801,14 +801,14 @@ export function DefinitionsPanel() {
                   style={{ borderLeftWidth: '4px', borderLeftColor: catColor, paddingLeft: '12px' }}
                 >
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap min-w-0">
                       <div
                         className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0"
                         style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
                       >
                         <CatIcon className="w-3 h-3" style={{ color: catColor }} />
                       </div>
-                      <h4 className="font-semibold text-sm text-foreground">{item.term}</h4>
+                      <h4 className="font-semibold text-sm text-foreground break-words">{item.term}</h4>
                       <InlineSpeakerButton text={`${item.term}. ${item.definition}`} />
                       <Badge
                         variant="outline"
@@ -818,8 +818,8 @@ export function DefinitionsPanel() {
                         {item.category}
                       </Badge>
                     </div>
-                    <p className="text-sm text-foreground/80">{item.definition}</p>
-                    <p className="text-xs text-muted-foreground mt-2 italic">
+                    <p className="text-sm text-foreground/80 break-words">{item.definition}</p>
+                    <p className="text-xs text-muted-foreground mt-2 italic break-words">
                       <strong>Example:</strong> {item.example}
                     </p>
                   </div>
@@ -905,7 +905,7 @@ export function DrugReferencePanel() {
 
       {/* Filter chips */}
       <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <span className="text-xs font-medium text-muted-foreground">{t('study.scope')}:</span>
           {['all', 'BLS', 'ALS'].map((scope) => (
             <FilterChip
@@ -917,7 +917,7 @@ export function DrugReferencePanel() {
             />
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <span className="text-xs font-medium text-muted-foreground">{t('study.route')}:</span>
           <select
             value={filterRoute}
@@ -960,9 +960,9 @@ export function DrugReferencePanel() {
                         <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0', scopeBg)}>
                           <Pill className={cn('w-4 h-4', scopeColor)} />
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-sm">{drug.genericName}</h4>
-                          <div className="flex items-center gap-2 mt-0.5">
+                        <div className="min-w-0">
+                          <h4 className="font-semibold text-sm break-words">{drug.genericName}</h4>
+                          <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 flex-wrap">
                             <InlineSpeakerButton text={`${drug.genericName}. ${drug.drugClass}. Indications: ${drug.indications.join(', ')}`} />
                             <Badge variant="outline" className="text-[10px]">{drug.drugClass}</Badge>
                             <Badge variant="outline" className={cn('text-[10px]', scopeColor)}>
@@ -1025,14 +1025,14 @@ export function DrugReferencePanel() {
                       <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0', scopeBg)}>
                         <Pill className={cn('w-4 h-4', scopeColor)} />
                       </div>
-                      <div>
-                        <h4 className="font-semibold text-sm">{drug.genericName}</h4>
-                        <p className="text-xs text-muted-foreground">
+                      <div className="min-w-0">
+                        <h4 className="font-semibold text-sm break-words">{drug.genericName}</h4>
+                        <p className="text-xs text-muted-foreground break-words">
                           {drug.brandNames.join(', ')} • {drug.drugClass}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap justify-end">
                       <InlineSpeakerButton text={`${drug.genericName}. ${drug.drugClass}. Indications: ${drug.indications.join(', ')}`} />
                       <Badge variant="outline" className={cn('text-[10px]', scopeColor)}>
                         {drug.scope}

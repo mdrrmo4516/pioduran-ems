@@ -10,7 +10,8 @@ import {
   RotateCcw, Trophy, AlertTriangle, ChevronDown, ChevronUp,
   Timer, ClipboardCheck, AlertOctagon, FileText, Flag,
   Shield, Heart, Stethoscope, Scale, Activity, Users,
-  Pill, BookOpen, Sparkles, Target, Zap, Eye
+  Pill, BookOpen, Sparkles, Target, Zap, Eye,
+  MessageSquare, X
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -181,10 +182,10 @@ export function QuizEngine() {
             {/* Category selector with visual icons */}
             <div>
               <h3 className="font-semibold text-sm mb-2">Select Category</h3>
-              <div className="flex gap-2 overflow-x-auto pb-1 flex-nowrap scrollbar-none">
+              <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-2 flex-nowrap scrollbar-none -mx-1 px-1">
                 <button
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap',
+                    'px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap min-h-[36px]',
                     selectedCategory === 'all'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -200,7 +201,7 @@ export function QuizEngine() {
                     <button
                       key={cat}
                       className={cn(
-                        'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap',
+                        'px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap min-h-[36px]',
                         selectedCategory === cat
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -317,9 +318,9 @@ export function QuizEngine() {
     const scorePercent = Math.round((correct / quizQuestions.length) * 100)
 
     return (
-      <div className="content-transition space-y-6">
+      <div className="content-transition space-y-6 overflow-x-hidden w-full max-w-full">
         <Card className="text-center">
-          <CardContent className="p-8">
+          <CardContent className="p-6 sm:p-8">
             <Trophy className={cn('w-16 h-16 mx-auto mb-4', scorePercent >= 70 ? 'text-yellow-500' : 'text-muted-foreground')} />
             <h2 className="text-2xl font-bold mb-2">Quiz Complete!</h2>
             <div className={cn('text-5xl font-bold mb-2', scorePercent >= 70 ? 'text-green-500' : 'text-ems-red')}>
@@ -344,15 +345,15 @@ export function QuizEngine() {
               const pct = Math.round((data.correct / data.total) * 100)
               const catInfo = categoryIcons[cat]
               return (
-                <div key={cat} className="flex items-center gap-3">
+                <div key={cat} className="flex items-center gap-1.5 sm:gap-3 min-w-0">
                   {catInfo && (
-                    <span className={cn('flex items-center justify-center w-6 h-6 rounded-md', catInfo.bg, catInfo.color)}>
+                    <span className={cn('flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-md flex-shrink-0', catInfo.bg, catInfo.color)}>
                       {catInfo.icon}
                     </span>
                   )}
-                  <span className="text-xs font-medium w-24 sm:w-36 truncate">{cat}</span>
-                  <Progress value={pct} className="flex-1 h-2" />
-                  <span className="text-xs text-muted-foreground w-16 text-right">
+                  <span className="text-xs font-medium w-20 sm:w-36 truncate flex-shrink-0">{cat}</span>
+                  <Progress value={pct} className="flex-1 h-2 min-w-0" />
+                  <span className="text-[10px] sm:text-xs text-muted-foreground w-12 sm:w-16 text-right flex-shrink-0">
                     {data.correct}/{data.total} ({pct}%)
                   </span>
                 </div>
@@ -370,24 +371,24 @@ export function QuizEngine() {
             {quizQuestions.map((q, i) => {
               const isCorrect = answers[i] === q.correctAnswer
               return (
-                <div key={q.id} className={cn('p-3 rounded-lg border', isCorrect ? 'border-green-200 bg-green-50 dark:bg-green-950/30 dark:border-green-800' : 'border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-800')}>
+                <div key={q.id} className={cn('p-3 rounded-lg border overflow-hidden', isCorrect ? 'border-green-200 bg-green-50 dark:bg-green-950/30 dark:border-green-800' : 'border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-800')}>
                   <div className="flex items-start gap-2">
                     {isCorrect ? (
                       <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                     ) : (
                       <XCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
                     )}
-                    <div>
-                      <p className="text-sm font-medium">{q.question}</p>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium break-words">{q.question}</p>
                       {!isCorrect && (
-                        <p className="text-xs text-red-600 mt-1">
+                        <p className="text-xs text-red-600 mt-1 break-words">
                           Your answer: {answers[i] !== null ? q.options[answers[i]!] : 'Not answered'}
                         </p>
                       )}
-                      <p className="text-xs text-green-600 mt-0.5">
+                      <p className="text-xs text-green-600 mt-0.5 break-words">
                         Correct: {q.options[q.correctAnswer]}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-1">{q.explanation}</p>
+                      <p className="text-xs text-muted-foreground mt-1 break-words">{q.explanation}</p>
                     </div>
                   </div>
                 </div>
@@ -411,14 +412,16 @@ export function QuizEngine() {
   return (
     <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
       {/* Progress bar */}
-      <div className="flex items-center gap-3">
-        <Progress value={(answeredCount / quizQuestions.length) * 100} className="flex-1 h-2" />
-        <span className="text-xs text-muted-foreground">
-          {answeredCount}/{quizQuestions.length}
-        </span>
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <Progress value={(answeredCount / quizQuestions.length) * 100} className="flex-1 h-2" />
+          <span className="text-xs text-muted-foreground whitespace-nowrap">
+            {answeredCount}/{quizQuestions.length}
+          </span>
+        </div>
         {(mode === 'timed' || mode === 'diagnostic') && (
           <div className={cn('flex items-center gap-1 text-sm font-mono', timeLeft < 300 ? 'text-ems-red' : 'text-foreground')}>
-            <Timer className="w-4 h-4" />
+            <Timer className="w-4 h-4 flex-shrink-0" />
             {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
           </div>
         )}
@@ -427,9 +430,9 @@ export function QuizEngine() {
       {/* Question */}
       <Card>
         <CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
             {currentCatInfo && (
-              <span className={cn('flex items-center justify-center w-5 h-5 rounded', currentCatInfo.bg, currentCatInfo.color)}>
+              <span className={cn('flex items-center justify-center w-5 h-5 rounded flex-shrink-0', currentCatInfo.bg, currentCatInfo.color)}>
                 {currentCatInfo.icon}
               </span>
             )}
@@ -585,7 +588,7 @@ export function SimulationEngine() {
   // Scenario selection
   if (!scenario) {
     return (
-      <div className="content-transition space-y-4">
+      <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Emergency Scenario Simulation</CardTitle>
@@ -633,7 +636,7 @@ export function SimulationEngine() {
     const scorePercent = totalChoices > 0 ? Math.round((correctChoices / totalChoices) * 100) : 0
 
     return (
-      <div className="content-transition space-y-4">
+      <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
         <Card className="text-center">
           <CardContent className="p-6">
             <Trophy className={cn('w-12 h-12 mx-auto mb-3', scorePercent >= 80 ? 'text-yellow-500' : 'text-muted-foreground')} />
@@ -655,15 +658,15 @@ export function SimulationEngine() {
           </CardHeader>
           <CardContent className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
             {pathHistory.map((p, i) => (
-              <div key={i} className={cn('flex items-start gap-2 p-2 rounded text-sm', p.isCorrect ? 'bg-green-50 dark:bg-green-950/30' : 'bg-red-50 dark:bg-red-950/30')}>
+              <div key={i} className={cn('flex items-start gap-2 p-2 rounded text-sm overflow-hidden', p.isCorrect ? 'bg-green-50 dark:bg-green-950/30' : 'bg-red-50 dark:bg-red-950/30')}>
                 {p.isCorrect ? (
                   <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                 ) : (
                   <XCircle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
                 )}
-                <div>
-                  <p className="font-medium text-xs">{p.choiceText}</p>
-                  <p className="text-xs text-muted-foreground">{p.feedback}</p>
+                <div className="min-w-0">
+                  <p className="font-medium text-xs break-words">{p.choiceText}</p>
+                  <p className="text-xs text-muted-foreground break-words">{p.feedback}</p>
                 </div>
               </div>
             ))}
@@ -684,16 +687,16 @@ export function SimulationEngine() {
 
   // Active simulation
   return (
-    <div className="content-transition space-y-4">
+    <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="font-semibold text-sm">{scenario.title}</h3>
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold text-sm break-words">{scenario.title}</h3>
           <p className="text-xs text-muted-foreground">
             Decision {pathHistory.length + 1} • {correctChoices}/{totalChoices} correct
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={resetSimulation}>
+        <Button variant="ghost" size="sm" onClick={resetSimulation} className="flex-shrink-0">
           Exit
         </Button>
       </div>
@@ -720,7 +723,7 @@ export function SimulationEngine() {
                       <span className="w-6 h-6 rounded-full border border-primary flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
                         {String.fromCharCode(65 + idx)}
                       </span>
-                      {choice.text}
+                      <span className="break-words min-w-0">{choice.text}</span>
                     </div>
                   </button>
                 ))}
@@ -734,15 +737,15 @@ export function SimulationEngine() {
               )}>
                 <div className="flex items-center gap-2 mb-1">
                   {lastFeedback?.isCorrect ? (
-                    <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    <CheckCircle2 className="w-4 h-4 text-green-500 flex-shrink-0" />
                   ) : (
-                    <XCircle className="w-4 h-4 text-red-500" />
+                    <XCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
                   )}
                   <span className="font-semibold text-sm">
                     {lastFeedback?.isCorrect ? 'Correct!' : 'Incorrect'}
                   </span>
                 </div>
-                <p className="text-sm text-foreground/70">{lastFeedback?.feedback}</p>
+                <p className="text-sm text-foreground/70 break-words">{lastFeedback?.feedback}</p>
               </div>
             )}
           </CardContent>
@@ -873,7 +876,7 @@ export function PreAssessmentPanel() {
       </div>
 
       {/* Timer & Progress */}
-      <div className="flex items-center gap-4 flex-wrap">
+      <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
         <div className="flex items-center gap-2">
           <Button
             variant={timerRunning ? 'destructive' : 'outline'}
@@ -885,9 +888,9 @@ export function PreAssessmentPanel() {
           </Button>
           <span className="text-sm font-mono">{formatTime(timeElapsed)}</span>
         </div>
-        <div className="flex items-center gap-2 flex-1">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
           <Progress value={pct} className="flex-1 h-2" />
-          <span className="text-xs text-muted-foreground">{completedSteps}/{totalSteps}</span>
+          <span className="text-xs text-muted-foreground whitespace-nowrap">{completedSteps}/{totalSteps}</span>
         </div>
       </div>
 
@@ -925,16 +928,18 @@ export function PreAssessmentPanel() {
                     )} />
                   )}
                 </button>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground font-mono">{step.id}.</span>
-                    <p className={cn('text-sm break-words flex-1', isChecked && 'line-through text-muted-foreground')}>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs text-muted-foreground font-mono flex-shrink-0">{step.id}.</span>
+                    <p className={cn('text-sm break-words flex-1 min-w-0', isChecked && 'line-through text-muted-foreground')}>
                       {step.description}
                     </p>
-                    <SpeakerButton text={step.description} size="xs" />
-                    {step.isCritical && (
-                      <Badge className="bg-ems-red text-[10px] px-1.5 py-0">CRITICAL</Badge>
-                    )}
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <SpeakerButton text={step.description} size="xs" />
+                      {step.isCritical && (
+                        <Badge className="bg-ems-red text-[10px] px-1.5 py-0">CRITICAL</Badge>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1091,18 +1096,18 @@ export function DiagnosticPreAssessment() {
     return (
       <Card className="border-ems-teal/30 card-modern">
         <CardContent className="p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-ems-teal/10 flex items-center justify-center">
+          <div className="flex items-center gap-2 mb-4 flex-wrap">
+            <div className="w-10 h-10 rounded-xl bg-ems-teal/10 flex items-center justify-center flex-shrink-0">
               <Target className="w-5 h-5 text-ems-teal" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="font-semibold text-sm">Diagnostic Results</h3>
               <p className="text-xs text-muted-foreground">Average: {avgScore}%</p>
             </div>
             <Button
               variant="outline"
               size="sm"
-              className="ml-auto"
+              className="ml-auto flex-shrink-0"
               onClick={startDiagnostic}
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1" /> Retake
@@ -1112,20 +1117,20 @@ export function DiagnosticPreAssessment() {
             {Object.entries(progress.diagnosticScores).sort(([,a],[,b]) => a - b).map(([cat, pct]) => {
               const catInfo = categoryIcons[cat]
               return (
-                <div key={cat} className="flex items-center gap-2">
+                <div key={cat} className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                   {catInfo && (
-                    <span className={cn('flex items-center justify-center w-5 h-5 rounded', catInfo.bg, catInfo.color)}>
+                    <span className={cn('flex items-center justify-center w-5 h-5 rounded flex-shrink-0', catInfo.bg, catInfo.color)}>
                       {catInfo.icon}
                     </span>
                   )}
-                  <span className="text-xs w-28 truncate">{cat}</span>
-                  <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                  <span className="text-xs w-20 sm:w-28 truncate flex-shrink-0">{cat}</span>
+                  <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden min-w-0">
                     <div
                       className={cn('h-full rounded-full transition-all', pct >= 70 ? 'bg-green-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500')}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className={cn('text-[10px] font-medium w-8', pct >= 70 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600')}>{pct}%</span>
+                  <span className={cn('text-[10px] font-medium w-8 flex-shrink-0', pct >= 70 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600')}>{pct}%</span>
                 </div>
               )
             })}
@@ -1163,15 +1168,15 @@ export function DiagnosticPreAssessment() {
       <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
         <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-ems-teal/5">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Target className="w-5 h-5 text-primary" />
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Target className="w-5 h-5 text-primary flex-shrink-0" />
                 <div>
                   <h3 className="font-semibold text-sm">Diagnostic Assessment</h3>
                   <p className="text-xs text-muted-foreground">30 random questions from {questions.length} total</p>
                 </div>
               </div>
-              <div className={cn('flex items-center gap-1 text-sm font-mono', timeLeft < 300 ? 'text-ems-red' : 'text-foreground')}>
+              <div className={cn('flex items-center gap-1 text-sm font-mono flex-shrink-0', timeLeft < 300 ? 'text-ems-red' : 'text-foreground')}>
                 <Timer className="w-4 h-4" />
                 {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
               </div>
@@ -1179,17 +1184,17 @@ export function DiagnosticPreAssessment() {
           </CardContent>
         </Card>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Progress value={(answeredCount / diagQuestions.length) * 100} className="flex-1 h-2" />
-          <span className="text-xs text-muted-foreground">{answeredCount}/{diagQuestions.length}</span>
+          <span className="text-xs text-muted-foreground whitespace-nowrap">{answeredCount}/{diagQuestions.length}</span>
         </div>
 
         {current && (
           <Card>
             <CardContent className="p-5">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
                 {currentCatInfo && (
-                  <span className={cn('flex items-center justify-center w-5 h-5 rounded', currentCatInfo.bg, currentCatInfo.color)}>
+                  <span className={cn('flex items-center justify-center w-5 h-5 rounded flex-shrink-0', currentCatInfo.bg, currentCatInfo.color)}>
                     {currentCatInfo.icon}
                   </span>
                 )}
@@ -1226,12 +1231,12 @@ export function DiagnosticPreAssessment() {
           </Card>
         )}
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
-            <ArrowLeft className="w-4 h-4 mr-1" /> Previous
+            <ArrowLeft className="w-4 h-4 mr-1" /> Prev
           </Button>
           <Button size="sm" onClick={finishDiagnostic} variant="destructive">
-            Finish Diagnostic
+            Finish
           </Button>
           {currentIndex < diagQuestions.length - 1 ? (
             <Button size="sm" onClick={handleNext}>
@@ -1285,15 +1290,15 @@ export function DiagnosticPreAssessment() {
               const pct = Math.round((data.correct / data.total) * 100)
               const catInfo = categoryIcons[cat]
               return (
-                <div key={cat} className="flex items-center gap-3">
+                <div key={cat} className="flex items-center gap-1.5 sm:gap-3 min-w-0">
                   {catInfo && (
-                    <span className={cn('flex items-center justify-center w-6 h-6 rounded-md', catInfo.bg, catInfo.color)}>
+                    <span className={cn('flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-md flex-shrink-0', catInfo.bg, catInfo.color)}>
                       {catInfo.icon}
                     </span>
                   )}
-                  <span className="text-xs font-medium w-32 truncate">{cat}</span>
-                  <Progress value={pct} className="flex-1 h-2" />
-                  <span className={cn('text-xs font-medium w-16 text-right', pct >= 70 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600')}>
+                  <span className="text-xs font-medium w-20 sm:w-32 truncate flex-shrink-0">{cat}</span>
+                  <Progress value={pct} className="flex-1 h-2 min-w-0" />
+                  <span className={cn('text-[10px] sm:text-xs font-medium w-12 sm:w-16 text-right flex-shrink-0', pct >= 70 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600')}>
                     {data.correct}/{data.total} ({pct}%)
                   </span>
                 </div>
@@ -1356,15 +1361,64 @@ export function DiagnosticPreAssessment() {
   )
 }
 
+// ==================== ROLE-PLAY BANNER ====================
+function RoleplayBanner({ onDismiss, onStart }: { onDismiss: () => void; onStart: () => void }) {
+  return (
+    <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-ems-teal/10 via-primary/10 to-ems-teal/5 border border-ems-teal/20 dark:from-ems-teal/20 dark:via-primary/20 dark:to-ems-teal/10">
+      <div className="absolute inset-0 bg-gradient-to-r from-ems-teal/5 to-transparent pointer-events-none" />
+      <div className="relative p-4 sm:p-5">
+        <button
+          onClick={onDismiss}
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 p-1 rounded-full hover:bg-muted/80 transition-colors"
+          aria-label="Dismiss role-play banner"
+        >
+          <X className="w-4 h-4 text-muted-foreground" />
+        </button>
+        <div className="flex items-start gap-3 sm:gap-4 pr-6 sm:pr-8">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-ems-teal/30 to-primary/30 flex items-center justify-center flex-shrink-0">
+            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6 text-ems-teal" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-bold text-sm sm:text-base mb-1">Role-Playing Simulation</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mb-3 break-words">
+              Practice real TESDA EMS NCII competency scenarios with interactive team dialogue scripts
+            </p>
+            <Button
+              size="sm"
+              onClick={onStart}
+              className="bg-gradient-to-r from-ems-teal to-primary hover:from-ems-teal/90 hover:to-primary/90 text-white"
+            >
+              <MessageSquare className="w-4 h-4 mr-1.5" />
+              Start Role-Play
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ==================== ASSESSMENT SECTION ====================
 export function AssessmentSection() {
   const { activeSubSection, setActiveSubSection, progress } = useAppStore()
   const defaultTab = activeSubSection || 'quiz'
+  const [showRoleplayBanner, setShowRoleplayBanner] = useState(true)
 
   return (
     <div className="content-transition space-y-6">
       {/* Diagnostic Pre-Assessment - shown if not completed */}
       {!progress.diagnosticCompleted && <DiagnosticPreAssessment />}
+
+      {/* Prominent Role-Play Banner - shown on initial load */}
+      {showRoleplayBanner && activeSubSection !== 'roleplay' && (
+        <RoleplayBanner
+          onDismiss={() => setShowRoleplayBanner(false)}
+          onStart={() => {
+            setActiveSubSection('roleplay')
+            setShowRoleplayBanner(false)
+          }}
+        />
+      )}
 
       <Tabs
         defaultValue={defaultTab}
@@ -1375,7 +1429,10 @@ export function AssessmentSection() {
           <TabsTrigger value="quiz" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Exam</TabsTrigger>
           <TabsTrigger value="simulation" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Scenarios</TabsTrigger>
           <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Pre-Test</TabsTrigger>
-          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3">Roleplay</TabsTrigger>
+          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0 px-2 sm:px-3 gap-1 font-semibold data-[state=active]:bg-ems-teal data-[state=active]:text-white">
+            <MessageSquare className="w-3.5 h-3.5" />
+            Roleplay
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="quiz">
           <QuizEngine />

@@ -361,3 +361,168 @@ Stage Summary:
 - useTranslatedContent hook provides getters for all translated fields with automatic fallback to English
 - TTS buttons added throughout: topic short descriptions, full lesson, key points, quick notes summary, module descriptions, procedure steps, visual descriptions, quiz explanations
 - Lint passes, dev server compiles and serves pages correctly
+
+---
+Task ID: 2
+Agent: full-stack-developer
+Task: Fix mobile responsiveness in roadmap section
+
+Work Log:
+- Read roadmap-section.tsx (879 lines) to understand current layout and identify all responsiveness issues
+- Fixed timeline padding: reduced from `pl-6` to `pl-4` on base breakpoint for 320px screens
+- Adjusted timeline line position: `left-[13px]` → `left-[8px]` to match reduced padding
+- Adjusted timeline node position: `left-[-18px]` → `left-[-12px]` with responsive sizing `w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8`
+- Adjusted connector line: `left-[-14px]` → `left-[-8px]` for mobile
+- Adjusted CheckCircle2 icon inside node: `w-3.5 h-3.5` → `w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4`
+- Fixed badge row overflow: added `min-w-0` to flex container, changed gap to `gap-1.5 sm:gap-2`
+- Added `min-w-0 break-words` to category Badge, reduced padding `px-1.5 sm:px-2`
+- Reduced time/XP text size on mobile: `text-xs` → `text-[10px] sm:text-xs` with `whitespace-nowrap`
+- Added `flex-shrink-0` to Clock and Zap icons to prevent squishing
+- Removed spaces in "min" and "XP" on mobile (e.g., "5 min" → "5min", "+50 XP" → "+50XP")
+- Fixed Continue Learning Banner: added `flex-wrap` to allow wrapping on narrow screens, reduced gap to `gap-3`
+- Fixed Stats Row: reduced padding `p-2` → `p-1.5 sm:p-2.5`, gap `gap-3` → `gap-2 sm:gap-3`, font sizes `text-sm` → `text-xs sm:text-sm`, label `text-[10px]` → `text-[9px] sm:text-[10px]`, icons `w-3.5 h-3.5` → `w-3 h-3 sm:w-3.5 sm:h-3.5`
+- Fixed Chain of Survival comparison table: `min-w-[500px]` → `min-w-0 sm:min-w-[500px]` to allow table to shrink on mobile
+- Fixed Quick Review flashcards: added `overflow-hidden` to front and back, `p-5` → `p-4 sm:p-5`, title `text-base` → `text-sm sm:text-base` with `break-words min-w-0`, summary `text-sm` → `text-xs sm:text-sm` with `break-words min-w-0`, icon `flex-shrink-0`
+- Ran `bun run lint` — passes with no errors
+- Verified dev server compiles successfully
+
+Stage Summary:
+- All 6 mobile responsiveness issues fixed in roadmap-section.tsx
+- Timeline layout now fits 320px screens with reduced padding and proportionally adjusted positions
+- Badge row properly wraps on narrow screens with smaller text and tighter gaps
+- Continue Learning Banner wraps instead of overflowing
+- Chain of Survival table no longer forces horizontal scroll on mobile
+- Quick Review flashcards handle narrow screens with overflow protection and responsive text
+- Stats Row remains 3 columns with smaller padding and text on mobile
+
+---
+Task ID: 2-b
+Agent: full-stack-developer
+Task: Fix mobile responsiveness in competencies section
+
+Work Log:
+- Read competencies-section.tsx (1235 lines) to understand all components and identify overflow issues
+- Read tts-button.tsx to confirm SpeakerButton accepts className prop
+- Fix 1: ModuleCard title+SpeakerButton overflow — added `min-w-0 flex-1` to title h4, `min-w-0` to flex container, `flex-shrink-0` to SpeakerButton
+- Fix 2: Module Detail header icon/gap — reduced icon from `w-14 h-14` to `w-10 h-10 sm:w-14 sm:h-14`, gap from `gap-4` to `gap-2 sm:gap-4`, text size from `text-lg` to `text-base sm:text-lg`, desc from `text-sm` to `text-xs sm:text-sm`, added `flex-1` to title container
+- Fix 3: Tabs overflow — reduced tab padding from `px-2` to `px-1.5 sm:px-2`, added `py-1.5` and `h-auto p-1` to TabsList for compact mobile display
+- Fix 4: Procedures Tab — added `min-w-0 flex-1` to procedure title span, `flex-shrink-0` to SpeakerButton
+- Fix 5: Flashcards Tab — reduced padding from `p-6 sm:p-8` to `p-4 sm:p-8`, added `overflow-hidden` to both front/back CardContent, added responsive icon sizes `w-10 h-10 sm:w-12 sm:h-12`, added `min-w-0 w-full px-2` to text elements, reduced margins on mobile
+- Fix 6: Mini Quiz Tab — changed option gap from `gap-3` to `gap-2 sm:gap-3`, added `flex-1` to option text span
+- Fix 7: Back button — added `min-w-0` to button, `flex-shrink-0` to ArrowLeft icon, wrapped text in `<span className="truncate">`
+- Ran `bun run lint` — no errors
+- Dev server compiles successfully
+
+Stage Summary:
+- All 7 mobile responsiveness issues fixed in competencies-section.tsx
+- No functionality changes, only CSS/responsiveness class adjustments
+- Key patterns: responsive sizing (sm: breakpoints), min-w-0 for flex text overflow, flex-shrink-0 for icons/buttons, compact padding on mobile, overflow-hidden on flip cards
+- Lint passes cleanly
+
+---
+Task ID: 3-b
+Agent: full-stack-developer
+Task: Fix mobile responsiveness in study, visual, and sidebar sections
+
+Work Log:
+- Read study-section.tsx (1094 lines), visual-section.tsx (1588 lines), sidebar.tsx (380 lines)
+- Study Section fixes:
+  - Acronyms panel: reduced alphabet quick-jump button size on mobile from `min-w-[32px] min-h-[32px]` to `min-w-[28px] min-h-[28px] sm:min-w-[32px] sm:min-h-[32px]`
+  - Acronyms panel (Quick Review): changed action buttons row from `gap-1.5` to `gap-1 flex-wrap justify-end` to prevent overflow
+  - Acronyms panel (Learning Mode): added `break-words` to fullTerm and definition text
+  - Definitions panel: reduced alphabet quick-jump buttons same as acronyms (28px mobile, 32px sm+)
+  - Definitions panel (Quick Review): added `break-words` to term name, changed action row to `gap-1.5 sm:gap-2 flex-wrap justify-end`
+  - Definitions panel (Quick Review expanded): added `break-words` to definition and example text
+  - Definitions panel (Learning Mode): added `flex-wrap min-w-0` to inline icon+term+speaker+badge row, added `break-words` to term, definition, and example text
+  - Drug Reference: changed filter chips inner divs from `gap-2` to `gap-1.5 sm:gap-2 flex-wrap` for mobile
+  - Drug Reference (Quick Review): added `min-w-0` to drug name container, `break-words` to generic name, `gap-1.5 sm:gap-2 flex-wrap` to badge row
+  - Drug Reference (Learning Mode): added `min-w-0` to drug name container, `break-words` to generic name and brand names, `gap-1.5 sm:gap-2 flex-wrap justify-end` to action row
+- Visual Section fixes:
+  - Anatomy diagram grid: changed from `grid-cols-1 lg:grid-cols-3` to `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` for better tablet layout
+  - Diagram column: changed from `lg:col-span-2` to `md:col-span-1 lg:col-span-2` 
+  - Info panel: added `md:col-span-1` class for proper grid spanning on tablet
+  - Region quick list: added `min-w-0 break-words` to region name span to prevent overflow
+  - Equipment gallery root: added `min-w-0` to prevent overflow
+  - Equipment grid: added `min-w-0` to prevent overflow
+  - Equipment card image container: added `min-w-0` to prevent overflow
+  - Equipment card image: added `max-h-full` to constrain image height
+  - Equipment detail panel image: added `max-w-xs` to prevent image from being too wide on mobile
+- Sidebar fixes:
+  - Sub-items list `<ul>`: added `min-w-0` to prevent overflow
+  - Sub-item `<li>`: added `min-w-0` class
+  - Sub-item button: added `min-w-0` class to allow text truncation
+- Ran `bun run lint` — passes with no errors
+
+Stage Summary:
+- All mobile responsiveness issues fixed across study-section.tsx, visual-section.tsx, and sidebar.tsx
+- No functionality changes, only CSS/responsiveness class adjustments
+- Study section: smaller alphabet buttons on mobile, break-words on long text, flex-wrap on badge/button rows, tighter gaps on mobile
+- Visual section: better grid breakpoints for tablet (md:grid-cols-2), overflow protection on equipment cards, image constraints
+- Sidebar: min-w-0 on sub-items to allow proper truncation and prevent horizontal overflow
+- Lint passes cleanly
+
+---
+Task ID: 3+4
+Agent: full-stack-developer
+Task: Fix mobile responsiveness in assessment section and add role-play menu
+
+Work Log:
+- Read assessment-section.tsx (1395 lines) to understand all components: QuizEngine, SimulationEngine, PreAssessmentPanel, DiagnosticPreAssessment, AssessmentSection
+- Added MessageSquare and X icons to lucide-react imports
+- Fixed Quiz Setup category filter chips: reduced gap to `gap-1.5 sm:gap-2`, added `-mx-1 px-1` for edge padding, added `min-h-[36px]` for touch targets, reduced padding to `px-2.5 sm:px-3`, increased `pb-2` for better scroll indicator
+- Fixed Active Quiz progress bar: added `flex-wrap`, wrapped progress+count in `flex-1 min-w-0` container, added `whitespace-nowrap` to count, added `flex-shrink-0` to Timer icon
+- Fixed Active Quiz question header: added `flex-wrap` and `flex-shrink-0` to category icon
+- Fixed Quiz Complete screen: added `overflow-x-hidden w-full max-w-full` to container, responsive padding `p-6 sm:p-8`
+- Fixed Quiz Complete category breakdown: reduced gap to `gap-1.5 sm:gap-3`, added `min-w-0`, responsive icon size `w-5 h-5 sm:w-6 sm:h-6`, reduced category name width `w-20 sm:w-36`, responsive score text `text-[10px] sm:text-xs`, added `flex-shrink-0` and `min-w-0` throughout
+- Fixed Quiz Complete review answers: added `overflow-hidden` to card, `min-w-0` to text container, `break-words` to all text elements
+- Fixed Simulation Engine scenario selection: added `overflow-x-hidden w-full max-w-full`
+- Fixed Simulation Engine complete screen: added `overflow-x-hidden w-full max-w-full`
+- Fixed Simulation Engine active simulation: added `overflow-x-hidden w-full max-w-full`, header gets `flex-wrap` and `min-w-0 flex-1`, Exit button gets `flex-shrink-0`, scenario title gets `break-words`
+- Fixed Simulation Engine choice text: wrapped in `<span className="break-words min-w-0">`
+- Fixed Simulation Engine feedback: added `flex-shrink-0` to icons, `break-words` to feedback text
+- Fixed Simulation Engine decision summary: added `overflow-hidden`, `min-w-0`, `break-words` to both choice and feedback text
+- Fixed Pre-Assessment timer/progress: reduced gap to `gap-2 sm:gap-4`, added `min-w-0` and `whitespace-nowrap` to progress
+- Fixed Pre-Assessment steps checklist: added `min-w-0` to flex-1 container, `flex-wrap` to items row, grouped SpeakerButton and CRITICAL badge in `flex-shrink-0` container
+- Fixed DiagnosticPreAssessment results header: added `flex-wrap`, `flex-shrink-0` to icon and button, `min-w-0` to title
+- Fixed DiagnosticPreAssessment category scores: responsive gap `gap-1.5 sm:gap-2`, responsive widths `w-20 sm:w-28`, `min-w-0`, `flex-shrink-0` throughout
+- Fixed DiagnosticPreAssessment active quiz header: added `flex-wrap gap-2`, `min-w-0` to title, `flex-shrink-0` to timer
+- Fixed DiagnosticPreAssessment progress bar: responsive gap `gap-2 sm:gap-3`, `whitespace-nowrap`
+- Fixed DiagnosticPreAssessment category question header: added `flex-wrap`, `flex-shrink-0` to icon
+- Fixed DiagnosticPreAssessment complete category breakdown: responsive gap, widths, icon sizes, text sizes
+- Fixed DiagnosticPreAssessment navigation: `flex-wrap gap-2`, shortened "Previous" to "Prev" and "Finish Diagnostic" to "Finish"
+- Added RoleplayBanner component with gradient background, MessageSquare icon, title, description, "Start Role-Play" button, dismissible X button
+- Added showRoleplayBanner state to AssessmentSection (shows on initial load, hides on dismiss or start)
+- Made Roleplay tab trigger more prominent with MessageSquare icon, `font-semibold`, and teal active state via `data-[state=active]:bg-ems-teal data-[state=active]:text-white`
+- Ran `bun run lint` — passes with no errors
+
+Stage Summary:
+- All 6 mobile responsiveness areas fixed across assessment-section.tsx (quiz setup, active quiz, quiz complete, simulation engine, pre-assessment, diagnostic)
+- Key patterns applied: flex-wrap for narrow screens, min-w-0 for flex text overflow, flex-shrink-0 for icons, responsive sizing with sm: breakpoints, break-words on all text content, whitespace-nowrap on counts, overflow-hidden on containers, smaller text/padding on mobile
+- Added prominent RoleplayBanner above tabs with gradient background, dismiss button, and "Start Role-Play" CTA
+- Roleplay tab now has MessageSquare icon and prominent active styling
+- Lint passes cleanly, dev server compiles successfully
+
+---
+Task ID: 1 (main session)
+Agent: main
+Task: Make header sticky, fix mobile responsiveness across all pages, add role-play menu at assessment
+
+Work Log:
+- Restructured page.tsx layout: changed from `min-h-screen` to `h-screen overflow-hidden` approach
+- Moved footer inside the scrollable main area so it pushes down naturally with content
+- Header now uses `flex-shrink-0` instead of `sticky top-0` since it's naturally pinned by the flex layout
+- The main content area is the only scrolling element, header always stays visible at top
+- Dispatched 4 parallel subagents for mobile responsiveness fixes:
+  - Roadmap section: timeline padding, badge overflow, banner wrapping, chain table, flashcards, stats
+  - Competencies section: module card overflow, detail header, tabs, procedures, flashcards, quiz, back button
+  - Assessment section: quiz setup, active quiz, complete screen, simulation, pre-assessment, diagnostic
+  - Study/Visual/Sidebar sections: alphabet buttons, text wrapping, diagram grid, equipment images, sidebar items
+- Added prominent RoleplayBanner in assessment section with gradient background, icon, description, CTA button
+- Made Roleplay tab trigger more prominent with icon and active styling
+
+Stage Summary:
+- Header is now permanently visible at top (no scrolling away)
+- Footer sticks to bottom when content is short, scrolls with content when long
+- All sections are mobile responsive: proper text wrapping, smaller elements on mobile, overflow protection
+- Role-play simulation has a prominent banner invitation in the assessment section
+- Lint passes, dev server compiles cleanly

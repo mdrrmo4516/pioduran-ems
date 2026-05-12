@@ -85,28 +85,33 @@ function SectionContent() {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex bg-background">
+    <div className="h-screen flex bg-background overflow-hidden">
       {/* Sidebar */}
       <Sidebar />
 
       {/* Main area */}
-      <div className="flex-1 md:ml-[240px] lg:ml-[260px] flex flex-col min-h-screen">
-        {/* Header */}
+      <div className="flex-1 md:ml-[240px] lg:ml-[260px] flex flex-col h-screen overflow-hidden">
+        {/* Header — always visible at top */}
         <Header />
 
-        {/* Content */}
-        <main className="flex-1 px-3 sm:px-4 md:px-6 pt-4 md:pt-6 pb-20 md:pb-6 overflow-y-auto overflow-x-hidden" role="main">
-          <div className="max-w-4xl mx-auto w-full">
-            <SectionContent />
+        {/* Scrollable content area */}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden" role="main">
+          <div className="min-h-full flex flex-col">
+            {/* Content */}
+            <div className="flex-1 px-3 sm:px-4 md:px-6 pt-4 md:pt-6 pb-20 md:pb-6">
+              <div className="max-w-4xl mx-auto w-full">
+                <SectionContent />
+              </div>
+            </div>
+
+            {/* Footer — sticks to bottom when content is short, scrolls with content when long */}
+            <footer className="px-4 md:px-6 py-3 border-t border-border bg-card text-center" role="contentinfo">
+              <p className="text-xs text-muted-foreground">
+                <FooterText />
+              </p>
+            </footer>
           </div>
         </main>
-
-        {/* Footer */}
-        <footer className="mt-auto px-4 md:px-6 py-3 border-t border-border bg-card text-center" role="contentinfo">
-          <p className="text-xs text-muted-foreground">
-            <FooterText />
-          </p>
-        </footer>
       </div>
 
       {/* Mobile Bottom Navigation */}

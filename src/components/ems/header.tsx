@@ -78,7 +78,7 @@ export function Header() {
   }
 
   return (
-    <div className="sticky top-0 z-20 no-print" role="banner">
+    <div className="flex-shrink-0 z-20 no-print" role="banner">
       <header className="flex items-center gap-2 md:gap-3 px-3 md:px-6 h-14 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm">
         {/* Mobile menu toggle */}
         <button

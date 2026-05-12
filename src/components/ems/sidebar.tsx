@@ -310,18 +310,18 @@ export function Sidebar() {
                         opacity: isExpanded ? 1 : 0,
                       }}
                     >
-                      <ul className="mt-0.5 ml-5 space-y-px" role="list">
+                      <ul className="mt-0.5 ml-5 space-y-px min-w-0" role="list">
                         {item.subItems.map((sub) => {
                           const isSubActive = activeSection === item.id && activeSubSection === sub.id
                           const isCompleted = getSubItemProgress(item.id, sub.id, progress) === 100
                           const subPct = getSubItemProgress(item.id, sub.id, progress)
 
                           return (
-                            <li key={sub.id}>
+                            <li key={sub.id} className="min-w-0">
                               <button
                                 onClick={() => handleSubClick(item.id, sub.id)}
                                 className={cn(
-                                  'w-full text-left px-3 py-2.5 rounded-md text-[11px] transition-all duration-200 flex items-center gap-2 group',
+                                  'w-full text-left px-3 py-2.5 rounded-md text-[11px] transition-all duration-200 flex items-center gap-2 group min-w-0',
                                   isSubActive
                                     ? 'bg-ems-teal/20 text-ems-teal font-semibold sidebar-item-active'
                                     : 'text-sidebar-foreground/45 hover:bg-sidebar-accent/40 hover:text-sidebar-foreground/80'

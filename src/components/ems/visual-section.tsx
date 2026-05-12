@@ -253,9 +253,9 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Diagram */}
-        <div className="lg:col-span-2">
+        <div className="md:col-span-1 lg:col-span-2">
           <Card className="overflow-hidden border-border/60">
             <CardContent className="p-0">
               {/* Title bar */}
@@ -485,7 +485,7 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
         </div>
 
         {/* Info panel */}
-        <div className="space-y-3">
+        <div className="space-y-3 md:col-span-1">
           {selectedRegion ? (
             <Card className="border-primary/20 overflow-hidden animate-in fade-in-0 slide-in-from-right-2 duration-300">
               {/* Color header bar */}
@@ -588,7 +588,7 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
                       className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
                       style={{ backgroundColor: r.color, opacity: selectedRegion?.id === r.id ? 1 : 0.5 }}
                     />
-                    <span>{r.name}</span>
+                    <span className="min-w-0 break-words">{r.name}</span>
                   </button>
                 ))}
               </div>
@@ -765,7 +765,7 @@ function EquipmentGallery() {
   })
 
   return (
-    <div className="space-y-4 overflow-hidden w-full">
+    <div className="space-y-4 overflow-hidden w-full min-w-0">
       {/* Header with search */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="relative flex-1 w-full">
@@ -803,7 +803,7 @@ function EquipmentGallery() {
       </div>
 
       {/* Gallery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-w-full min-w-0">
         {filteredItems.map((item, idx) => (
           <Card
             key={item.id}
@@ -817,7 +817,7 @@ function EquipmentGallery() {
             <CardContent className="p-0">
               {/* Image container */}
               <div
-                className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-1.5 sm:p-2"
+                className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-1.5 sm:p-2 min-w-0"
                 style={{
                   background: `linear-gradient(135deg, ${item.color}08, ${item.color}03)`
                 }}
@@ -826,7 +826,7 @@ function EquipmentGallery() {
                   src={item.image}
                   alt={item.name}
                   loading="lazy"
-                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 max-w-full"
+                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 max-w-full max-h-full"
                 />
                 {/* Category badge */}
                 <div
@@ -877,7 +877,7 @@ function EquipmentGallery() {
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
               {/* Equipment image */}
               <div
-                className="w-full aspect-[4/3] sm:w-40 sm:h-40 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-2 sm:p-3 border border-border/30"
+                className="w-full max-w-xs aspect-[4/3] sm:w-40 sm:h-40 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-2 sm:p-3 border border-border/30"
                 style={{
                   background: `linear-gradient(135deg, ${selectedItem.color}10, ${selectedItem.color}05)`
                 }}
