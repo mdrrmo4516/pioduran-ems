@@ -14,6 +14,7 @@ import {
   Trophy, Wrench, MessageSquare, Sparkles
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ConnectionStatusBadge } from '@/components/ems/pwa-components'
 
 interface NavItem {
   id: Section
@@ -374,8 +375,9 @@ export function Sidebar() {
         </nav>
 
         {/* ── Footer ── */}
-        <div className="px-4 py-2.5 border-t border-sidebar-border text-center">
-          <p className="text-[10px] text-sidebar-foreground/40">{t('footer.text')}</p>
+        <div className="px-3 py-2.5 border-t border-sidebar-border space-y-2">
+          <ConnectionStatusBadge />
+          <p className="text-[10px] text-sidebar-foreground/40 text-center">{t('footer.text')}</p>
         </div>
       </aside>
     </>

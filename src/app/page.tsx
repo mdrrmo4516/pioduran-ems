@@ -11,8 +11,8 @@ import { AssessmentSection } from '@/components/ems/assessment-section'
 import { SettingsSection } from '@/components/ems/settings-section'
 import { GlobalSearch, OnboardingWalkthrough } from '@/components/ems/shared-components'
 import { StartDialog } from '@/components/ems/start-dialog'
-import { OfflineIndicator } from '@/components/ems/offline-indicator'
 import { FloatingChatButton } from '@/components/ems/ai-assistant'
+import { OfflineIndicator, UpdateBanner, LastSyncDisplay } from '@/components/ems/pwa-components'
 import { BookOpen, BookText, Heart, ClipboardCheck, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/use-translation'
@@ -107,9 +107,13 @@ export default function HomePage() {
 
             {/* Footer — sticks to bottom when content is short, scrolls with content when long */}
             <footer className="px-4 md:px-6 py-3 border-t border-border bg-card text-center" role="contentinfo">
-              <p className="text-xs text-muted-foreground">
-                <FooterText />
-              </p>
+              <div className="flex items-center justify-center gap-3">
+                <p className="text-xs text-muted-foreground">
+                  <FooterText />
+                </p>
+                <span className="text-border">|</span>
+                <LastSyncDisplay />
+              </div>
             </footer>
           </div>
         </main>
@@ -122,6 +126,7 @@ export default function HomePage() {
       <GlobalSearch />
       <StartDialog />
       <OfflineIndicator />
+      <UpdateBanner />
       <FloatingChatButton />
     </div>
   )

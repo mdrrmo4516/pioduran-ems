@@ -622,3 +622,82 @@ Stage Summary:
 - Navigation: Accessible via sidebar (Study & Review > AI Study Assistant), tab in Study section, and floating button
 - Bilingual: Full English/Filipino support in UI labels, suggested prompts, and AI system prompt
 - Tested: Chat API returns well-formatted EMS-specific responses with proper markdown formatting
+
+---
+Task ID: 8
+Agent: main
+Task: Enhance PWA into fully offline-capable app optimized for low-connectivity environments
+
+Work Log:
+- Read and analyzed existing PWA infrastructure: sw.js (197 lines), manifest.json, offline.html, use-pwa.ts hook, offline-indicator.tsx, start-dialog.tsx, settings-section.tsx PWAInstallCard
+- Identified gaps: infographics not in SW cache list, no update prompt UI, no cache size reporting, no background sync, no offline-media fallback, missing manifest shortcuts, no separate maskable icons
+- Rewrote /public/sw.js as comprehensive v3 service worker (450+ lines):
+  - Versioned cache names: ems-static-v3, ems-dynamic-v3, ems-media-v3, ems-api-v3
+  - Pre-cache manifest now includes ALL equipment images (16), infographic images (9), logo.svg
+  - 4 separate cache strategies: Navigation (network-first), Static Assets (cache-first + stale-while-revalidate), API (network-first with cache fallback for /api/chat), Default (network-first)
+  - Cache expiration with sw-cache-time timestamp headers on all cached entries
+  - trimCache() function with configurable max entries per cache (200 dynamic, 100 API, 150 media)
+  - removeExpiredEntries() with 30-day max age
+  - cacheWithTimestamp() utility for consistent cache management
+  - Background Sync event handler (sync-progress, sync-exam-history, sync-statistics, sync-all)
+  - Periodic Background Sync for auto-updating cached content
+  - Message handlers: SKIP_WAITING, CACHE_URLS, GET_CACHE_SIZE, CLEAR_ALL_CACHES, PREFETCH_MEDIA, REQUEST_SYNC
+  - Push notification support (future-ready)
+  - Notification click handler to focus/open app
+  - Better image fallback (SVG with "Image unavailable offline" text)
+  - Audio fallback for offline TTS
+  - API offline JSON response with offline:true flag
+- Created /public/offline-media.html - EMS-themed offline media fallback page with tip about caching media while online
+- Updated /public/offline.html - Enhanced with auto-retry script (checks every 10s), status badge with pulse animation, 6 feature cards, cached content note
+- Updated /public/manifest.json:
+  - Added separate maskable icons for 192x192 and 512x512 (best practice)
+  - Added 4 app shortcuts: Learning Roadmap, Study Materials, Practice Assessment, AI Study Assistant
+  - Added share_target configuration
+  - Added dir: "ltr" field
+- Rewrote /src/hooks/use-pwa.ts as comprehensive PWA hook:
+  - updateAvailable state + waitingWorkerRef for update detection
+  - applyUpdate() - sends SKIP_WAITING, triggers page reload via controllerchange
+  - dismissUpdate() - hides update banner without applying
+  - refreshCacheSize() - requests cache info from SW via MessageChannel
+  - clearAllCaches() - clears all caches via SW MessageChannel
+  - prefetchMedia(urls) - tells SW to prefetch specific media files
+  - cacheUrls(urls) - on-demand URL caching
+  - requestSync(tag) - triggers background sync
+  - SW message listener for SYNC_COMPLETE, CONTENT_UPDATED, PREFETCH_COMPLETE
+  - Online/offline sync trigger - auto-syncs when coming back online
+  - lastSyncTime state persisted in localStorage
+  - 30-minute update check interval
+- Created /src/components/ems/pwa-components.tsx with 6 components:
+  - OfflineIndicator - enhanced offline banner (same UI as before, now from pwa-components)
+  - UpdateBanner - "New version available" banner with Update Now + Dismiss buttons
+  - ConnectionStatusBadge - compact online/offline badge with last sync time
+  - CacheInfoCard - settings card with cache entries breakdown, storage usage bar, refresh/clear buttons
+  - AvailableOfflineBadge - small "Offline" download badge for content items
+  - LastSyncDisplay - footer-friendly last sync timestamp with manual sync button
+- Updated /src/app/page.tsx:
+  - Added UpdateBanner component to global overlays
+  - Added LastSyncDisplay to footer alongside footer text
+  - Switched OfflineIndicator import from old file to pwa-components
+- Updated /src/components/ems/sidebar.tsx:
+  - Added ConnectionStatusBadge to sidebar footer
+  - Import from pwa-components
+- Updated /src/components/ems/settings-section.tsx:
+  - Added CacheInfoCard (cache statistics with clear/refresh)
+  - Added ConnectionStatusBadge (compact status indicator)
+  - Imports from pwa-components
+- Updated /src/app/layout.tsx:
+  - Added font preconnect links for Google Fonts
+- Lint passes, dev server compiles successfully
+
+Stage Summary:
+- Full offline-first PWA with 4-tier caching (static, dynamic, media, API)
+- All static assets (equipment images, infographics, icons, logo) pre-cached on SW install
+- Cache expiration (30 days) and size limits (200/100/150 entries) prevent storage bloat
+- Background Sync support for auto-syncing when reconnecting
+- Smart update system: UpdateBanner shows "New version available" with Update/Dismiss
+- Cache management UI in Settings: CacheInfoCard shows entries, storage usage, clear/refresh
+- ConnectionStatusBadge in sidebar footer shows online/offline + last sync time
+- LastSyncDisplay in main footer with manual sync button
+- Offline fallback pages: offline.html (auto-retry), offline-media.html (media-specific)
+- Manifest with 4 app shortcuts, separate maskable icons, share_target
+- Service worker handles push notifications (future-ready)

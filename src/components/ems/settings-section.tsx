@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useAppStore, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
 import { useTranslation } from '@/hooks/use-translation'
 import { usePWA } from '@/hooks/use-pwa'
+import { CacheInfoCard, ConnectionStatusBadge, LastSyncDisplay } from '@/components/ems/pwa-components'
 import {
   Sun, Moon, Type, Palette, BarChart3, Trash2, Download,
   Info, Shield, Eye, Volume2, AlertTriangle, BookOpen,
@@ -819,6 +820,12 @@ export function SettingsSection() {
 
       {/* PWA Install */}
       <PWAInstallCard />
+
+      {/* Offline Storage Info */}
+      <CacheInfoCard />
+
+      {/* Connection Status */}
+      <ConnectionStatusBadge />
 
       {/* About */}
       <Card className="card-modern">
