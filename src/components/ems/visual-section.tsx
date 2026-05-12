@@ -1050,9 +1050,44 @@ const infographics: InfographicImage[] = [
     src: '/infographics/1778208113904.png',
     color: '#10B981',
   },
+  {
+    id: 'tesda-ems-equipment-guide-part1',
+    title: 'TESDA EMS Equipment Guide (Part 1)',
+    category: 'Equipment',
+    src: '/infographics/tesda_ems_equipment_guide_part1_1.png',
+    color: '#8B5CF6',
+  },
+  {
+    id: 'tesda-ems-equipment-guide-part2',
+    title: 'TESDA EMS Equipment Guide (Part 2)',
+    category: 'Equipment',
+    src: '/infographics/tesda_ems_equipment_guide_part2_1.png',
+    color: '#7C3AED',
+  },
+  {
+    id: 'triage-system-mci',
+    title: 'Triage System & Mass Casualty Incidents',
+    category: 'Triage',
+    src: '/infographics/triage_system_mci_infographic_1.jpg',
+    color: '#F59E0B',
+  },
+  {
+    id: 'ems-ncii-creative-poster-1',
+    title: 'EMS NCII Creative Poster',
+    category: 'General',
+    src: '/infographics/ems_ncii_creative_poster_1.png',
+    color: '#2EC4B6',
+  },
+  {
+    id: 'ems-ncii-creative-poster-2',
+    title: 'EMS NCII Overview Poster',
+    category: 'General',
+    src: '/infographics/ems_ncii_creative_poster_2.png',
+    color: '#1E3A5F',
+  },
 ]
 
-const infographicCategories = ['All', 'CPR', 'First Aid', 'Triage', 'Assessment', 'Trauma']
+const infographicCategories = ['All', 'CPR', 'First Aid', 'Triage', 'Assessment', 'Trauma', 'Equipment', 'General']
 
 const categoryColors: Record<string, string> = {
   'CPR': '#EF4444',
@@ -1060,6 +1095,8 @@ const categoryColors: Record<string, string> = {
   'Triage': '#F59E0B',
   'Assessment': '#3B82F6',
   'Trauma': '#F97316',
+  'Equipment': '#8B5CF6',
+  'General': '#2EC4B6',
 }
 
 // ==================== Fullscreen Image Viewer ====================
