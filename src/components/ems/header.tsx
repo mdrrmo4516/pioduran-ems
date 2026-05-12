@@ -36,6 +36,7 @@ const subTitleKeys: Record<string, string> = {
   quiz: 'sub.quiz',
   simulation: 'sub.simulation',
   'pre-assessment': 'sub.pre-assessment',
+  roleplay: 'sub.roleplay',
 }
 
 export function Header() {

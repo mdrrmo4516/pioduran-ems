@@ -28,6 +28,7 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   'sub.quiz': { en: 'Pre-Self Exam', fil: 'Paunang Pagsusulit' },
   'sub.simulation': { en: 'Scenarios', fil: 'Mga Senaryo' },
   'sub.pre-assessment': { en: 'Pre-Assessment (Group)', fil: 'Paunang Pagsusuri (Grupo)' },
+  'sub.roleplay': { en: 'Role-Play Simulation', fil: 'Role-Play na Simulasyon' },
 
   // ─── Common UI ────────────────────────────────────────────────
   'common.search': { en: 'Search', fil: 'Maghanap' },

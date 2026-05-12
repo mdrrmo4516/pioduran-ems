@@ -526,3 +526,23 @@ Stage Summary:
 - All sections are mobile responsive: proper text wrapping, smaller elements on mobile, overflow protection
 - Role-play simulation has a prominent banner invitation in the assessment section
 - Lint passes, dev server compiles cleanly
+
+---
+Task ID: 1
+Agent: main
+Task: Add roleplay module to sidebar menu under Practice Assessment
+
+Work Log:
+- Added `MessageSquare` icon import to sidebar.tsx
+- Added `roleplay` sub-item with `sub.roleplay` labelKey and `MessageSquare` miniIcon to the assessment navItems in sidebar.tsx
+- Added `sub.roleplay` progress tracking in `getSubItemProgress()` function — tracks completion via `progress.completedSimulations`
+- Added `sub.roleplay` translation key to `src/data/translations.ts` with English "Role-Play Simulation" and Filipino "Role-Play na Simulasyon"
+- Added `roleplay: 'sub.roleplay'` mapping to header.tsx `subTitleKeys` so the breadcrumb/title renders correctly
+- The RoleplaySection component was already imported and integrated in the AssessmentSection tabs, so no changes needed there
+
+Stage Summary:
+- Sidebar now shows "Role-Play Simulation" as a sub-item under Practice Assessment
+- Clicking it navigates to the assessment section with the roleplay tab active
+- Header breadcrumbs and title display correctly for the roleplay sub-section
+- Progress tracking for roleplay shows as complete when simulations have been completed
+- Translation support added for both English and Filipino

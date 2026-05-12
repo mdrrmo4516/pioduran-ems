@@ -11,7 +11,7 @@ import {
   CheckCircle2, HardHat, Activity, Stethoscope, Scale,
   Siren, Users, FileSearch, Link2, LetterText,
   Pill, ScanEye, Brain, Monitor, FlaskConical,
-  Trophy, Wrench
+  Trophy, Wrench, MessageSquare
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -67,6 +67,7 @@ const navItems: NavItem[] = [
       { id: 'quiz', labelKey: 'sub.quiz', miniIcon: <FlaskConical className="w-3 h-3" /> },
       { id: 'simulation', labelKey: 'sub.simulation', miniIcon: <Activity className="w-3 h-3" /> },
       { id: 'pre-assessment', labelKey: 'sub.pre-assessment', miniIcon: <ClipboardCheck className="w-3 h-3" /> },
+      { id: 'roleplay', labelKey: 'sub.roleplay', miniIcon: <MessageSquare className="w-3 h-3" /> },
     ],
   },
   {
@@ -98,6 +99,7 @@ function getSubItemProgress(
       const checklists = Object.values(progress.completedChecklists)
       return checklists.some(c => c && c.length > 0 && c.every(Boolean)) ? 100 : 0
     }
+    if (subId === 'roleplay') return progress.completedSimulations.length > 0 ? 100 : 0
   }
   return 0
 }
