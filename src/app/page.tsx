@@ -86,8 +86,8 @@ export default function HomePage() {
         <Header />
 
         {/* Content */}
-        <main className="flex-1 px-3 sm:px-4 md:px-6 pt-4 md:pt-6 pb-20 md:pb-6 overflow-y-auto" role="main">
-          <div className="max-w-4xl mx-auto">
+        <main className="flex-1 px-3 sm:px-4 md:px-6 pt-4 md:pt-6 pb-20 md:pb-6 overflow-y-auto overflow-x-hidden" role="main">
+          <div className="max-w-4xl mx-auto w-full">
             <SectionContent />
           </div>
         </main>

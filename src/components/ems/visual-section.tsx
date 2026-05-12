@@ -1514,10 +1514,10 @@ export function InfographicGallery() {
               </CardHeader>
               <CardContent className="p-4 pt-0">
                 {isExpanded ? (
-                  <div className="content-transition">{ig.content}</div>
+                  <div className="content-transition overflow-x-auto">{ig.content}</div>
                 ) : (
                   <div className="h-28 overflow-hidden opacity-50 relative rounded-lg">
-                    <div className="scale-75 origin-top-left">{ig.content}</div>
+                    <div className="scale-75 origin-top-left w-[133%]">{ig.content}</div>
                     <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-card" />
                     <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground bg-background/80 backdrop-blur-sm px-2.5 py-1 rounded-full border border-border/30">
                       Click to expand
@@ -1553,10 +1553,10 @@ export function VisualSection() {
       onValueChange={(v) => setActiveSubSection(v)}
       className="content-transition"
     >
-      <TabsList className="w-full justify-start mb-4">
-        <TabsTrigger value="diagrams" className="text-xs sm:text-sm">Interactive Diagrams</TabsTrigger>
-        <TabsTrigger value="equipment" className="text-xs sm:text-sm">Equipment</TabsTrigger>
-        <TabsTrigger value="infographics" className="text-xs sm:text-sm">Infographic Gallery</TabsTrigger>
+      <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
+        <TabsTrigger value="diagrams" className="text-xs sm:text-sm flex-shrink-0">Diagrams</TabsTrigger>
+        <TabsTrigger value="equipment" className="text-xs sm:text-sm flex-shrink-0">Equipment</TabsTrigger>
+        <TabsTrigger value="infographics" className="text-xs sm:text-sm flex-shrink-0">Infographics</TabsTrigger>
       </TabsList>
       <TabsContent value="diagrams">
         <div className="space-y-4">

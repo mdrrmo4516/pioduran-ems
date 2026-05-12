@@ -645,7 +645,7 @@ export function EmergencySimulation() {
           variants={staggerContainer}
           initial="initial"
           animate="animate"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
         >
           {filteredScenarios.map((scenario, idx) => (
             <ScenarioCard
@@ -733,9 +733,9 @@ export function EmergencySimulation() {
 
       {/* Main content: narrative + vitals */}
       {currentStep && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* Narrative & choices */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="md:col-span-2 space-y-3">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStepId}

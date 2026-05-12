@@ -945,10 +945,10 @@ export function StudySection() {
         value={activeSubSection || undefined}
         onValueChange={(v) => setActiveSubSection(v)}
       >
-        <TabsList className="w-full justify-start mb-4">
-          <TabsTrigger value="acronyms" className="text-xs sm:text-sm">Acronyms</TabsTrigger>
-          <TabsTrigger value="definitions" className="text-xs sm:text-sm">Definitions</TabsTrigger>
-          <TabsTrigger value="drugs" className="text-xs sm:text-sm">Drug Reference</TabsTrigger>
+        <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
+          <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0">Acronyms</TabsTrigger>
+          <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0">Definitions</TabsTrigger>
+          <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0">Drugs</TabsTrigger>
         </TabsList>
         <TabsContent value="acronyms">
           <AcronymsPanel />

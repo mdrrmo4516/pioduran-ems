@@ -1363,11 +1363,11 @@ export function AssessmentSection() {
         value={activeSubSection || undefined}
         onValueChange={(v) => setActiveSubSection(v)}
       >
-        <TabsList className="w-full justify-start mb-4 overflow-x-auto">
-          <TabsTrigger value="quiz" className="text-xs sm:text-sm">Pre-Self Exam</TabsTrigger>
-          <TabsTrigger value="simulation" className="text-xs sm:text-sm">🚨 Scenarios</TabsTrigger>
-          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm">Pre-Assessment</TabsTrigger>
-          <TabsTrigger value="roleplay" className="text-xs sm:text-sm">🎭 Role-Playing</TabsTrigger>
+        <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
+          <TabsTrigger value="quiz" className="text-xs sm:text-sm flex-shrink-0">Exam</TabsTrigger>
+          <TabsTrigger value="simulation" className="text-xs sm:text-sm flex-shrink-0">🚨 Scenarios</TabsTrigger>
+          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm flex-shrink-0">Pre-Test</TabsTrigger>
+          <TabsTrigger value="roleplay" className="text-xs sm:text-sm flex-shrink-0">🎭 Roleplay</TabsTrigger>
         </TabsList>
         <TabsContent value="quiz">
           <QuizEngine />

@@ -674,11 +674,41 @@
   main {
     overflow-x: hidden;
   }
+  /* Tabs: allow horizontal scroll on mobile */
+  [role="tablist"] {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  [role="tablist"]::-webkit-scrollbar {
+    display: none;
+  }
+  [role="tab"] {
+    flex-shrink: 0;
+  }
+  /* Ensure all grid children don't overflow */
+  .grid {
+    min-width: 0;
+  }
   /* Ensure cards don't stretch too wide on mobile */
   .card-modern {
     margin-left: 0;
     margin-right: 0;
   }
+  /* Prevent any child from overflowing its container */
+  .grid > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Scrollbar-none utility for tabs */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Smooth scroll on mobile for anchor links */
