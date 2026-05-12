@@ -268,7 +268,7 @@ export function Sidebar() {
                     )}>
                       {item.icon}
                     </span>
-                    <span className="flex-1 text-left">{t(item.labelKey)}</span>
+                    <span className="flex-1 text-left font-bold text-amber-400">{t(item.labelKey)}</span>
                     {sectionPct > 0 && (
                       <span className={cn(
                         'text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[32px] text-center',
