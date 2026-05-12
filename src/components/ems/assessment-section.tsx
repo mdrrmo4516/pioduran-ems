@@ -50,7 +50,17 @@ const categoryWhatYoullLearn: Record<string, string[]> = {
 }
 
 // ==================== QUIZ ENGINE ====================
-type QuizMode = 'timed' | 'practice' | 'category'
+type QuizMode = 'timed' | 'practice' | 'category' | 'diagnostic'
+
+// Helper: Fisher-Yates shuffle for true randomization
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+}
 
 export function QuizEngine() {
   const { addQuizScore } = useAppStore()
@@ -68,13 +78,14 @@ export function QuizEngine() {
 
   const categories = useMemo(() => [...new Set(questions.map((q) => q.category))], [])
 
-  const startQuiz = useCallback((quizMode: QuizMode) => {
-    let pool = questions
-    if (selectedCategory !== 'all') {
+  const startQuiz = useCallback((quizMode: QuizMode, customPool?: typeof questions) => {
+    let pool = customPool || questions
+    if (!customPool && selectedCategory !== 'all') {
       pool = pool.filter((q) => q.category === selectedCategory)
     }
-    const shuffled = [...pool].sort(() => Math.random() - 0.5)
-    const count = quizMode === 'timed' ? 60 : quizMode === 'category' ? 20 : 10
+    // Fisher-Yates shuffle for true randomization
+    const shuffled = shuffleArray(pool)
+    const count = quizMode === 'timed' ? 60 : quizMode === 'category' ? 20 : quizMode === 'diagnostic' ? 30 : 10
     const selected = shuffled.slice(0, Math.min(count, shuffled.length))
 
     setQuizQuestions(selected)
@@ -87,12 +98,14 @@ export function QuizEngine() {
 
     if (quizMode === 'timed') {
       setTimeLeft(60 * 60) // 60 minutes
+    } else if (quizMode === 'diagnostic') {
+      setTimeLeft(30 * 60) // 30 minutes for diagnostic
     }
   }, [selectedCategory])
 
   // Timer
   useEffect(() => {
-    if (mode === 'timed' && timeLeft > 0 && !quizComplete) {
+    if ((mode === 'timed' || mode === 'diagnostic') && timeLeft > 0 && !quizComplete) {
       timerRef.current = setInterval(() => {
         setTimeLeft((t) => {
           if (t <= 1) {
@@ -110,7 +123,7 @@ export function QuizEngine() {
   }, [mode, timeLeft, quizComplete])
 
   const handleSelectAnswer = (idx: number) => {
-    if (showResult && mode !== 'timed') return
+    if (showResult && mode !== 'timed' && mode !== 'diagnostic') return
     setSelectedAnswer(idx)
     const newAnswers = [...answers]
     newAnswers[currentIndex] = idx
@@ -119,6 +132,8 @@ export function QuizEngine() {
     if (mode === 'practice') {
       setShowResult(true)
     }
+    // Auto-advance in practice mode after showing result
+    if (mode === 'practice' && showResult) return
   }
 
   const handleNext = () => {
@@ -158,6 +173,7 @@ export function QuizEngine() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">EMS NCII Self-Assessment Quiz</CardTitle>
+            <p className="text-xs text-muted-foreground mt-1">{questions.length} competency-based questions across {categories.length} categories</p>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Category selector with visual icons */}
@@ -213,7 +229,7 @@ export function QuizEngine() {
                     </div>
                     <h4 className="font-semibold text-sm">Timed Mode</h4>
                     <p className="text-xs text-muted-foreground mt-1">60 questions / 60 minutes</p>
-                    <p className="text-xs text-muted-foreground">Simulates actual exam</p>
+                    <p className="text-xs text-muted-foreground">Random order, simulates exam</p>
                   </CardContent>
                 </Card>
                 <Card
@@ -225,7 +241,7 @@ export function QuizEngine() {
                       <CheckCircle2 className="w-6 h-6 text-ems-teal" />
                     </div>
                     <h4 className="font-semibold text-sm">Practice Mode</h4>
-                    <p className="text-xs text-muted-foreground mt-1">10 questions, no timer</p>
+                    <p className="text-xs text-muted-foreground mt-1">10 random questions</p>
                     <p className="text-xs text-muted-foreground">See answer after each Q</p>
                   </CardContent>
                 </Card>
@@ -238,7 +254,7 @@ export function QuizEngine() {
                       <Flag className="w-6 h-6 text-primary" />
                     </div>
                     <h4 className="font-semibold text-sm">Category Mode</h4>
-                    <p className="text-xs text-muted-foreground mt-1">20 questions per category</p>
+                    <p className="text-xs text-muted-foreground mt-1">20 random questions per category</p>
                     <p className="text-xs text-muted-foreground">Focus on weak areas</p>
                   </CardContent>
                 </Card>
@@ -398,7 +414,7 @@ export function QuizEngine() {
         <span className="text-xs text-muted-foreground">
           {answeredCount}/{quizQuestions.length}
         </span>
-        {mode === 'timed' && (
+        {(mode === 'timed' || mode === 'diagnostic') && (
           <div className={cn('flex items-center gap-1 text-sm font-mono', timeLeft < 300 ? 'text-ems-red' : 'text-foreground')}>
             <Timer className="w-4 h-4" />
             {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
@@ -480,7 +496,7 @@ export function QuizEngine() {
           <ArrowLeft className="w-4 h-4 mr-1" /> Previous
         </Button>
 
-        {mode === 'timed' ? (
+        {mode === 'timed' || mode === 'diagnostic' ? (
           <Button size="sm" onClick={handleFinishQuiz} variant="destructive">
             Finish Quiz
           </Button>
@@ -934,17 +950,153 @@ export function PreAssessmentPanel() {
 // ==================== DIAGNOSTIC PRE-ASSESSMENT (ENHANCED) ====================
 export function DiagnosticPreAssessment() {
   const { progress, setDiagnosticScores, setActiveSection, setActiveSubSection } = useAppStore()
+  const { toast } = useToast()
+  const [isRunning, setIsRunning] = useState(false)
+  const [diagQuestions, setDiagQuestions] = useState<typeof questions>([])
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
+  const [showResult, setShowResult] = useState(false)
+  const [answers, setAnswers] = useState<(number | null)[]>([])
+  const [timeLeft, setTimeLeft] = useState(30 * 60) // 30 minutes
+  const [isComplete, setIsComplete] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  if (progress.diagnosticCompleted) {
+  const categories = useMemo(() => [...new Set(questions.map((q) => q.category))], [])
+
+  const startDiagnostic = useCallback(() => {
+    // Select random questions from each category (proportional)
+    const perCategory = Math.max(2, Math.floor(30 / categories.length))
+    let selected: typeof questions = []
+    
+    for (const cat of categories) {
+      const catQuestions = questions.filter((q) => q.category === cat)
+      const shuffled = shuffleArray(catQuestions)
+      selected = [...selected, ...shuffled.slice(0, perCategory)]
+    }
+    
+    // Fill remaining with random questions if under 30
+    if (selected.length < 30) {
+      const remaining = questions.filter((q) => !selected.includes(q))
+      const shuffledRemaining = shuffleArray(remaining)
+      selected = [...selected, ...shuffledRemaining.slice(0, 30 - selected.length)]
+    }
+    
+    // Final shuffle
+    selected = shuffleArray(selected).slice(0, 30)
+    
+    setDiagQuestions(selected)
+    setAnswers(new Array(selected.length).fill(null))
+    setCurrentIndex(0)
+    setSelectedAnswer(null)
+    setShowResult(false)
+    setTimeLeft(30 * 60)
+    setIsComplete(false)
+    setIsRunning(true)
+  }, [categories])
+
+  // Timer
+  useEffect(() => {
+    if (isRunning && timeLeft > 0 && !isComplete) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((t) => {
+          if (t <= 1) {
+            clearInterval(timerRef.current!)
+            finishDiagnostic()
+            return 0
+          }
+          return t - 1
+        })
+      }, 1000)
+      return () => {
+        if (timerRef.current) clearInterval(timerRef.current)
+      }
+    }
+  }, [isRunning, timeLeft, isComplete])
+
+  const finishDiagnostic = useCallback(() => {
+    setIsComplete(true)
+    if (timerRef.current) clearInterval(timerRef.current)
+    
+    // Calculate per-category scores
+    const catScores: Record<string, { correct: number; total: number }> = {}
+    diagQuestions.forEach((q, i) => {
+      if (!catScores[q.category]) catScores[q.category] = { correct: 0, total: 0 }
+      catScores[q.category].total++
+      if (answers[i] === q.correctAnswer) catScores[q.category].correct++
+    })
+    
+    const diagnosticScores: Record<string, number> = {}
+    const suggestedPath: string[] = []
+    
+    for (const [cat, data] of Object.entries(catScores)) {
+      const pct = Math.round((data.correct / data.total) * 100)
+      diagnosticScores[cat] = pct
+      if (pct < 70) suggestedPath.push(cat)
+    }
+    
+    setDiagnosticScores(diagnosticScores)
+    // XP is added by setDiagnosticScores internally
+    
+    const totalCorrect = Object.values(catScores).reduce((sum, d) => sum + d.correct, 0)
+    const totalQuestions = diagQuestions.length
+    toast({
+      title: 'Diagnostic Complete!',
+      description: `Score: ${totalCorrect}/${totalQuestions} (${Math.round((totalCorrect / totalQuestions) * 100)}%)`,
+    })
+  }, [diagQuestions, answers, setDiagnosticScores, toast])
+
+  const handleSelectAnswer = (idx: number) => {
+    if (showResult) return
+    setSelectedAnswer(idx)
+    const newAnswers = [...answers]
+    newAnswers[currentIndex] = idx
+    setAnswers(newAnswers)
+  }
+
+  const handleNext = () => {
+    if (currentIndex < diagQuestions.length - 1) {
+      setCurrentIndex((i) => i + 1)
+      setSelectedAnswer(answers[currentIndex + 1])
+      setShowResult(false)
+    }
+  }
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((i) => i - 1)
+      setSelectedAnswer(answers[currentIndex - 1])
+      setShowResult(false)
+    }
+  }
+
+  // Show completed diagnostic results
+  if (progress.diagnosticCompleted && !isRunning) {
+    const avgScore = Object.values(progress.diagnosticScores).length > 0
+      ? Math.round(Object.values(progress.diagnosticScores).reduce((a, b) => a + b, 0) / Object.values(progress.diagnosticScores).length)
+      : 0
+
     return (
       <Card className="border-ems-teal/30 card-modern">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Target className="w-5 h-5 text-ems-teal" />
-            <h3 className="font-semibold text-sm">Diagnostic Results</h3>
+        <CardContent className="p-5">
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-ems-teal/10 flex items-center justify-center">
+              <Target className="w-5 h-5 text-ems-teal" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-sm">Diagnostic Results</h3>
+              <p className="text-xs text-muted-foreground">Average: {avgScore}%</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-auto"
+              onClick={startDiagnostic}
+            >
+              <RotateCcw className="w-3.5 h-3.5 mr-1" /> Retake
+            </Button>
           </div>
           <div className="space-y-2 mb-3">
-            {Object.entries(progress.diagnosticScores).map(([cat, pct]) => {
+            {Object.entries(progress.diagnosticScores).sort(([,a],[,b]) => a - b).map(([cat, pct]) => {
               const catInfo = categoryIcons[cat]
               return (
                 <div key={cat} className="flex items-center gap-2">
@@ -960,13 +1112,23 @@ export function DiagnosticPreAssessment() {
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="text-[10px] text-muted-foreground w-8">{pct}%</span>
+                  <span className={cn('text-[10px] font-medium w-8', pct >= 70 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600')}>{pct}%</span>
                 </div>
               )
             })}
           </div>
           {progress.suggestedPath.length > 0 && (
-            <Button size="sm" variant="outline" className="w-full" onClick={() => {
+            <div className="mt-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-2">Focus areas for improvement:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {progress.suggestedPath.map((cat) => (
+                  <Badge key={cat} variant="outline" className="text-[10px]">{cat}</Badge>
+                ))}
+              </div>
+            </div>
+          )}
+          {progress.suggestedPath.length > 0 && (
+            <Button size="sm" variant="outline" className="w-full mt-3" onClick={() => {
               setActiveSection('roadmap')
               setActiveSubSection(progress.suggestedPath[0])
             }}>
@@ -978,10 +1140,171 @@ export function DiagnosticPreAssessment() {
     )
   }
 
+  // Diagnostic quiz in progress
+  if (isRunning && !isComplete) {
+    const current = diagQuestions[currentIndex]
+    const answeredCount = answers.filter((a) => a !== null).length
+    const currentCatInfo = categoryIcons[current?.category]
+
+    return (
+      <div className="content-transition space-y-4">
+        <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-ems-teal/5">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Target className="w-5 h-5 text-primary" />
+                <div>
+                  <h3 className="font-semibold text-sm">Diagnostic Assessment</h3>
+                  <p className="text-xs text-muted-foreground">30 random questions from {questions.length} total</p>
+                </div>
+              </div>
+              <div className={cn('flex items-center gap-1 text-sm font-mono', timeLeft < 300 ? 'text-ems-red' : 'text-foreground')}>
+                <Timer className="w-4 h-4" />
+                {Math.floor(timeLeft / 60)}:{String(timeLeft % 60).padStart(2, '0')}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex items-center gap-3">
+          <Progress value={(answeredCount / diagQuestions.length) * 100} className="flex-1 h-2" />
+          <span className="text-xs text-muted-foreground">{answeredCount}/{diagQuestions.length}</span>
+        </div>
+
+        {current && (
+          <Card>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-2 mb-3">
+                {currentCatInfo && (
+                  <span className={cn('flex items-center justify-center w-5 h-5 rounded', currentCatInfo.bg, currentCatInfo.color)}>
+                    {currentCatInfo.icon}
+                  </span>
+                )}
+                <Badge variant="outline" className="text-[10px]">{current.category}</Badge>
+                <span className="text-xs text-muted-foreground">Q{currentIndex + 1} of {diagQuestions.length}</span>
+              </div>
+              <h3 className="font-semibold text-sm md:text-base mb-4">{current.question}</h3>
+              <div className="space-y-2">
+                {current.options.map((option, idx) => {
+                  const isSelected = selectedAnswer === idx
+                  return (
+                    <button
+                      key={idx}
+                      className={cn(
+                        'quiz-option border-2 rounded-lg p-3 w-full text-left',
+                        isSelected && 'selected'
+                      )}
+                      onClick={() => handleSelectAnswer(idx)}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={cn(
+                          'w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0',
+                          isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
+                        )}>
+                          {String.fromCharCode(65 + idx)}
+                        </span>
+                        <span className="text-sm">{option}</span>
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="flex items-center justify-between">
+          <Button variant="outline" size="sm" onClick={handlePrev} disabled={currentIndex === 0}>
+            <ArrowLeft className="w-4 h-4 mr-1" /> Previous
+          </Button>
+          <Button size="sm" onClick={finishDiagnostic} variant="destructive">
+            Finish Diagnostic
+          </Button>
+          {currentIndex < diagQuestions.length - 1 ? (
+            <Button size="sm" onClick={handleNext}>
+              Next <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          ) : (
+            <Button size="sm" onClick={finishDiagnostic}>
+              Finish <CheckCircle2 className="w-4 h-4 ml-1" />
+            </Button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // Diagnostic complete - show results inline
+  if (isComplete) {
+    let correct = 0
+    const categoryBreakdown: Record<string, { correct: number; total: number }> = {}
+    diagQuestions.forEach((q, i) => {
+      if (!categoryBreakdown[q.category]) categoryBreakdown[q.category] = { correct: 0, total: 0 }
+      categoryBreakdown[q.category].total++
+      if (answers[i] === q.correctAnswer) {
+        correct++
+        categoryBreakdown[q.category].correct++
+      }
+    })
+    const scorePercent = Math.round((correct / diagQuestions.length) * 100)
+
+    return (
+      <div className="content-transition space-y-4">
+        <Card className="text-center">
+          <CardContent className="p-6">
+            <Trophy className={cn('w-14 h-14 mx-auto mb-3', scorePercent >= 70 ? 'text-yellow-500' : 'text-muted-foreground')} />
+            <h2 className="text-xl font-bold mb-1">Diagnostic Complete!</h2>
+            <div className={cn('text-4xl font-bold mb-2', scorePercent >= 70 ? 'text-green-500' : 'text-ems-red')}>
+              {scorePercent}%
+            </div>
+            <p className="text-sm text-muted-foreground">{correct} out of {diagQuestions.length} correct</p>
+            <Badge className={cn('mt-2', scorePercent >= 70 ? 'bg-green-500' : 'bg-amber-500')}>
+              {scorePercent >= 70 ? 'STRONG FOUNDATION' : 'NEEDS STUDY'}
+            </Badge>
+            <p className="text-xs text-muted-foreground mt-2">XP earned for completing diagnostic</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="text-sm">Score by Category</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {Object.entries(categoryBreakdown).sort(([,a],[,b]) => (a.correct/a.total) - (b.correct/b.total)).map(([cat, data]) => {
+              const pct = Math.round((data.correct / data.total) * 100)
+              const catInfo = categoryIcons[cat]
+              return (
+                <div key={cat} className="flex items-center gap-3">
+                  {catInfo && (
+                    <span className={cn('flex items-center justify-center w-6 h-6 rounded-md', catInfo.bg, catInfo.color)}>
+                      {catInfo.icon}
+                    </span>
+                  )}
+                  <span className="text-xs font-medium w-32 truncate">{cat}</span>
+                  <Progress value={pct} className="flex-1 h-2" />
+                  <span className={cn('text-xs font-medium w-16 text-right', pct >= 70 ? 'text-green-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600')}>
+                    {data.correct}/{data.total} ({pct}%)
+                  </span>
+                </div>
+              )
+            })}
+          </CardContent>
+        </Card>
+
+        <div className="flex gap-3">
+          <Button variant="outline" onClick={() => { setIsRunning(false); setIsComplete(false) }} className="flex-1">
+            Close
+          </Button>
+          <Button onClick={startDiagnostic} className="flex-1">
+            <RotateCcw className="w-4 h-4 mr-1" /> Retake
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  // Default: show diagnostic CTA card
   return (
     <Card className="card-modern border-primary/20 bg-gradient-to-br from-primary/5 to-ems-teal/5 overflow-hidden">
       <CardContent className="p-6">
-        {/* Illustration area */}
         <div className="flex flex-col items-center text-center mb-5">
           <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-ems-teal/20 flex items-center justify-center mb-4 relative">
             <Target className="w-10 h-10 text-primary" />
@@ -989,19 +1312,18 @@ export function DiagnosticPreAssessment() {
               <Zap className="w-3.5 h-3.5 text-ems-teal" />
             </div>
           </div>
-          <h3 className="font-bold text-lg mb-1">🎯 Diagnostic Pre-Assessment</h3>
+          <h3 className="font-bold text-lg mb-1">Diagnostic Pre-Assessment</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Discover your strengths and weaknesses before diving into study material.
+            Discover your strengths and weaknesses with {questions.length} competency-based questions.
           </p>
         </div>
 
-        {/* Benefits list */}
         <div className="space-y-2.5 mb-5">
           {[
-            { icon: <Target className="w-4 h-4" />, text: 'Find your weak areas', color: 'text-red-500' },
-            { icon: <Sparkles className="w-4 h-4" />, text: 'Personalized roadmap', color: 'text-purple-500' },
-            { icon: <Clock className="w-4 h-4" />, text: 'Takes only 5 minutes', color: 'text-amber-500' },
-            { icon: <Zap className="w-4 h-4" />, text: 'Unlock skill recommendations', color: 'text-ems-teal' },
+            { icon: <Target className="w-4 h-4" />, text: '30 random questions across all categories', color: 'text-red-500' },
+            { icon: <Sparkles className="w-4 h-4" />, text: 'Personalized study path recommendations', color: 'text-purple-500' },
+            { icon: <Clock className="w-4 h-4" />, text: '30-minute timed assessment', color: 'text-amber-500' },
+            { icon: <Zap className="w-4 h-4" />, text: 'Earn XP upon completion', color: 'text-ems-teal' },
           ].map((benefit, i) => (
             <div key={i} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-background/60">
               <span className={benefit.color}>{benefit.icon}</span>
@@ -1010,14 +1332,11 @@ export function DiagnosticPreAssessment() {
           ))}
         </div>
 
-        {/* CTA Button */}
         <Button
           className="w-full bg-primary hover:bg-primary/90 text-base py-5"
-          onClick={() => {
-            setActiveSubSection('quiz')
-          }}
+          onClick={startDiagnostic}
         >
-          <Play className="w-5 h-5 mr-2" /> Start Assessment
+          <Play className="w-5 h-5 mr-2" /> Start Diagnostic
         </Button>
       </CardContent>
     </Card>
