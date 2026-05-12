@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,84 +9,245 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAppStore } from '@/store/app-store'
 import {
   ZoomIn, ZoomOut, Eye, EyeOff, Info, Heart, Wind, Activity,
-  Download, Maximize2, X, Filter
+  Download, Maximize2, X, Filter, Move, RotateCcw, MousePointer2,
+  ChevronRight, Sparkles
 } from 'lucide-react'
 
 // ==================== ANATOMY DIAGRAMS ====================
 interface AnatomyRegion {
   id: string
   name: string
+  shortName: string
   description: string
   emsRelevance: string
   x: number
   y: number
   width: number
   height: number
+  color: string // gradient color for this region
+  icon?: string
 }
 
 const bodyRegions: AnatomyRegion[] = [
-  { id: 'head', name: 'Head / Cranium', description: 'Contains the brain, protected by the skull', emsRelevance: 'Assess for head trauma, signs of concussion, skull fractures. Check pupil response (GCS)', x: 38, y: 2, width: 24, height: 12 },
-  { id: 'neck', name: 'Neck / Cervical Spine', description: '7 cervical vertebrae protecting the spinal cord', emsRelevance: 'Cervical spine stabilization is critical in trauma. Never remove helmet without proper technique', x: 40, y: 14, width: 20, height: 8 },
-  { id: 'chest', name: 'Chest / Thorax', description: 'Contains heart, lungs, major vessels', emsRelevance: 'Assess for chest injuries: flail chest, tension pneumothorax, cardiac tamponade', x: 32, y: 22, width: 36, height: 18 },
-  { id: 'heart', name: 'Heart', description: '4-chamber pump circulating blood', emsRelevance: 'CPR compressions target area. AED pad placement. Assess for MI symptoms', x: 40, y: 26, width: 16, height: 10 },
-  { id: 'abdomen', name: 'Abdomen', description: 'Contains digestive organs, spleen, liver, kidneys', emsRelevance: 'Assess for evisceration, internal bleeding, referred pain. LUQ = spleen, RUQ = liver', x: 32, y: 40, width: 36, height: 14 },
-  { id: 'pelvis', name: 'Pelvis', description: 'Hip bones, bladder, reproductive organs', emsRelevance: 'Assess for pelvic fractures (do NOT compress). Major vascular injury risk', x: 34, y: 54, width: 32, height: 8 },
-  { id: 'left-arm', name: 'Left Upper Extremity', description: 'Humerus, radius, ulna, brachial artery', emsRelevance: 'Check distal pulse (radial). Splinting fractures. Blood pressure measurement', x: 10, y: 24, width: 18, height: 30 },
-  { id: 'right-arm', name: 'Right Upper Extremity', description: 'Humerus, radius, ulna, brachial artery', emsRelevance: 'IV access site. Tourniquet application for hemorrhage control', x: 72, y: 24, width: 18, height: 30 },
-  { id: 'left-leg', name: 'Left Lower Extremity', description: 'Femur, tibia, fibula, femoral artery', emsRelevance: 'Femur fractures can cause 1-2L blood loss. Traction splinting. Check distal pulse (dorsalis pedis)', x: 34, y: 62, width: 14, height: 30 },
-  { id: 'right-leg', name: 'Right Lower Extremity', description: 'Femur, tibia, fibula, femoral artery', emsRelevance: 'Same assessment as left. Compare bilateral findings. Long bone injuries in MCI', x: 52, y: 62, width: 14, height: 30 },
+  { id: 'head', name: 'Head / Cranium', shortName: 'Head', description: 'Contains the brain, protected by the skull', emsRelevance: 'Assess for head trauma, signs of concussion, skull fractures. Check pupil response (GCS)', x: 38, y: 2, width: 24, height: 12, color: '#6366F1' },
+  { id: 'neck', name: 'Neck / Cervical Spine', shortName: 'Neck', description: '7 cervical vertebrae protecting the spinal cord', emsRelevance: 'Cervical spine stabilization is critical in trauma. Never remove helmet without proper technique', x: 40, y: 14, width: 20, height: 8, color: '#8B5CF6' },
+  { id: 'chest', name: 'Chest / Thorax', shortName: 'Chest', description: 'Contains heart, lungs, major vessels', emsRelevance: 'Assess for chest injuries: flail chest, tension pneumothorax, cardiac tamponade', x: 32, y: 22, width: 36, height: 18, color: '#3B82F6' },
+  { id: 'heart', name: 'Heart', shortName: 'Heart', description: '4-chamber pump circulating blood', emsRelevance: 'CPR compressions target area. AED pad placement. Assess for MI symptoms', x: 40, y: 26, width: 16, height: 10, color: '#EF4444' },
+  { id: 'abdomen', name: 'Abdomen', shortName: 'Abdomen', description: 'Contains digestive organs, spleen, liver, kidneys', emsRelevance: 'Assess for evisceration, internal bleeding, referred pain. LUQ = spleen, RUQ = liver', x: 32, y: 40, width: 36, height: 14, color: '#F59E0B' },
+  { id: 'pelvis', name: 'Pelvis', shortName: 'Pelvis', description: 'Hip bones, bladder, reproductive organs', emsRelevance: 'Assess for pelvic fractures (do NOT compress). Major vascular injury risk', x: 34, y: 54, width: 32, height: 8, color: '#EC4899' },
+  { id: 'left-arm', name: 'Left Upper Extremity', shortName: 'L. Arm', description: 'Humerus, radius, ulna, brachial artery', emsRelevance: 'Check distal pulse (radial). Splinting fractures. Blood pressure measurement', x: 10, y: 24, width: 18, height: 30, color: '#10B981' },
+  { id: 'right-arm', name: 'Right Upper Extremity', shortName: 'R. Arm', description: 'Humerus, radius, ulna, brachial artery', emsRelevance: 'IV access site. Tourniquet application for hemorrhage control', x: 72, y: 24, width: 18, height: 30, color: '#10B981' },
+  { id: 'left-leg', name: 'Left Lower Extremity', shortName: 'L. Leg', description: 'Femur, tibia, fibula, femoral artery', emsRelevance: 'Femur fractures can cause 1-2L blood loss. Traction splinting. Check distal pulse (dorsalis pedis)', x: 34, y: 62, width: 14, height: 30, color: '#06B6D4' },
+  { id: 'right-leg', name: 'Right Lower Extremity', shortName: 'R. Leg', description: 'Femur, tibia, fibula, femoral artery', emsRelevance: 'Same assessment as left. Compare bilateral findings. Long bone injuries in MCI', x: 52, y: 62, width: 14, height: 30, color: '#06B6D4' },
 ]
 
 const heartRegions: AnatomyRegion[] = [
-  { id: 'ra', name: 'Right Atrium', description: 'Receives deoxygenated blood from vena cava', emsRelevance: 'Central venous pressure assessment. Pacemaker lead placement', x: 35, y: 20, width: 20, height: 18 },
-  { id: 'rv', name: 'Right Ventricle', description: 'Pumps blood to lungs via pulmonary artery', emsRelevance: 'Right-sided heart failure. Cor pulmonale in COPD', x: 30, y: 45, width: 25, height: 25 },
-  { id: 'la', name: 'Left Atrium', description: 'Receives oxygenated blood from pulmonary veins', emsRelevance: 'Atrial fibrillation origin. Mitral valve assessment', x: 55, y: 20, width: 20, height: 18 },
-  { id: 'lv', name: 'Left Ventricle', description: 'Pumps oxygenated blood to body via aorta', emsRelevance: 'MI most commonly affects LAD territory. Heart failure. CPR force target', x: 50, y: 45, width: 25, height: 25 },
-  { id: 'aorta', name: 'Aorta', description: 'Main artery carrying oxygenated blood from heart', emsRelevance: 'Aortic dissection - tearing chest pain. Aortic aneurysm. Blood pressure differential', x: 50, y: 5, width: 15, height: 15 },
-  { id: 'svc', name: 'Superior Vena Cava', description: 'Returns blood from upper body to right atrium', emsRelevance: 'Central line placement. SVC syndrome', x: 35, y: 5, width: 12, height: 15 },
+  { id: 'ra', name: 'Right Atrium', shortName: 'RA', description: 'Receives deoxygenated blood from vena cava', emsRelevance: 'Central venous pressure assessment. Pacemaker lead placement', x: 35, y: 20, width: 20, height: 18, color: '#60A5FA' },
+  { id: 'rv', name: 'Right Ventricle', shortName: 'RV', description: 'Pumps blood to lungs via pulmonary artery', emsRelevance: 'Right-sided heart failure. Cor pulmonale in COPD', x: 30, y: 45, width: 25, height: 25, color: '#3B82F6' },
+  { id: 'la', name: 'Left Atrium', shortName: 'LA', description: 'Receives oxygenated blood from pulmonary veins', emsRelevance: 'Atrial fibrillation origin. Mitral valve assessment', x: 55, y: 20, width: 20, height: 18, color: '#F87171' },
+  { id: 'lv', name: 'Left Ventricle', shortName: 'LV', description: 'Pumps oxygenated blood to body via aorta', emsRelevance: 'MI most commonly affects LAD territory. Heart failure. CPR force target', x: 50, y: 45, width: 25, height: 25, color: '#EF4444' },
+  { id: 'aorta', name: 'Aorta', shortName: 'Aorta', description: 'Main artery carrying oxygenated blood from heart', emsRelevance: 'Aortic dissection - tearing chest pain. Aortic aneurysm. Blood pressure differential', x: 50, y: 5, width: 15, height: 15, color: '#F59E0B' },
+  { id: 'svc', name: 'Superior Vena Cava', shortName: 'SVC', description: 'Returns blood from upper body to right atrium', emsRelevance: 'Central line placement. SVC syndrome', x: 35, y: 5, width: 12, height: 15, color: '#8B5CF6' },
 ]
 
 const airwayRegions: AnatomyRegion[] = [
-  { id: 'nose', name: 'Nasal Cavity', description: 'Warms, humidifies, and filters air', emsRelevance: 'Nasopharyngeal airway (NPA) insertion route. Epistaxis management', x: 30, y: 5, width: 20, height: 12 },
-  { id: 'oropharynx', name: 'Oropharynx', description: 'Oral passage to the throat', emsRelevance: 'Oropharyngeal airway (OPA) insertion. Suctioning. Jaw thrust maneuver', x: 35, y: 18, width: 30, height: 10 },
-  { id: 'larynx', name: 'Larynx (Voice Box)', description: 'Contains vocal cords, protects airway', emsRelevance: 'Cricothyroidotomy site. Vocal cord assessment. Intubation landmark', x: 40, y: 28, width: 20, height: 12 },
-  { id: 'trachea', name: 'Trachea', description: 'Windpipe carrying air to bronchi', emsRelevance: 'Endotracheal tube placement. Tracheal deviation = tension pneumothorax', x: 42, y: 40, width: 16, height: 18 },
-  { id: 'bronchi', name: 'Bronchi', description: 'Branches of trachea to each lung', emsRelevance: 'Right mainstem intubation (more common). Foreign body aspiration', x: 30, y: 58, width: 40, height: 10 },
-  { id: 'lungs', name: 'Lungs', description: 'Gas exchange organs (alveoli)', emsRelevance: 'Auscultation sites. Pneumothorax, hemothorax assessment. BVM ventilation', x: 15, y: 68, width: 70, height: 25 },
+  { id: 'nose', name: 'Nasal Cavity', shortName: 'Nose', description: 'Warms, humidifies, and filters air', emsRelevance: 'Nasopharyngeal airway (NPA) insertion route. Epistaxis management', x: 30, y: 5, width: 20, height: 12, color: '#8B5CF6' },
+  { id: 'oropharynx', name: 'Oropharynx', shortName: 'Oral', description: 'Oral passage to the throat', emsRelevance: 'Oropharyngeal airway (OPA) insertion. Suctioning. Jaw thrust maneuver', x: 35, y: 18, width: 30, height: 10, color: '#3B82F6' },
+  { id: 'larynx', name: 'Larynx (Voice Box)', shortName: 'Larynx', description: 'Contains vocal cords, protects airway', emsRelevance: 'Cricothyroidotomy site. Vocal cord assessment. Intubation landmark', x: 40, y: 28, width: 20, height: 12, color: '#EF4444' },
+  { id: 'trachea', name: 'Trachea', shortName: 'Trachea', description: 'Windpipe carrying air to bronchi', emsRelevance: 'Endotracheal tube placement. Tracheal deviation = tension pneumothorax', x: 42, y: 40, width: 16, height: 18, color: '#10B981' },
+  { id: 'bronchi', name: 'Bronchi', shortName: 'Bronchi', description: 'Branches of trachea to each lung', emsRelevance: 'Right mainstem intubation (more common). Foreign body aspiration', x: 30, y: 58, width: 40, height: 10, color: '#F59E0B' },
+  { id: 'lungs', name: 'Lungs', shortName: 'Lungs', description: 'Gas exchange organs (alveoli)', emsRelevance: 'Auscultation sites. Pneumothorax, hemothorax assessment. BVM ventilation', x: 15, y: 68, width: 70, height: 25, color: '#06B6D4' },
 ]
 
 type DiagramType = 'body' | 'heart' | 'airway'
 
+// ==================== SVG Gradient Definitions ====================
+function SvgDefs() {
+  return (
+    <defs>
+      {/* Soft shadow filter */}
+      <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="#000" floodOpacity="0.1" />
+      </filter>
+      {/* Glow filter for selected/hovered regions */}
+      <filter id="regionGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.77  0 0 0 0 0.71  0 0 0 0.4 0" result="glow" />
+        <feMerge>
+          <feMergeNode in="glow" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      {/* Subtle inner glow for body outlines */}
+      <filter id="innerGlow" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur" />
+        <feOffset dx="0" dy="0" />
+        <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" />
+        <feFlood floodColor="#2EC4B6" floodOpacity="0.15" />
+        <feComposite in2="SourceAlpha" operator="in" />
+        <feMerge>
+          <feMergeNode in="SourceGraphic" />
+          <feMergeNode />
+        </feMerge>
+      </filter>
+      {/* Gradients for body outline */}
+      <linearGradient id="bodyOutlineGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#94A3B8" stopOpacity="0.15" />
+        <stop offset="100%" stopColor="#64748B" stopOpacity="0.08" />
+      </linearGradient>
+      <linearGradient id="bodyStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#94A3B8" stopOpacity="0.6" />
+        <stop offset="100%" stopColor="#64748B" stopOpacity="0.3" />
+      </linearGradient>
+      {/* Heart gradient - soft, not intense */}
+      <radialGradient id="heartFillGrad" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stopColor="#FECACA" stopOpacity="0.4" />
+        <stop offset="70%" stopColor="#FCA5A5" stopOpacity="0.2" />
+        <stop offset="100%" stopColor="#F87171" stopOpacity="0.1" />
+      </radialGradient>
+      <linearGradient id="heartStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F87171" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#EF4444" stopOpacity="0.4" />
+      </linearGradient>
+      {/* Airway gradient */}
+      <linearGradient id="airwayFillGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#BFDBFE" stopOpacity="0.2" />
+        <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.08" />
+      </linearGradient>
+      <linearGradient id="airwayStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.5" />
+        <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.3" />
+      </linearGradient>
+      {/* Label background gradient */}
+      <linearGradient id="labelBgGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="white" stopOpacity="0.92" />
+        <stop offset="100%" stopColor="white" stopOpacity="0.85" />
+      </linearGradient>
+      {/* Dark mode label background */}
+      <linearGradient id="labelBgGradDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#1E293B" stopOpacity="0.92" />
+        <stop offset="100%" stopColor="#0F172A" stopOpacity="0.88" />
+      </linearGradient>
+    </defs>
+  )
+}
+
+// ==================== Interactive Diagram Component ====================
 function InteractiveDiagram({ type }: { type: DiagramType }) {
   const [selectedRegion, setSelectedRegion] = useState<AnatomyRegion | null>(null)
+  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
   const [showLabels, setShowLabels] = useState(true)
+  const [isPanning, setIsPanning] = useState(false)
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 })
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 })
+  const svgContainerRef = useRef<HTMLDivElement>(null)
+  const { settings } = useAppStore()
+  const isDark = settings.theme === 'dark'
 
   const regions = type === 'body' ? bodyRegions : type === 'heart' ? heartRegions : airwayRegions
   const title = type === 'body' ? 'Human Body (Anterior View)' : type === 'heart' ? 'Heart Anatomy' : 'Airway Anatomy'
   const icon = type === 'body' ? <Activity className="w-5 h-5" /> : type === 'heart' ? <Heart className="w-5 h-5" /> : <Wind className="w-5 h-5" />
 
+  // Pan handlers
+  const handlePanStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (zoom <= 1) return
+    setIsPanning(true)
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+    setPanStart({ x: clientX - panOffset.x, y: clientY - panOffset.y })
+  }, [zoom, panOffset])
+
+  const handlePanMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!isPanning) return
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+    setPanOffset({ x: clientX - panStart.x, y: clientY - panStart.y })
+  }, [isPanning, panStart])
+
+  const handlePanEnd = useCallback(() => {
+    setIsPanning(false)
+  }, [])
+
+  const resetView = useCallback(() => {
+    setZoom(1)
+    setPanOffset({ x: 0, y: 0 })
+  }, [])
+
+  // Compute effective pan offset (reset when zoom <= 1)
+  const effectivePanOffset = zoom <= 1 ? { x: 0, y: 0 } : panOffset
+
+  // Get region color with opacity
+  const getRegionFill = (region: AnatomyRegion, isSelected: boolean, isHovered: boolean) => {
+    const baseOpacity = isSelected ? 0.35 : isHovered ? 0.25 : 0.12
+    const color = region.color
+    // Convert hex to rgba
+    const r = parseInt(color.slice(1, 3), 16)
+    const g = parseInt(color.slice(3, 5), 16)
+    const b = parseInt(color.slice(5, 7), 16)
+    return `rgba(${r}, ${g}, ${b}, ${baseOpacity})`
+  }
+
+  const getRegionStroke = (region: AnatomyRegion, isSelected: boolean, isHovered: boolean) => {
+    const opacity = isSelected ? 0.9 : isHovered ? 0.7 : 0.4
+    const color = region.color
+    const r = parseInt(color.slice(1, 3), 16)
+    const g = parseInt(color.slice(3, 5), 16)
+    const b = parseInt(color.slice(5, 7), 16)
+    return `rgba(${r}, ${g}, ${b}, ${opacity})`
+  }
+
   return (
     <div className="space-y-4">
       {/* Controls */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}>
-            <ZoomOut className="w-4 h-4" />
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
+            className="h-8 w-8 p-0"
+            title="Zoom Out"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
           </Button>
-          <span className="text-xs text-muted-foreground min-w-[40px] text-center">{Math.round(zoom * 100)}%</span>
-          <Button variant="outline" size="sm" onClick={() => setZoom(Math.min(2, zoom + 0.25))}>
-            <ZoomIn className="w-4 h-4" />
+          <span className="text-xs text-muted-foreground min-w-[48px] text-center font-medium tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setZoom(Math.min(3, zoom + 0.25))}
+            className="h-8 w-8 p-0"
+            title="Zoom In"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
           </Button>
+          <div className="w-px h-5 bg-border mx-1" />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={resetView}
+            className="h-8 gap-1.5 text-xs"
+            title="Reset View"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </Button>
+          {zoom > 1 && (
+            <span className="text-[10px] text-muted-foreground flex items-center gap-1 ml-1">
+              <Move className="w-3 h-3" /> Drag to pan
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setShowLabels(!showLabels)}
-            className="gap-1"
+            className="h-8 gap-1.5 text-xs"
           >
-            {showLabels ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showLabels ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             {showLabels ? 'Hide' : 'Show'} Labels
           </Button>
         </div>
@@ -95,106 +256,345 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Diagram */}
         <div className="lg:col-span-2">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-3">
-                {icon}
+          <Card className="overflow-hidden border-border/60">
+            <CardContent className="p-0">
+              {/* Title bar */}
+              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-muted/20">
+                <div className="p-1 rounded-md bg-primary/10 text-primary">
+                  {icon}
+                </div>
                 <h3 className="font-semibold text-sm">{title}</h3>
+                <div className="ml-auto flex items-center gap-1">
+                  <span className="text-[10px] text-muted-foreground">
+                    {regions.length} regions
+                  </span>
+                </div>
               </div>
-              <div className="relative overflow-auto rounded-lg bg-muted/30" style={{ minHeight: '400px' }}>
+              {/* SVG Container */}
+              <div
+                ref={svgContainerRef}
+                className={cn(
+                  'relative overflow-hidden bg-gradient-to-b from-muted/20 to-muted/5',
+                  isPanning ? 'cursor-grabbing' : zoom > 1 ? 'cursor-grab' : 'cursor-default'
+                )}
+                style={{ minHeight: '420px' }}
+                onMouseDown={handlePanStart}
+                onMouseMove={handlePanMove}
+                onMouseUp={handlePanEnd}
+                onMouseLeave={handlePanEnd}
+                onTouchStart={handlePanStart}
+                onTouchMove={handlePanMove}
+                onTouchEnd={handlePanEnd}
+              >
                 <svg
                   viewBox="0 0 100 100"
-                  className="w-full"
-                  style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', minWidth: '300px' }}
+                  className="w-full svg-diagram-root"
+                  style={{
+                    transform: `scale(${zoom}) translate(${effectivePanOffset.x / zoom}px, ${effectivePanOffset.y / zoom}px)`,
+                    transformOrigin: 'top left',
+                    minWidth: '300px',
+                    transition: isPanning ? 'none' : 'transform 0.2s ease-out',
+                  }}
                 >
+                  <SvgDefs />
+
                   {/* Background body outline */}
                   {type === 'body' && (
-                    <g>
-                      <ellipse cx="50" cy="8" rx="12" ry="10" fill="currentColor" className="text-primary/10" stroke="currentColor" strokeWidth="0.5" />
-                      <rect x="30" y="18" rx="5" width="40" height="40" fill="currentColor" className="text-primary/5" stroke="currentColor" strokeWidth="0.5" />
-                      <rect x="10" y="22" rx="3" width="16" height="35" fill="currentColor" className="text-primary/5" stroke="currentColor" strokeWidth="0.5" />
-                      <rect x="74" y="22" rx="3" width="16" height="35" fill="currentColor" className="text-primary/5" stroke="currentColor" strokeWidth="0.5" />
-                      <rect x="32" y="60" rx="3" width="16" height="35" fill="currentColor" className="text-primary/5" stroke="currentColor" strokeWidth="0.5" />
-                      <rect x="52" y="60" rx="3" width="16" height="35" fill="currentColor" className="text-primary/5" stroke="currentColor" strokeWidth="0.5" />
+                    <g filter="url(#softShadow)">
+                      {/* Head - more anatomical */}
+                      <ellipse
+                        cx="50" cy="8" rx="12" ry="10"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Torso */}
+                      <path
+                        d="M30 18 Q30 17 32 17 L68 17 Q70 17 70 18 L70 55 Q70 58 68 58 L32 58 Q30 58 30 55 Z"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Left arm */}
+                      <path
+                        d="M30 20 Q28 20 26 22 L12 38 Q10 40 10 42 L10 56 Q10 58 12 58 L16 58 Q18 58 18 56 L20 42 L28 28 L30 26"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Right arm */}
+                      <path
+                        d="M70 20 Q72 20 74 22 L88 38 Q90 40 90 42 L90 56 Q90 58 88 58 L84 58 Q82 58 82 56 L80 42 L72 28 L70 26"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Left leg */}
+                      <path
+                        d="M32 58 L32 62 L34 62 L34 92 Q34 94 36 94 L44 94 Q46 94 46 92 L46 62 L48 62 L48 58"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Right leg */}
+                      <path
+                        d="M52 58 L52 62 L54 62 L54 92 Q54 94 56 94 L64 94 Q66 94 66 92 L66 62 L68 62 L68 58"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Center line */}
+                      <line x1="50" y1="18" x2="50" y2="58" stroke="#94A3B8" strokeWidth="0.15" strokeDasharray="1 1" opacity="0.3" />
                     </g>
                   )}
+
                   {type === 'heart' && (
-                    <g>
-                      <path d="M50 90 Q20 70 25 40 Q25 20 50 15 Q75 20 75 40 Q80 70 50 90Z" fill="currentColor" className="text-ems-red/10" stroke="currentColor" strokeWidth="0.5" />
+                    <g filter="url(#softShadow)">
+                      {/* Heart shape - softer gradient */}
+                      <path
+                        d="M50 92 Q18 68 22 38 Q22 16 50 10 Q78 16 78 38 Q82 68 50 92Z"
+                        fill="url(#heartFillGrad)"
+                        stroke="url(#heartStrokeGrad)"
+                        strokeWidth="0.5"
+                      />
+                      {/* Septum line (dividing left/right) */}
+                      <line x1="50" y1="18" x2="50" y2="85" stroke="#F87171" strokeWidth="0.2" strokeDasharray="1.5 1" opacity="0.35" />
+                      {/* AV plane line (dividing atria/ventricles) */}
+                      <line x1="28" y1="42" x2="72" y2="42" stroke="#F87171" strokeWidth="0.2" strokeDasharray="1.5 1" opacity="0.35" />
                     </g>
                   )}
+
                   {type === 'airway' && (
-                    <g>
-                      <rect x="30" y="0" rx="5" width="40" height="100" fill="currentColor" className="text-primary/5" stroke="currentColor" strokeWidth="0.5" />
+                    <g filter="url(#softShadow)">
+                      {/* Main airway tube */}
+                      <path
+                        d="M35 2 Q30 2 30 8 L30 50 Q30 55 35 58 L40 60 Q45 62 50 62 Q55 62 60 60 L65 58 Q70 55 70 50 L70 8 Q70 2 65 2 Z"
+                        fill="url(#airwayFillGrad)"
+                        stroke="url(#airwayStrokeGrad)"
+                        strokeWidth="0.4"
+                      />
+                      {/* Lungs suggestion */}
+                      <ellipse cx="30" cy="82" rx="18" ry="16" fill="url(#airwayFillGrad)" stroke="url(#airwayStrokeGrad)" strokeWidth="0.3" />
+                      <ellipse cx="70" cy="82" rx="18" ry="16" fill="url(#airwayFillGrad)" stroke="url(#airwayStrokeGrad)" strokeWidth="0.3" />
+                      {/* Center line */}
+                      <line x1="50" y1="5" x2="50" y2="60" stroke="#60A5FA" strokeWidth="0.15" strokeDasharray="1 1" opacity="0.3" />
                     </g>
                   )}
 
                   {/* Clickable regions */}
-                  {regions.map((region) => (
-                    <g key={region.id} onClick={() => setSelectedRegion(selectedRegion?.id === region.id ? null : region)} className="cursor-pointer">
-                      <rect
-                        x={region.x}
-                        y={region.y}
-                        width={region.width}
-                        height={region.height}
-                        rx="2"
-                        fill={selectedRegion?.id === region.id ? '#2EC4B6' : '#1E3A5F'}
-                        fillOpacity={selectedRegion?.id === region.id ? 0.4 : 0.2}
-                        stroke={selectedRegion?.id === region.id ? '#2EC4B6' : '#1E3A5F'}
-                        strokeWidth={selectedRegion?.id === region.id ? 1 : 0.5}
-                        className="transition-all"
-                      />
-                      {showLabels && (
-                        <text
-                          x={region.x + region.width / 2}
-                          y={region.y + region.height / 2 + 1.5}
-                          textAnchor="middle"
-                          fontSize="2.5"
-                          fill={selectedRegion?.id === region.id ? '#2EC4B6' : '#1E3A5F'}
-                          fontWeight="bold"
-                          className="pointer-events-none select-none"
-                        >
-                          {region.name.split('/')[0].trim().split(' ').slice(0, 2).join(' ')}
-                        </text>
-                      )}
-                    </g>
-                  ))}
+                  {regions.map((region) => {
+                    const isSelected = selectedRegion?.id === region.id
+                    const isHovered = hoveredRegion === region.id
+                    return (
+                      <g
+                        key={region.id}
+                        onClick={() => setSelectedRegion(isSelected ? null : region)}
+                        onMouseEnter={() => setHoveredRegion(region.id)}
+                        onMouseLeave={() => setHoveredRegion(null)}
+                        className="cursor-pointer svg-interactive-region"
+                        filter={isSelected ? 'url(#regionGlow)' : isHovered ? 'url(#softShadow)' : undefined}
+                        style={{ transition: 'filter 0.3s ease' }}
+                      >
+                        {/* Region rectangle with rounded corners */}
+                        <rect
+                          x={region.x}
+                          y={region.y}
+                          width={region.width}
+                          height={region.height}
+                          rx="3"
+                          ry="3"
+                          fill={getRegionFill(region, isSelected, isHovered)}
+                          stroke={getRegionStroke(region, isSelected, isHovered)}
+                          strokeWidth={isSelected ? 0.8 : isHovered ? 0.6 : 0.35}
+                          className="svg-region-rect"
+                          style={{
+                            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                          }}
+                        />
+                        {/* Hover/selected highlight border overlay */}
+                        {(isSelected || isHovered) && (
+                          <rect
+                            x={region.x - 0.3}
+                            y={region.y - 0.3}
+                            width={region.width + 0.6}
+                            height={region.height + 0.6}
+                            rx="3.5"
+                            ry="3.5"
+                            fill="none"
+                            stroke={region.color}
+                            strokeWidth={isSelected ? 0.3 : 0.2}
+                            strokeOpacity={isSelected ? 0.5 : 0.3}
+                            strokeDasharray={isSelected ? 'none' : '1 0.5'}
+                            style={{
+                              transition: 'all 0.25s ease',
+                            }}
+                          />
+                        )}
+                        {/* Labels */}
+                        {showLabels && (
+                          <g className="pointer-events-none select-none">
+                            {/* Label background pill */}
+                            <rect
+                              x={region.x + region.width / 2 - (region.shortName.length * 1.6 + 2)}
+                              y={region.y + region.height / 2 - 2.5}
+                              width={region.shortName.length * 3.2 + 4}
+                              height={5}
+                              rx="2.5"
+                              ry="2.5"
+                              fill={isDark ? 'rgba(15, 23, 42, 0.88)' : 'rgba(255, 255, 255, 0.92)'}
+                              stroke={isSelected || isHovered ? region.color : 'rgba(148, 163, 184, 0.3)'}
+                              strokeWidth={0.2}
+                              style={{ transition: 'all 0.2s ease' }}
+                            />
+                            {/* Label text */}
+                            <text
+                              x={region.x + region.width / 2}
+                              y={region.y + region.height / 2 + 1}
+                              textAnchor="middle"
+                              fontSize="2.8"
+                              fontFamily="Inter, system-ui, sans-serif"
+                              fill={isSelected || isHovered ? region.color : isDark ? '#CBD5E1' : '#334155'}
+                              fontWeight={isSelected ? 700 : 600}
+                              letterSpacing="0.02em"
+                              style={{ transition: 'fill 0.2s ease' }}
+                            >
+                              {region.shortName}
+                            </text>
+                          </g>
+                        )}
+                      </g>
+                    )
+                  })}
                 </svg>
+
+                {/* Zoom level indicator */}
+                {zoom !== 1 && (
+                  <div className="absolute bottom-2 right-2 bg-background/80 backdrop-blur-sm rounded-md px-2 py-1 text-[10px] text-muted-foreground border border-border/40">
+                    {Math.round(zoom * 100)}%
+                  </div>
+                )}
               </div>
-              <p className="text-xs text-muted-foreground mt-2 text-center">Click on a region to learn more</p>
+              {/* Prompt */}
+              <div className="px-4 py-2 border-t border-border/30 bg-muted/10 flex items-center justify-center gap-2">
+                <MousePointer2 className="w-3 h-3 text-muted-foreground/60" />
+                <p className="text-[11px] text-muted-foreground/70">
+                  {selectedRegion ? 'Click another region to explore, or click the same to deselect' : 'Click a region on the diagram to see details — hover to preview'}
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Info panel */}
-        <div>
+        <div className="space-y-3">
           {selectedRegion ? (
-            <Card className="border-ems-teal/30">
+            <Card className="border-primary/20 overflow-hidden animate-in fade-in-0 slide-in-from-right-2 duration-300">
+              {/* Color header bar */}
+              <div
+                className="h-1.5"
+                style={{ background: `linear-gradient(90deg, ${selectedRegion.color}, ${selectedRegion.color}88)` }}
+              />
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Info className="w-4 h-4 text-ems-teal" />
-                  <h4 className="font-semibold text-sm">{selectedRegion.name}</h4>
+                  <div
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold"
+                    style={{ backgroundColor: selectedRegion.color }}
+                  >
+                    {selectedRegion.shortName.slice(0, 2)}
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm leading-tight">{selectedRegion.name}</h4>
+                    <p className="text-[10px] text-muted-foreground">{type === 'body' ? 'Body Region' : type === 'heart' ? 'Heart Chamber' : 'Airway Structure'}</p>
+                  </div>
                 </div>
                 <div className="space-y-3">
                   <div>
-                    <p className="text-xs font-semibold text-muted-foreground mb-1">Description</p>
-                    <p className="text-sm">{selectedRegion.description}</p>
+                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">Description</p>
+                    <p className="text-sm leading-relaxed">{selectedRegion.description}</p>
                   </div>
-                  <div className="p-3 rounded-lg bg-ems-teal/5 border border-ems-teal/20">
-                    <p className="text-xs font-semibold text-ems-teal mb-1">EMS Relevance</p>
-                    <p className="text-sm">{selectedRegion.emsRelevance}</p>
+                  <div
+                    className="p-3 rounded-xl border"
+                    style={{
+                      backgroundColor: `${selectedRegion.color}08`,
+                      borderColor: `${selectedRegion.color}25`,
+                    }}
+                  >
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <Sparkles className="w-3 h-3" style={{ color: selectedRegion.color }} />
+                      <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: selectedRegion.color }}>EMS Relevance</p>
+                    </div>
+                    <p className="text-sm leading-relaxed">{selectedRegion.emsRelevance}</p>
                   </div>
+                </div>
+                {/* Quick navigation to next region */}
+                <div className="mt-3 pt-3 border-t border-border/40">
+                  <button
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    onClick={() => {
+                      const idx = regions.findIndex(r => r.id === selectedRegion.id)
+                      const next = regions[(idx + 1) % regions.length]
+                      setSelectedRegion(next)
+                    }}
+                  >
+                    Next region <ChevronRight className="w-3 h-3" />
+                  </button>
                 </div>
               </CardContent>
             </Card>
           ) : (
-            <Card>
-              <CardContent className="p-4 text-center">
-                <Info className="w-8 h-8 mx-auto mb-2 text-muted-foreground/50" />
-                <p className="text-sm text-muted-foreground">Click a region on the diagram to see details</p>
+            <Card className="border-dashed border-border/60">
+              <CardContent className="p-6 text-center">
+                <div className="w-14 h-14 rounded-2xl bg-muted/50 flex items-center justify-center mx-auto mb-3">
+                  <Info className="w-7 h-7 text-muted-foreground/40" />
+                </div>
+                <p className="text-sm font-medium text-muted-foreground mb-1">Explore the Diagram</p>
+                <p className="text-xs text-muted-foreground/70 leading-relaxed">
+                  Click on any highlighted region to view its description and EMS clinical relevance. Hover to preview.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5 justify-center">
+                  {regions.slice(0, 5).map(r => (
+                    <span
+                      key={r.id}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border border-border/40 bg-muted/30"
+                      style={{ color: r.color }}
+                    >
+                      {r.shortName}
+                    </span>
+                  ))}
+                  {regions.length > 5 && (
+                    <span className="text-[10px] text-muted-foreground">+{regions.length - 5} more</span>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}
+
+          {/* Region quick list */}
+          <Card className="border-border/40">
+            <CardContent className="p-3">
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">All Regions</p>
+              <div className="space-y-0.5 max-h-48 overflow-y-auto custom-scrollbar">
+                {regions.map(r => (
+                  <button
+                    key={r.id}
+                    className={cn(
+                      'w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs transition-all',
+                      selectedRegion?.id === r.id
+                        ? 'bg-primary/10 text-primary font-medium'
+                        : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+                    )}
+                    onClick={() => setSelectedRegion(selectedRegion?.id === r.id ? null : r)}
+                  >
+                    <div
+                      className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
+                      style={{ backgroundColor: r.color, opacity: selectedRegion?.id === r.id ? 1 : 0.5 }}
+                    />
+                    <span>{r.name}</span>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
@@ -206,6 +606,8 @@ interface Infographic {
   id: string
   title: string
   category: string
+  color: string
+  icon: React.ReactNode
   content: React.ReactNode
 }
 
@@ -214,9 +616,11 @@ const infographics: Infographic[] = [
     id: 'cpr-steps',
     title: 'CPR Steps (AHA 2025)',
     category: 'CPR',
+    color: '#EF4444',
+    icon: <Heart className="w-4 h-4" />,
     content: (
-      <div className="space-y-3">
-        <h3 className="font-bold text-center text-ems-red mb-4">CPR Steps — AHA 2025</h3>
+      <div className="space-y-2.5">
+        <h3 className="font-bold text-center text-ems-red mb-3">CPR Steps — AHA 2025</h3>
         {[
           { step: 1, text: 'Verify scene safety', detail: 'Ensure BSI precautions' },
           { step: 2, text: 'Check responsiveness', detail: 'Tap and shout "Are you okay?"' },
@@ -227,13 +631,13 @@ const infographics: Infographic[] = [
           { step: 7, text: 'Give 2 rescue breaths', detail: '1 second each, visible chest rise' },
           { step: 8, text: 'Use AED when available', detail: 'Follow prompts. Minimize interruptions' },
         ].map((item) => (
-          <div key={item.step} className="flex items-start gap-3 p-2 rounded-lg bg-ems-red/5">
-            <div className="w-8 h-8 rounded-full bg-ems-red text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
+          <div key={item.step} className="flex items-start gap-3 p-2.5 rounded-xl bg-gradient-to-r from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-100/60 dark:border-red-900/30">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-sm">
               {item.step}
             </div>
             <div>
-              <p className="font-semibold text-sm">{item.text}</p>
-              <p className="text-xs text-muted-foreground">{item.detail}</p>
+              <p className="font-semibold text-sm leading-tight">{item.text}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
             </div>
           </div>
         ))}
@@ -244,9 +648,11 @@ const infographics: Infographic[] = [
     id: 'aed-steps',
     title: 'AED Operation Steps',
     category: 'CPR',
+    color: '#3B82F6',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-3">
-        <h3 className="font-bold text-center text-primary mb-4">AED Operation Steps</h3>
+      <div className="space-y-2.5">
+        <h3 className="font-bold text-center text-primary mb-3">AED Operation Steps</h3>
         {[
           { step: 1, text: 'Power ON the AED', detail: 'Press power button or open lid' },
           { step: 2, text: 'Expose chest & attach pads', detail: 'Right upper chest, left lower ribs' },
@@ -255,13 +661,13 @@ const infographics: Infographic[] = [
           { step: 5, text: 'If shock advised — CLEAR & SHOCK', detail: 'Ensure no one touching. Press shock button' },
           { step: 6, text: 'Resume CPR immediately', detail: '2 minutes (5 cycles) before re-analyze' },
         ].map((item) => (
-          <div key={item.step} className="flex items-start gap-3 p-2 rounded-lg bg-primary/5">
-            <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold flex-shrink-0">
+          <div key={item.step} className="flex items-start gap-3 p-2.5 rounded-xl bg-gradient-to-r from-blue-50/80 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10 border border-blue-100/60 dark:border-blue-900/30">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-sm">
               {item.step}
             </div>
             <div>
-              <p className="font-semibold text-sm">{item.text}</p>
-              <p className="text-xs text-muted-foreground">{item.detail}</p>
+              <p className="font-semibold text-sm leading-tight">{item.text}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
             </div>
           </div>
         ))}
@@ -272,29 +678,37 @@ const infographics: Infographic[] = [
     id: 'choking',
     title: 'Choking — Adult & Infant',
     category: 'First Aid',
+    color: '#EF4444',
+    icon: <Wind className="w-4 h-4" />,
     content: (
-      <div className="space-y-4">
+      <div className="space-y-3">
         <h3 className="font-bold text-center text-ems-red mb-2">Choking Management</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-lg bg-ems-red/5 border border-ems-red/20">
-            <h4 className="font-semibold text-sm mb-2 text-ems-red">Adult / Child (1yr+)</h4>
-            <ul className="space-y-1.5 text-sm">
-              <li>• Conscious: 5 back blows → 5 abdominal thrusts (Heimlich)</li>
-              <li>• Become unconscious: Lower to ground, call for help</li>
-              <li>• Begin CPR (look in mouth before breaths)</li>
-              <li>• Each time open mouth: look for object</li>
-              <li>• If see object: finger sweep (only if visible)</li>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
+            <h4 className="font-semibold text-sm mb-2 text-ems-red flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">A</span>
+              Adult / Child (1yr+)
+            </h4>
+            <ul className="space-y-1 text-xs leading-relaxed">
+              <li className="flex gap-1.5"><span className="text-red-400">•</span>Conscious: 5 back blows → 5 abdominal thrusts (Heimlich)</li>
+              <li className="flex gap-1.5"><span className="text-red-400">•</span>Become unconscious: Lower to ground, call for help</li>
+              <li className="flex gap-1.5"><span className="text-red-400">•</span>Begin CPR (look in mouth before breaths)</li>
+              <li className="flex gap-1.5"><span className="text-red-400">•</span>Each time open mouth: look for object</li>
+              <li className="flex gap-1.5"><span className="text-red-400">•</span>If see object: finger sweep (only if visible)</li>
             </ul>
           </div>
-          <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-            <h4 className="font-semibold text-sm mb-2 text-primary">Infant (&lt;1yr)</h4>
-            <ul className="space-y-1.5 text-sm">
-              <li>• Conscious: 5 back blows → 5 chest thrusts</li>
-              <li>• Support head & neck, face-down on forearm</li>
-              <li>• Back blows: between shoulder blades</li>
-              <li>• Chest thrusts: 2 fingers, center of chest</li>
-              <li>• Unconscious: Begin infant CPR</li>
-              <li>• Do NOT use abdominal thrusts</li>
+          <div className="p-3.5 rounded-xl bg-gradient-to-br from-blue-50/80 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10 border border-blue-200/50 dark:border-blue-900/30">
+            <h4 className="font-semibold text-sm mb-2 text-primary flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] flex items-center justify-center font-bold">I</span>
+              Infant (&lt;1yr)
+            </h4>
+            <ul className="space-y-1 text-xs leading-relaxed">
+              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Conscious: 5 back blows → 5 chest thrusts</li>
+              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Support head & neck, face-down on forearm</li>
+              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Back blows: between shoulder blades</li>
+              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Chest thrusts: 2 fingers, center of chest</li>
+              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Unconscious: Begin infant CPR</li>
+              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Do NOT use abdominal thrusts</li>
             </ul>
           </div>
         </div>
@@ -305,27 +719,29 @@ const infographics: Infographic[] = [
     id: 'start-triage',
     title: 'START Triage System',
     category: 'Triage',
+    color: '#F59E0B',
+    icon: <Filter className="w-4 h-4" />,
     content: (
-      <div className="space-y-3">
+      <div className="space-y-2">
         <h3 className="font-bold text-center text-primary mb-2">START Triage Flowchart</h3>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {[
-            { q: 'Can the patient walk?', yes: 'MINOR (Green)', no: 'Continue assessment', color: 'bg-green-500' },
-            { q: 'Is the patient breathing?', yes: '', no: 'Position airway → Not breathing? → DECEASED (Black)', color: 'bg-yellow-500' },
-            { q: 'Breathing after positioning?', yes: 'Continue → Respiratory rate > 30? → IMMEDIATE (Red)', no: 'DECEASED (Black)', color: 'bg-blue-500' },
-            { q: 'Respiratory rate ≤ 30?', yes: 'Check perfusion → Cap refill > 2 sec or HR > 120? → IMMEDIATE (Red)', no: '', color: 'bg-orange-500' },
-            { q: 'Cap refill ≤ 2 sec & HR ≤ 120?', yes: 'Check mental status → Cannot follow commands? → IMMEDIATE (Red)', no: '', color: 'bg-purple-500' },
-            { q: 'Can follow commands?', yes: 'DELAYED (Yellow)', no: '', color: 'bg-yellow-500' },
+            { q: 'Can the patient walk?', yes: 'MINOR (Green)', no: 'Continue assessment', color: '#22C55E', yesBg: 'from-green-50 to-green-50/30 dark:from-green-950/20 dark:to-green-950/10', yesBorder: 'border-green-200/50 dark:border-green-900/30' },
+            { q: 'Is the patient breathing?', yes: '', no: 'Position airway → Not breathing? → DECEASED (Black)', color: '#EAB308', yesBg: 'from-yellow-50 to-yellow-50/30 dark:from-yellow-950/20 dark:to-yellow-950/10', yesBorder: 'border-yellow-200/50 dark:border-yellow-900/30' },
+            { q: 'Breathing after positioning?', yes: 'Continue → Respiratory rate > 30? → IMMEDIATE (Red)', no: 'DECEASED (Black)', color: '#3B82F6', yesBg: 'from-blue-50 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10', yesBorder: 'border-blue-200/50 dark:border-blue-900/30' },
+            { q: 'Respiratory rate ≤ 30?', yes: 'Check perfusion → Cap refill > 2 sec or HR > 120? → IMMEDIATE (Red)', no: '', color: '#F97316', yesBg: 'from-orange-50 to-orange-50/30 dark:from-orange-950/20 dark:to-orange-950/10', yesBorder: 'border-orange-200/50 dark:border-orange-900/30' },
+            { q: 'Cap refill ≤ 2 sec & HR ≤ 120?', yes: 'Check mental status → Cannot follow commands? → IMMEDIATE (Red)', no: '', color: '#8B5CF6', yesBg: 'from-purple-50 to-purple-50/30 dark:from-purple-950/20 dark:to-purple-950/10', yesBorder: 'border-purple-200/50 dark:border-purple-900/30' },
+            { q: 'Can follow commands?', yes: 'DELAYED (Yellow)', no: '', color: '#EAB308', yesBg: 'from-yellow-50 to-yellow-50/30 dark:from-yellow-950/20 dark:to-yellow-950/10', yesBorder: 'border-yellow-200/50 dark:border-yellow-900/30' },
           ].map((item, i) => (
-            <div key={i} className="p-3 rounded-lg border border-border">
+            <div key={i} className={cn('p-2.5 rounded-xl border bg-gradient-to-r', item.yesBg, item.yesBorder)}>
               <div className="flex items-center gap-2 mb-1">
-                <div className={cn('w-3 h-3 rounded-full', item.color)} />
-                <span className="font-semibold text-sm">{item.q}</span>
+                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
+                <span className="font-semibold text-xs">{item.q}</span>
               </div>
-              <p className="text-xs text-muted-foreground ml-5">
-                {item.yes && <span className="text-foreground">YES → {item.yes}</span>}
+              <p className="text-[11px] text-muted-foreground ml-5 leading-relaxed">
+                {item.yes && <span className="text-foreground font-medium">YES → {item.yes}</span>}
                 {item.yes && item.no && ' | '}
-                {item.no && <span className="text-ems-red">{item.no}</span>}
+                {item.no && <span className="text-ems-red font-medium">{item.no}</span>}
               </p>
             </div>
           ))}
@@ -337,21 +753,26 @@ const infographics: Infographic[] = [
     id: 'burn-classification',
     title: 'Burn Classification',
     category: 'Trauma',
+    color: '#F97316',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-3">
+      <div className="space-y-2">
         <h3 className="font-bold text-center text-ems-red mb-2">Burn Classification</h3>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {[
-            { type: 'Superficial (1st Degree)', desc: 'Epidermis only', signs: 'Red, painful, dry, no blisters', example: 'Sunburn', color: 'bg-yellow-100 border-yellow-300 dark:bg-yellow-900/30 dark:border-yellow-700' },
-            { type: 'Partial Thickness (2nd Degree)', desc: 'Epidermis + part of dermis', signs: 'Red, blistered, extremely painful, wet appearance', example: 'Scald burn, contact burn', color: 'bg-orange-100 border-orange-300 dark:bg-orange-900/30 dark:border-orange-700' },
-            { type: 'Full Thickness (3rd Degree)', desc: 'Epidermis + entire dermis', signs: 'White/brown/black, charred, painless (nerve damage), dry/leathery', example: 'Flame burn, electrical burn', color: 'bg-red-100 border-red-300 dark:bg-red-900/30 dark:border-red-700' },
-            { type: 'Deep Full Thickness (4th Degree)', desc: 'Through skin to muscle/bone', signs: 'Charred, eschar, involves fat/muscle/bone', example: 'High-voltage electrical, prolonged flame', color: 'bg-gray-100 border-gray-400 dark:bg-gray-800/30 dark:border-gray-600' },
+            { type: 'Superficial (1st Degree)', desc: 'Epidermis only', signs: 'Red, painful, dry, no blisters', example: 'Sunburn', gradient: 'from-yellow-50 to-amber-50/30 dark:from-yellow-950/20 dark:to-amber-950/10', border: 'border-yellow-200/60 dark:border-yellow-800/40', dot: '#EAB308' },
+            { type: 'Partial Thickness (2nd Degree)', desc: 'Epidermis + part of dermis', signs: 'Red, blistered, extremely painful, wet appearance', example: 'Scald burn, contact burn', gradient: 'from-orange-50 to-orange-50/30 dark:from-orange-950/20 dark:to-orange-950/10', border: 'border-orange-200/60 dark:border-orange-800/40', dot: '#F97316' },
+            { type: 'Full Thickness (3rd Degree)', desc: 'Epidermis + entire dermis', signs: 'White/brown/black, charred, painless (nerve damage), dry/leathery', example: 'Flame burn, electrical burn', gradient: 'from-red-50 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10', border: 'border-red-200/60 dark:border-red-800/40', dot: '#EF4444' },
+            { type: 'Deep Full Thickness (4th Degree)', desc: 'Through skin to muscle/bone', signs: 'Charred, eschar, involves fat/muscle/bone', example: 'High-voltage electrical, prolonged flame', gradient: 'from-gray-50 to-gray-100/30 dark:from-gray-900/20 dark:to-gray-800/10', border: 'border-gray-200/60 dark:border-gray-700/40', dot: '#6B7280' },
           ].map((item) => (
-            <div key={item.type} className={cn('p-3 rounded-lg border', item.color)}>
-              <h4 className="font-semibold text-sm">{item.type}</h4>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
-              <p className="text-sm mt-1"><strong>Signs:</strong> {item.signs}</p>
-              <p className="text-xs text-muted-foreground mt-1"><strong>Example:</strong> {item.example}</p>
+            <div key={item.type} className={cn('p-3 rounded-xl border bg-gradient-to-r', item.gradient, item.border)}>
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.dot }} />
+                <h4 className="font-semibold text-xs">{item.type}</h4>
+              </div>
+              <p className="text-[11px] text-muted-foreground">{item.desc}</p>
+              <p className="text-xs mt-1"><strong>Signs:</strong> {item.signs}</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5"><strong>Example:</strong> {item.example}</p>
             </div>
           ))}
         </div>
@@ -362,24 +783,29 @@ const infographics: Infographic[] = [
     id: 'sample-history',
     title: 'SAMPLE History Mnemonic',
     category: 'Assessment',
+    color: '#3B82F6',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-primary mb-3">SAMPLE History</h3>
+      <div className="space-y-1.5">
+        <h3 className="font-bold text-center text-primary mb-2">SAMPLE History</h3>
         {[
-          { letter: 'S', meaning: 'Signs/Symptoms', desc: 'What is the patient complaining of? What do you observe?' },
-          { letter: 'A', meaning: 'Allergies', desc: 'Any known allergies to medications, food, or environmental factors?' },
-          { letter: 'M', meaning: 'Medications', desc: 'Current medications? Prescriptions, OTC, herbal supplements?' },
-          { letter: 'P', meaning: 'Past Medical History', desc: 'Previous illnesses, surgeries, hospitalizations, chronic conditions?' },
-          { letter: 'L', meaning: 'Last Oral Intake', desc: 'When and what did the patient last eat or drink?' },
-          { letter: 'E', meaning: 'Events Leading Up', desc: 'What happened? What caused the incident? Mechanism of injury?' },
+          { letter: 'S', meaning: 'Signs/Symptoms', desc: 'What is the patient complaining of? What do you observe?', color: '#EF4444' },
+          { letter: 'A', meaning: 'Allergies', desc: 'Any known allergies to medications, food, or environmental factors?', color: '#F97316' },
+          { letter: 'M', meaning: 'Medications', desc: 'Current medications? Prescriptions, OTC, herbal supplements?', color: '#EAB308' },
+          { letter: 'P', meaning: 'Past Medical History', desc: 'Previous illnesses, surgeries, hospitalizations, chronic conditions?', color: '#22C55E' },
+          { letter: 'L', meaning: 'Last Oral Intake', desc: 'When and what did the patient last eat or drink?', color: '#3B82F6' },
+          { letter: 'E', meaning: 'Events Leading Up', desc: 'What happened? What caused the incident? Mechanism of injury?', color: '#8B5CF6' },
         ].map((item) => (
-          <div key={item.letter} className="flex items-start gap-3 p-2 rounded-lg bg-primary/5">
-            <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center text-lg font-bold flex-shrink-0">
+          <div key={item.letter} className="flex items-start gap-3 p-2 rounded-xl bg-muted/30 border border-border/40">
+            <div
+              className="w-8 h-8 rounded-lg text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm"
+              style={{ background: `linear-gradient(135deg, ${item.color}, ${item.color}CC)` }}
+            >
               {item.letter}
             </div>
             <div>
-              <p className="font-semibold text-sm">{item.meaning}</p>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
+              <p className="font-semibold text-xs">{item.meaning}</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
             </div>
           </div>
         ))}
@@ -390,30 +816,32 @@ const infographics: Infographic[] = [
     id: 'dcap-btls',
     title: 'DCAP-BTLS Visual Reference',
     category: 'Assessment',
+    color: '#8B5CF6',
+    icon: <Activity className="w-4 h-4" />,
     content: (
       <div className="space-y-2">
-        <h3 className="font-bold text-center text-primary mb-3">DCAP-BTLS</h3>
-        <div className="grid grid-cols-2 gap-2">
+        <h3 className="font-bold text-center text-primary mb-2">DCAP-BTLS</h3>
+        <div className="grid grid-cols-2 gap-1.5">
           {[
-            { letter: 'D', meaning: 'Deformities', icon: '🦴' },
-            { letter: 'C', meaning: 'Contusions', icon: '🟣' },
-            { letter: 'A', meaning: 'Abrasions', icon: '🩹' },
-            { letter: 'P', meaning: 'Punctures/Penetrations', icon: '💉' },
-            { letter: 'B', meaning: 'Burns', icon: '🔥' },
-            { letter: 'T', meaning: 'Tenderness', icon: '😣' },
-            { letter: 'L', meaning: 'Lacerations', icon: '🩸' },
-            { letter: 'S', meaning: 'Swelling', icon: '📈' },
+            { letter: 'D', meaning: 'Deformities', icon: '🦴', color: '#EF4444' },
+            { letter: 'C', meaning: 'Contusions', icon: '🟣', color: '#8B5CF6' },
+            { letter: 'A', meaning: 'Abrasions', icon: '🩹', color: '#F97316' },
+            { letter: 'P', meaning: 'Punctures', icon: '💉', color: '#EF4444' },
+            { letter: 'B', meaning: 'Burns', icon: '🔥', color: '#F59E0B' },
+            { letter: 'T', meaning: 'Tenderness', icon: '😣', color: '#3B82F6' },
+            { letter: 'L', meaning: 'Lacerations', icon: '🩸', color: '#EF4444' },
+            { letter: 'S', meaning: 'Swelling', icon: '📈', color: '#22C55E' },
           ].map((item) => (
-            <div key={item.letter} className="flex items-center gap-2 p-3 rounded-lg bg-muted/50 border border-border">
-              <span className="text-xl">{item.icon}</span>
+            <div key={item.letter} className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/40">
+              <span className="text-base">{item.icon}</span>
               <div>
-                <span className="font-bold text-primary">{item.letter}</span>
-                <span className="text-sm ml-1">{item.meaning}</span>
+                <span className="font-bold text-xs" style={{ color: item.color }}>{item.letter}</span>
+                <span className="text-[11px] ml-1">{item.meaning}</span>
               </div>
             </div>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground text-center mt-2">
+        <p className="text-[11px] text-muted-foreground text-center mt-1">
           Used during physical examination in secondary survey
         </p>
       </div>
@@ -423,22 +851,27 @@ const infographics: Infographic[] = [
     id: 'avpu-scale',
     title: 'AVPU Scale',
     category: 'Assessment',
+    color: '#22C55E',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-primary mb-3">AVPU Scale</h3>
+      <div className="space-y-1.5">
+        <h3 className="font-bold text-center text-primary mb-2">AVPU Scale</h3>
         {[
-          { letter: 'A', meaning: 'Alert', desc: 'Patient is awake, responsive, oriented', color: 'bg-green-500' },
-          { letter: 'V', meaning: 'Verbal', desc: 'Responds only to verbal stimuli (voice)', color: 'bg-yellow-500' },
-          { letter: 'P', meaning: 'Pain', desc: 'Responds only to painful stimuli', color: 'bg-orange-500' },
-          { letter: 'U', meaning: 'Unresponsive', desc: 'No response to any stimulus', color: 'bg-red-500' },
+          { letter: 'A', meaning: 'Alert', desc: 'Patient is awake, responsive, oriented', color: '#22C55E' },
+          { letter: 'V', meaning: 'Verbal', desc: 'Responds only to verbal stimuli (voice)', color: '#EAB308' },
+          { letter: 'P', meaning: 'Pain', desc: 'Responds only to painful stimuli', color: '#F97316' },
+          { letter: 'U', meaning: 'Unresponsive', desc: 'No response to any stimulus', color: '#EF4444' },
         ].map((item) => (
-          <div key={item.letter} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-            <div className={cn('w-12 h-12 rounded-full text-white flex items-center justify-center text-xl font-bold flex-shrink-0', item.color)}>
+          <div key={item.letter} className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/30 border border-border/40">
+            <div
+              className="w-10 h-10 rounded-xl text-white flex items-center justify-center text-lg font-bold flex-shrink-0 shadow-sm"
+              style={{ background: `linear-gradient(135deg, ${item.color}, ${item.color}BB)` }}
+            >
               {item.letter}
             </div>
             <div>
-              <p className="font-semibold text-sm">{item.meaning}</p>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
+              <p className="font-semibold text-xs">{item.meaning}</p>
+              <p className="text-[11px] text-muted-foreground">{item.desc}</p>
             </div>
           </div>
         ))}
@@ -449,13 +882,16 @@ const infographics: Infographic[] = [
     id: 'gcs-chart',
     title: 'Glasgow Coma Scale',
     category: 'Assessment',
+    color: '#3B82F6',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-3">
-        <h3 className="font-bold text-center text-primary mb-2">Glasgow Coma Scale (GCS)</h3>
-        <div className="space-y-3">
+      <div className="space-y-2.5">
+        <h3 className="font-bold text-center text-primary mb-1">Glasgow Coma Scale (GCS)</h3>
+        <div className="space-y-2.5">
           {[
             {
               category: 'Eye Opening (E)',
+              color: '#3B82F6',
               items: [
                 { score: 4, label: 'Spontaneous' },
                 { score: 3, label: 'To voice' },
@@ -465,6 +901,7 @@ const infographics: Infographic[] = [
             },
             {
               category: 'Verbal Response (V)',
+              color: '#22C55E',
               items: [
                 { score: 5, label: 'Oriented' },
                 { score: 4, label: 'Confused' },
@@ -475,6 +912,7 @@ const infographics: Infographic[] = [
             },
             {
               category: 'Motor Response (M)',
+              color: '#8B5CF6',
               items: [
                 { score: 6, label: 'Obeys commands' },
                 { score: 5, label: 'Localizes pain' },
@@ -486,23 +924,29 @@ const infographics: Infographic[] = [
             },
           ].map((cat) => (
             <div key={cat.category}>
-              <h4 className="font-semibold text-sm mb-1">{cat.category}</h4>
-              <div className="space-y-1">
+              <h4 className="font-semibold text-xs mb-1 flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }} />
+                {cat.category}
+              </h4>
+              <div className="space-y-0.5">
                 {cat.items.map((item) => (
-                  <div key={item.score} className="flex items-center gap-2 p-1.5 rounded bg-muted/30">
-                    <span className="w-6 h-6 rounded bg-primary text-white text-xs flex items-center justify-center font-bold flex-shrink-0">
+                  <div key={item.score} className="flex items-center gap-2 p-1.5 rounded-lg bg-muted/20">
+                    <span
+                      className="w-5 h-5 rounded-md text-white text-[10px] flex items-center justify-center font-bold flex-shrink-0"
+                      style={{ backgroundColor: cat.color }}
+                    >
                       {item.score}
                     </span>
-                    <span className="text-sm">{item.label}</span>
+                    <span className="text-xs">{item.label}</span>
                   </div>
                 ))}
               </div>
             </div>
           ))}
         </div>
-        <div className="p-3 rounded-lg bg-ems-red/5 border border-ems-red/20 text-center">
-          <p className="text-xs font-semibold text-ems-red">Score Range: 3 (worst) – 15 (best)</p>
-          <p className="text-xs text-muted-foreground mt-1">GCS ≤ 8 = Intubation indicated | GCS 9-12 = Moderate | GCS 13-15 = Mild</p>
+        <div className="p-2.5 rounded-xl bg-gradient-to-r from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30 text-center">
+          <p className="text-[11px] font-semibold text-ems-red">Score Range: 3 (worst) – 15 (best)</p>
+          <p className="text-[10px] text-muted-foreground mt-0.5">GCS ≤ 8 = Intubation indicated | GCS 9-12 = Moderate | GCS 13-15 = Mild</p>
         </div>
       </div>
     ),
@@ -511,23 +955,28 @@ const infographics: Infographic[] = [
     id: 'scene-sizeup',
     title: 'Scene Size-Up Checklist',
     category: 'First Aid',
+    color: '#10B981',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-primary mb-3">Scene Size-Up</h3>
+      <div className="space-y-1.5">
+        <h3 className="font-bold text-center text-primary mb-2">Scene Size-Up</h3>
         {[
-          { step: 1, text: 'Scene Safety', desc: 'Ensure the scene is safe for you and the patient. BSI precautions.' },
-          { step: 2, text: 'MOI/NOI', desc: 'Determine Mechanism of Injury or Nature of Illness' },
-          { step: 3, text: 'Number of Patients', desc: 'Count patients. Is this an MCI?' },
-          { step: 4, text: 'Call for Additional Resources', desc: 'Request backup, MCI protocol, special rescue' },
-          { step: 5, text: 'C-Spine Consideration', desc: 'Consider cervical spine immobilization based on MOI' },
+          { step: 1, text: 'Scene Safety', desc: 'Ensure the scene is safe for you and the patient. BSI precautions.', color: '#EF4444' },
+          { step: 2, text: 'MOI/NOI', desc: 'Determine Mechanism of Injury or Nature of Illness', color: '#F97316' },
+          { step: 3, text: 'Number of Patients', desc: 'Count patients. Is this an MCI?', color: '#EAB308' },
+          { step: 4, text: 'Call for Additional Resources', desc: 'Request backup, MCI protocol, special rescue', color: '#3B82F6' },
+          { step: 5, text: 'C-Spine Consideration', desc: 'Consider cervical spine immobilization based on MOI', color: '#8B5CF6' },
         ].map((item) => (
-          <div key={item.step} className="flex items-start gap-3 p-2 rounded-lg bg-primary/5">
-            <div className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+          <div key={item.step} className="flex items-start gap-3 p-2 rounded-xl bg-muted/30 border border-border/40">
+            <div
+              className="w-6 h-6 rounded-lg text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0 shadow-sm"
+              style={{ background: `linear-gradient(135deg, ${item.color}, ${item.color}CC)` }}
+            >
               {item.step}
             </div>
             <div>
-              <p className="font-semibold text-sm">{item.text}</p>
-              <p className="text-xs text-muted-foreground">{item.desc}</p>
+              <p className="font-semibold text-xs">{item.text}</p>
+              <p className="text-[11px] text-muted-foreground">{item.desc}</p>
             </div>
           </div>
         ))}
@@ -538,11 +987,16 @@ const infographics: Infographic[] = [
     id: 'ppe-donning',
     title: 'PPE Donning & Doffing Sequence',
     category: 'First Aid',
+    color: '#2EC4B6',
+    icon: <Activity className="w-4 h-4" />,
     content: (
-      <div className="space-y-4">
-        <div className="p-4 rounded-lg bg-ems-teal/5 border border-ems-teal/20">
-          <h4 className="font-semibold text-sm mb-2 text-ems-teal">Donning (Putting On) Sequence</h4>
-          <ol className="space-y-1 text-sm list-decimal ml-4">
+      <div className="space-y-3">
+        <div className="p-3.5 rounded-xl bg-gradient-to-br from-teal-50/80 to-teal-50/30 dark:from-teal-950/20 dark:to-teal-950/10 border border-teal-200/50 dark:border-teal-900/30">
+          <h4 className="font-semibold text-xs mb-2 text-ems-teal flex items-center gap-1.5">
+            <span className="w-4 h-4 rounded-full bg-teal-500 text-white text-[9px] flex items-center justify-center font-bold">→</span>
+            Donning (Putting On) Sequence
+          </h4>
+          <ol className="space-y-0.5 text-xs list-decimal ml-4">
             <li>Perform hand hygiene</li>
             <li>Put on gown</li>
             <li>Put on mask/respirator</li>
@@ -550,9 +1004,12 @@ const infographics: Infographic[] = [
             <li>Put on gloves (over gown cuffs)</li>
           </ol>
         </div>
-        <div className="p-4 rounded-lg bg-ems-red/5 border border-ems-red/20">
-          <h4 className="font-semibold text-sm mb-2 text-ems-red">Doffing (Taking Off) Sequence</h4>
-          <ol className="space-y-1 text-sm list-decimal ml-4">
+        <div className="p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
+          <h4 className="font-semibold text-xs mb-2 text-ems-red flex items-center gap-1.5">
+            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[9px] flex items-center justify-center font-bold">←</span>
+            Doffing (Taking Off) Sequence
+          </h4>
+          <ol className="space-y-0.5 text-xs list-decimal ml-4">
             <li>Remove gloves (peel off carefully)</li>
             <li>Perform hand hygiene</li>
             <li>Remove gown (unfasten & pull away)</li>
@@ -570,29 +1027,36 @@ const infographics: Infographic[] = [
     id: 'shock-types',
     title: 'Shock Types Comparison',
     category: 'Trauma',
+    color: '#EF4444',
+    icon: <Activity className="w-4 h-4" />,
     content: (
       <div className="space-y-2">
-        <h3 className="font-bold text-center text-ems-red mb-2">Shock Types</h3>
+        <h3 className="font-bold text-center text-ems-red mb-1">Shock Types</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-[11px]">
             <thead>
-              <tr className="bg-muted">
-                <th className="px-2 py-1.5 text-left">Type</th>
-                <th className="px-2 py-1.5 text-left">Cause</th>
-                <th className="px-2 py-1.5 text-left">Key Signs</th>
+              <tr className="bg-muted/50">
+                <th className="px-2 py-1.5 text-left font-semibold rounded-tl-lg">Type</th>
+                <th className="px-2 py-1.5 text-left font-semibold">Cause</th>
+                <th className="px-2 py-1.5 text-left font-semibold rounded-tr-lg">Key Signs</th>
               </tr>
             </thead>
             <tbody>
               {[
-                { type: 'Hypovolemic', cause: 'Blood/fluid loss', signs: 'Tachycardia, pale, cool, delayed cap refill' },
-                { type: 'Cardiogenic', cause: 'Heart pump failure', signs: 'JVD, crackles, chest pain, cyanosis' },
-                { type: 'Distributive (Septic)', cause: 'Infection → vasodilation', signs: 'Warm, flushed, high HR, fever' },
-                { type: 'Distributive (Anaphylactic)', cause: 'Allergic reaction', signs: 'Urticaria, wheezing, edema, hypotension' },
-                { type: 'Distributive (Neurogenic)', cause: 'Spinal cord injury', signs: 'Warm, dry skin BELOW injury, bradycardia' },
-                { type: 'Obstructive', cause: 'Physical obstruction', signs: 'JVD, muffled heart sounds, pulsus paradoxus' },
+                { type: 'Hypovolemic', cause: 'Blood/fluid loss', signs: 'Tachycardia, pale, cool, delayed cap refill', color: '#EF4444' },
+                { type: 'Cardiogenic', cause: 'Heart pump failure', signs: 'JVD, crackles, chest pain, cyanosis', color: '#3B82F6' },
+                { type: 'Distributive (Septic)', cause: 'Infection → vasodilation', signs: 'Warm, flushed, high HR, fever', color: '#F97316' },
+                { type: 'Distributive (Anaphylactic)', cause: 'Allergic reaction', signs: 'Urticaria, wheezing, edema, hypotension', color: '#EAB308' },
+                { type: 'Distributive (Neurogenic)', cause: 'Spinal cord injury', signs: 'Warm, dry skin BELOW injury, bradycardia', color: '#8B5CF6' },
+                { type: 'Obstructive', cause: 'Physical obstruction', signs: 'JVD, muffled heart sounds, pulsus paradoxus', color: '#6B7280' },
               ].map((row, i) => (
-                <tr key={row.type} className={i % 2 === 0 ? 'bg-card' : 'bg-muted/30'}>
-                  <td className="px-2 py-1.5 font-semibold">{row.type}</td>
+                <tr key={row.type} className={i % 2 === 0 ? 'bg-card' : 'bg-muted/15'}>
+                  <td className="px-2 py-1.5 font-semibold">
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: row.color }} />
+                      {row.type}
+                    </div>
+                  </td>
                   <td className="px-2 py-1.5">{row.cause}</td>
                   <td className="px-2 py-1.5">{row.signs}</td>
                 </tr>
@@ -607,6 +1071,14 @@ const infographics: Infographic[] = [
 
 const infographicCategories = ['All', 'CPR', 'First Aid', 'Triage', 'Assessment', 'Trauma']
 
+const categoryColors: Record<string, string> = {
+  'CPR': '#EF4444',
+  'First Aid': '#22C55E',
+  'Triage': '#F59E0B',
+  'Assessment': '#3B82F6',
+  'Trauma': '#F97316',
+}
+
 export function InfographicGallery() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -617,20 +1089,27 @@ export function InfographicGallery() {
     <div className="content-transition space-y-4">
       {/* Category filter */}
       <div className="flex flex-wrap gap-2">
-        {infographicCategories.map((cat) => (
-          <button
-            key={cat}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-xs font-medium transition-all',
-              activeCategory === cat
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80'
-            )}
-            onClick={() => setActiveCategory(cat)}
-          >
-            {cat}
-          </button>
-        ))}
+        {infographicCategories.map((cat) => {
+          const color = categoryColors[cat]
+          return (
+            <button
+              key={cat}
+              className={cn(
+                'px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border',
+                activeCategory === cat
+                  ? 'text-white shadow-sm'
+                  : 'bg-muted/50 text-muted-foreground hover:bg-muted border-border/40'
+              )}
+              style={activeCategory === cat ? {
+                background: `linear-gradient(135deg, ${color}, ${color}CC)`,
+                borderColor: `${color}40`,
+              } : undefined}
+              onClick={() => setActiveCategory(cat)}
+            >
+              {cat}
+            </button>
+          )
+        })}
       </div>
 
       {/* Gallery grid */}
@@ -641,15 +1120,28 @@ export function InfographicGallery() {
             <Card
               key={ig.id}
               className={cn(
-                'cursor-pointer transition-all hover:shadow-md',
+                'cursor-pointer transition-all duration-300 overflow-hidden group',
+                'hover:shadow-lg hover:-translate-y-0.5',
+                'border-border/50',
                 isExpanded && 'sm:col-span-2 lg:col-span-3'
               )}
               onClick={() => setExpandedId(isExpanded ? null : ig.id)}
             >
+              {/* Color accent bar */}
+              <div className="h-1" style={{ background: `linear-gradient(90deg, ${ig.color}, ${ig.color}44)` }} />
               <CardHeader className="p-4 pb-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-sm">{ig.title}</h3>
-                  <Badge variant="outline" className="text-[10px]">
+                  <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg" style={{ backgroundColor: `${ig.color}15`, color: ig.color }}>
+                      {ig.icon}
+                    </div>
+                    <h3 className="font-semibold text-sm">{ig.title}</h3>
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-medium"
+                    style={{ borderColor: `${ig.color}40`, color: ig.color }}
+                  >
                     {ig.category}
                   </Badge>
                 </div>
@@ -658,9 +1150,12 @@ export function InfographicGallery() {
                 {isExpanded ? (
                   <div className="content-transition">{ig.content}</div>
                 ) : (
-                  <div className="h-24 overflow-hidden opacity-50 relative">
+                  <div className="h-28 overflow-hidden opacity-50 relative rounded-lg">
                     <div className="scale-75 origin-top-left">{ig.content}</div>
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-card" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-card" />
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground bg-background/80 backdrop-blur-sm px-2.5 py-1 rounded-full border border-border/30">
+                      Click to expand
+                    </div>
                   </div>
                 )}
               </CardContent>
@@ -679,6 +1174,12 @@ export function VisualSection() {
 
   const defaultTab = activeSubSection || 'diagrams'
 
+  const diagramOptions: { type: DiagramType; label: string; icon: React.ReactNode; color: string }[] = [
+    { type: 'body', label: 'Human Body', icon: <Activity className="w-4 h-4" />, color: '#6366F1' },
+    { type: 'heart', label: 'Heart', icon: <Heart className="w-4 h-4" />, color: '#EF4444' },
+    { type: 'airway', label: 'Airway', icon: <Wind className="w-4 h-4" />, color: '#3B82F6' },
+  ]
+
   return (
     <Tabs
       defaultValue={defaultTab}
@@ -692,21 +1193,21 @@ export function VisualSection() {
       </TabsList>
       <TabsContent value="diagrams">
         <div className="space-y-4">
-          {/* Diagram type selector */}
+          {/* Diagram type selector - enhanced with color indicators */}
           <div className="flex flex-wrap gap-2">
-            {[
-              { type: 'body' as DiagramType, label: 'Human Body', icon: <Activity className="w-4 h-4" /> },
-              { type: 'heart' as DiagramType, label: 'Heart', icon: <Heart className="w-4 h-4" /> },
-              { type: 'airway' as DiagramType, label: 'Airway', icon: <Wind className="w-4 h-4" /> },
-            ].map((d) => (
+            {diagramOptions.map((d) => (
               <button
                 key={d.type}
                 className={cn(
-                  'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all',
+                  'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all border',
                   diagramType === d.type
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    ? 'text-white shadow-md'
+                    : 'bg-muted/50 text-muted-foreground hover:bg-muted border-border/40 hover:border-border/60'
                 )}
+                style={diagramType === d.type ? {
+                  background: `linear-gradient(135deg, ${d.color}, ${d.color}CC)`,
+                  borderColor: `${d.color}60`,
+                } : undefined}
                 onClick={() => setDiagramType(d.type)}
               >
                 {d.icon} {d.label}

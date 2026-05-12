@@ -694,3 +694,94 @@
   border-radius: 0 2px 2px 0;
   box-shadow: 0 0 8px rgba(46, 196, 182, 0.5);
 }
+
+/* ============================================
+   SVG Diagram Enhancements
+   ============================================ */
+
+/* SVG diagram root styling */
+.svg-diagram-root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Interactive region hover states */
+.svg-interactive-region {
+  transition: opacity 0.25s ease;
+}
+.svg-interactive-region:hover {
+  opacity: 1;
+}
+
+/* Region rectangle animation */
+.svg-region-rect {
+  transition: fill 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              stroke 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              stroke-width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              rx 0.25s ease;
+}
+
+/* SVG text rendering */
+.svg-diagram-root text {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* SVG diagram container subtle background pattern */
+.svg-diagram-container {
+  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Diagram zoom transition */
+.svg-zoom-transition {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Info panel animation for diagram */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.diagram-info-enter {
+  animation: slideInRight 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Region list item hover pulse */
+@keyframes regionPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.15); }
+  50% { box-shadow: 0 0 0 3px rgba(46, 196, 182, 0); }
+}
+
+.region-item-active {
+  animation: regionPulse 2s ease-in-out infinite;
+}
+
+/* Infographic card accent shimmer */
+@keyframes accentShimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.infographic-accent-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: accentShimmer 3s ease-in-out infinite;
+}
+
+/* Dark mode SVG adjustments */
+.dark .svg-diagram-root {
+  filter: brightness(0.95);
+}
+
+/* SVG diagram print styles */
+@media print {
+  .svg-diagram-root {
+    filter: none !important;
+  }
+  .svg-interactive-region {
+    opacity: 1 !important;
+  }
+}
