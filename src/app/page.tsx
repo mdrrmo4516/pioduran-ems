@@ -66,11 +66,13 @@ function MobileBottomNav() {
 }
 
 function SectionContent() {
-  const { activeSection } = useAppStore()
+  const { activeSection, activeSubSection } = useAppStore()
 
   switch (activeSection) {
     case 'roadmap':
-      return <RoadmapSection />
+      // Key by activeSubSection so RoadmapSection re-initializes and auto-expands
+      // the correct topic card when navigating from sidebar
+      return <RoadmapSection key={activeSubSection || 'roadmap'} />
     case 'study':
       return <StudySection />
     case 'visual':

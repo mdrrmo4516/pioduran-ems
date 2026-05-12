@@ -773,3 +773,31 @@ Added 2 new SVG diagram types (Pulse Points and Brain Anatomy) and polished all 
 
 ### Lint Check
 - ✅ Passed with no errors
+
+---
+Task ID: 3
+Agent: main
+Task: Auto-expand roadmap module cards when navigating from sidebar + auto-scroll to expanded card
+
+Work Log:
+- Analyzed navigation flow: sidebar → store (activeSection, activeSubSection) → SectionContent → RoadmapSection
+- Identified key issue: RoadmapSection's `expandedId` was initialized from `activeSubSection` via useState, but subsequent sidebar clicks changed `activeSubSection` without updating `expandedId` (since useState only uses initial value once)
+- Solution: Added `key={activeSubSection || 'roadmap'}` to RoadmapSection in SectionContent (page.tsx) so the component re-mounts with the correct initial expandedId when sidebar navigates to a different roadmap topic
+- Added `topicRefs` ref map to track topic card DOM elements for scroll-into-view
+- Added `cardRef` prop to TopicCard component and TopicCardProps interface
+- Attached `cardRef` to TopicCard's outer div for scroll targeting
+- Added useEffect that scrolls to the expanded card after a 350ms delay (to allow expansion animation)
+- Moved `setLastViewedTopic` from `handleToggle` into the useEffect (simplifies toggle function)
+- Simplified `handleToggle` to one-liner: `setExpandedId(expandedId === topicId ? null : topicId)`
+
+Files Modified:
+- `/home/z/my-project/src/components/ems/roadmap-section.tsx` - Added topicRefs, scroll effect, cardRef prop on TopicCard, simplified handleToggle
+- `/home/z/my-project/src/app/page.tsx` - Added key prop to RoadmapSection based on activeSubSection
+
+Stage Summary:
+- Clicking any module in the learning roadmap sidebar now auto-navigates to the roadmap section and auto-expands the corresponding topic card
+- The expanded card is automatically scrolled into view (center of viewport) with smooth scrolling
+- Works for both initial navigation and switching between different roadmap topics via sidebar
+- Manual card clicking within the roadmap still works normally (local toggle)
+- Last viewed topic tracking now handled via useEffect on expandedId change
+- Lint passes, dev server compiles cleanly

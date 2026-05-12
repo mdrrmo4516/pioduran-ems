@@ -178,6 +178,22 @@ export function RoadmapSection() {
   const { t } = useTranslation()
   const [expandedId, setExpandedId] = useState<string | null>(activeSubSection || null)
   const isQuickReview = settings.learningMode === 'quickReview'
+  const topicRefs = useRef<Record<string, HTMLDivElement | null>>({})
+
+  // Track last viewed topic on initial load and when expandedId changes
+  useEffect(() => {
+    if (expandedId) {
+      setLastViewedTopic(expandedId)
+      // Scroll to the expanded card after a brief delay to allow expansion animation
+      const timer = setTimeout(() => {
+        const el = topicRefs.current[expandedId]
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 350)
+      return () => clearTimeout(timer)
+    }
+  }, [expandedId, setLastViewedTopic])
 
   const totalTopics = roadmapTopics.length
   const completedCount = progress.readTopics.length
@@ -204,11 +220,7 @@ export function RoadmapSection() {
     : roadmapTopics
 
   const handleToggle = (topicId: string) => {
-    const newExpanded = expandedId === topicId ? null : topicId
-    setExpandedId(newExpanded)
-    if (newExpanded) {
-      setLastViewedTopic(topicId)
-    }
+    setExpandedId(expandedId === topicId ? null : topicId)
   }
 
   return (
@@ -389,6 +401,7 @@ export function RoadmapSection() {
                   index={index}
                   onToggle={() => handleToggle(topic.id)}
                   onMarkRead={() => markTopicRead(topic.id)}
+                  cardRef={(el) => { topicRefs.current[topic.id] = el }}
                 />
               )
             })}
@@ -410,9 +423,10 @@ interface TopicCardProps {
   index: number
   onToggle: () => void
   onMarkRead: () => void
+  cardRef?: (el: HTMLDivElement | null) => void
 }
 
-function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, sectionsCompleted, totalSections, onToggle, onMarkRead }: TopicCardProps) {
+function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, sectionsCompleted, totalSections, onToggle, onMarkRead, cardRef }: TopicCardProps) {
   const { progress, toggleBookmark } = useAppStore()
   const { t } = useTranslation()
   const tc = useTranslatedContent()
@@ -438,7 +452,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
   const statusColor = isCompleted ? 'text-green-600 bg-green-50 dark:bg-green-950/30' : isInProgress ? 'text-amber-600 bg-amber-50 dark:bg-amber-950/30' : isSuggested ? 'text-ems-red bg-ems-red/5' : topic.isCritical ? 'text-ems-red bg-ems-red/5' : ''
 
   return (
-    <div className="relative">
+    <div className="relative" ref={cardRef}>
       {/* Timeline node - Enhanced */}
       <div
         className={cn(
