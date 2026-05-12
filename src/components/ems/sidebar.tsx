@@ -8,7 +8,7 @@ import {
   CheckCircle2, HardHat, Activity, Stethoscope, Scale,
   Siren, Users, FileSearch, Link2, LetterText,
   Pill, ScanEye, Brain, Monitor, FlaskConical,
-  Trophy
+  Trophy, Wrench
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -51,6 +51,7 @@ const navItems: NavItem[] = [
     label: 'Visualization',
     subItems: [
       { id: 'diagrams', label: 'Interactive SVG Diagrams', miniIcon: <Monitor className="w-3 h-3" /> },
+      { id: 'equipment', label: 'Equipment Gallery', miniIcon: <Wrench className="w-3 h-3" /> },
       { id: 'infographics', label: 'Infographic Gallery', miniIcon: <Brain className="w-3 h-3" /> },
     ],
   },

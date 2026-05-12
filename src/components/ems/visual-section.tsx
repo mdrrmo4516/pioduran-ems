@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/app-store'
 import {
   ZoomIn, ZoomOut, Eye, EyeOff, Info, Heart, Wind, Activity,
   Download, Maximize2, X, Filter, Move, RotateCcw, MousePointer2,
-  ChevronRight, Sparkles
+  ChevronRight, Sparkles, Wrench, Search, ChevronLeft, XCircle
 } from 'lucide-react'
 
 // ==================== ANATOMY DIAGRAMS ====================
@@ -597,6 +597,371 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
           </Card>
         </div>
       </div>
+    </div>
+  )
+}
+
+// ==================== EQUIPMENT GALLERY ====================
+interface EquipmentItem {
+  id: string
+  name: string
+  shortName: string
+  purpose: string
+  image: string
+  category: string
+  color: string
+}
+
+const equipmentData: EquipmentItem[] = [
+  {
+    id: 'stretcher',
+    name: 'Stretcher (Gurney)',
+    shortName: 'Stretcher',
+    purpose: 'The workhorse of every ambulance call — the stretcher is the platform upon which lives are carried to safety. Used to safely transport patients from the scene of an emergency to the ambulance and into the hospital, it supports immobilization, comfort, and dignity during the most vulnerable moments of a person\'s life.',
+    image: '/equipment/equipment_p1_img1.png',
+    category: 'Transport',
+    color: '#6366F1',
+  },
+  {
+    id: 'aed',
+    name: 'Automated External Defibrillator (AED)',
+    shortName: 'AED',
+    purpose: 'When a heart stutters into chaos, the AED speaks the language of salvation. This portable electronic device analyzes heart rhythms and delivers a therapeutic shock to restore normal rhythm in cases of sudden cardiac arrest — the difference between life and death measured in minutes.',
+    image: '/equipment/equipment_p1_img2.png',
+    category: 'Cardiac',
+    color: '#EF4444',
+  },
+  {
+    id: 'bvm',
+    name: 'Bag-Valve-Mask (BVM / Ambu Bag)',
+    shortName: 'BVM',
+    purpose: 'A hand-held device that breathes life back into still lungs. The BVM is used to provide positive pressure ventilation to patients who are not breathing or breathing inadequately, allowing rescuers to manually push oxygen into the lungs with each squeeze of the bag.',
+    image: '/equipment/equipment_p1_img3.png',
+    category: 'Airway',
+    color: '#3B82F6',
+  },
+  {
+    id: 'oxygen-tank',
+    name: 'Oxygen Tank with Regulator',
+    shortName: 'O₂ Tank',
+    purpose: 'The invisible elixir of survival — compressed oxygen stored in portable cylinders, delivered through a regulator that controls flow rate. Essential for treating hypoxia, respiratory distress, carbon monoxide poisoning, and virtually any condition where the body craves more oxygen than the air alone can provide.',
+    image: '/equipment/equipment_p2_img1.png',
+    category: 'Respiratory',
+    color: '#06B6D4',
+  },
+  {
+    id: 'suction-unit',
+    name: 'Portable Suction Unit',
+    shortName: 'Suction',
+    purpose: 'When airways fill with blood, vomit, or secretions, the suction unit stands as the guardian of every breath. This device creates negative pressure to quickly clear a patient\'s airway of obstructive fluids and materials, ensuring the path for oxygen remains open and unobstructed.',
+    image: '/equipment/equipment_p2_img2.png',
+    category: 'Airway',
+    color: '#8B5CF6',
+  },
+  {
+    id: 'spine-board',
+    name: 'Spine Board (Backboard)',
+    shortName: 'Backboard',
+    purpose: 'A rigid slab of protection that transforms chaos into stillness. Used to immobilize patients with suspected spinal injuries during extrication and transport, the spine board prevents further damage to the spinal cord by keeping the entire vertebral column aligned and motionless.',
+    image: '/equipment/equipment_p2_img3.png',
+    category: 'Immobilization',
+    color: '#F59E0B',
+  },
+  {
+    id: 'c-collar',
+    name: 'Cervical Collar (C-Collar)',
+    shortName: 'C-Collar',
+    purpose: 'Wrapping the neck in cautious embrace, the cervical collar cradles the cervical spine in protective stillness. Applied to patients with potential neck injuries to prevent flexion, extension, and rotation of the head, it is often the first immobilization device placed on a trauma patient.',
+    image: '/equipment/equipment_p2_img4.png',
+    category: 'Immobilization',
+    color: '#EC4899',
+  },
+  {
+    id: 'pulse-oximeter',
+    name: 'Pulse Oximeter',
+    shortName: 'Pulse Ox',
+    purpose: 'A silent sentinel that clips onto a fingertip and reads the body\'s oxygen story through light. This non-invasive device measures oxygen saturation (SpO₂) and pulse rate in real time, providing critical data that guides oxygen therapy and respiratory treatment decisions.',
+    image: '/equipment/equipment_p2_img5.png',
+    category: 'Monitoring',
+    color: '#10B981',
+  },
+  {
+    id: 'blood-pressure-cuff',
+    name: 'Sphygmomanometer (Blood Pressure Cuff)',
+    shortName: 'BP Cuff',
+    purpose: 'The classic instrument that reads the pressure of life surging through arteries. Used to measure systolic and diastolic blood pressure, it helps paramedics assess cardiovascular stability, detect shock, and monitor the hemodynamic status of patients across every type of emergency.',
+    image: '/equipment/equipment_p3_img1.png',
+    category: 'Monitoring',
+    color: '#14B8A6',
+  },
+  {
+    id: 'ecg-monitor',
+    name: 'ECG / Cardiac Monitor',
+    shortName: 'ECG',
+    purpose: 'A window into the electrical symphony of the heart. The portable ECG monitor displays real-time cardiac rhythms, detects arrhythmias, ST-segment changes, and heart rate trends — enabling paramedics to identify life-threatening conditions like myocardial infarction en route to the hospital.',
+    image: '/equipment/equipment_p3_img2.png',
+    category: 'Cardiac',
+    color: '#EF4444',
+  },
+  {
+    id: 'iv-set',
+    name: 'IV Fluid Administration Set',
+    shortName: 'IV Set',
+    purpose: 'A lifeline threaded through a vein — the IV set delivers fluids, medications, and blood products directly into the circulatory system. Used for fluid resuscitation in shock, medication administration, and maintaining venous access for critical interventions during emergency transport.',
+    image: '/equipment/equipment_p3_img3.png',
+    category: 'Circulatory',
+    color: '#6366F1',
+  },
+  {
+    id: 'trauma-kit',
+    name: 'Trauma First Aid Kit',
+    shortName: 'Trauma Kit',
+    purpose: 'The battlefield surgeon\'s descendant, packed into a rugged bag. Contains bandages, gauze, hemostatic agents, tourniquets, airway adjuncts, splints, medications, and other supplies needed to control bleeding, dress wounds, and stabilize injuries in the field before hospital arrival.',
+    image: '/equipment/equipment_p3_img4.png',
+    category: 'Trauma',
+    color: '#DC2626',
+  },
+  {
+    id: 'nebulizer',
+    name: 'Nebulizer',
+    shortName: 'Nebulizer',
+    purpose: 'Transforming liquid medication into a fine mist that drifts deep into the lungs. The nebulizer is used to administer bronchodilators and anti-inflammatory medications to patients experiencing asthma attacks, COPD exacerbations, and other forms of acute respiratory distress.',
+    image: '/equipment/equipment_p3_img5.png',
+    category: 'Respiratory',
+    color: '#0891B2',
+  },
+  {
+    id: 'glucometer',
+    name: 'Glucometer (Blood Glucose Meter)',
+    shortName: 'Glucometer',
+    purpose: 'A single drop of blood reveals the metabolic truth within. This handheld device measures blood glucose levels rapidly, helping paramedics identify and treat hypoglycemia and hyperglycemia — conditions that can mimic stroke, seizures, or altered mental status.',
+    image: '/equipment/equipment_p4_img1.png',
+    category: 'Diagnostics',
+    color: '#F97316',
+  },
+  {
+    id: 'stethoscope',
+    name: 'Stethoscope',
+    shortName: 'Stethoscope',
+    purpose: 'The timeless instrument that allows the healer to listen to the body\'s inner voices. Used for auscultation of heart sounds, breath sounds, and blood pressure measurement, the stethoscope remains one of the most fundamental diagnostic tools carried by every EMS professional.',
+    image: '/equipment/equipment_p4_img2.png',
+    category: 'Diagnostics',
+    color: '#7C3AED',
+  },
+]
+
+const equipmentCategories = ['All', 'Airway', 'Cardiac', 'Circulatory', 'Diagnostics', 'Immobilization', 'Monitoring', 'Respiratory', 'Transport', 'Trauma']
+
+function EquipmentGallery() {
+  const [selectedItem, setSelectedItem] = useState<EquipmentItem | null>(null)
+  const [filterCategory, setFilterCategory] = useState('All')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredItems = equipmentData.filter(item => {
+    const matchesCategory = filterCategory === 'All' || item.category === filterCategory
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.purpose.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.shortName.toLowerCase().includes(searchQuery.toLowerCase())
+    return matchesCategory && matchesSearch
+  })
+
+  return (
+    <div className="space-y-4">
+      {/* Header with search */}
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div className="relative flex-1 w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search equipment..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 rounded-lg border border-border/60 bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Wrench className="w-3.5 h-3.5" />
+          <span>{filteredItems.length} of {equipmentData.length} items</span>
+        </div>
+      </div>
+
+      {/* Category filter pills */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+        {equipmentCategories.map(cat => (
+          <button
+            key={cat}
+            className={cn(
+              'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border',
+              filterCategory === cat
+                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                : 'bg-muted/50 text-muted-foreground hover:bg-muted border-border/40 hover:border-border/60'
+            )}
+            onClick={() => setFilterCategory(cat)}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Gallery Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+        {filteredItems.map((item, idx) => (
+          <Card
+            key={item.id}
+            className={cn(
+              'group cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-lg border-border/50 hover:border-primary/30',
+              selectedItem?.id === item.id && 'ring-2 ring-primary/40 border-primary/50'
+            )}
+            onClick={() => setSelectedItem(selectedItem?.id === item.id ? null : item)}
+            style={{ animationDelay: `${idx * 50}ms` }}
+          >
+            <CardContent className="p-0">
+              {/* Image container */}
+              <div
+                className="relative aspect-square overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-3"
+                style={{
+                  background: `linear-gradient(135deg, ${item.color}08, ${item.color}03)`
+                }}
+              >
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
+                />
+                {/* Category badge */}
+                <div
+                  className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold text-white shadow-sm"
+                  style={{ backgroundColor: item.color }}
+                >
+                  {item.category}
+                </div>
+              </div>
+              {/* Text content */}
+              <div className="p-3 space-y-1.5">
+                <div className="flex items-start gap-1.5">
+                  <div
+                    className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{item.name}</h4>
+                </div>
+                <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  {item.purpose}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Empty state */}
+      {filteredItems.length === 0 && (
+        <div className="text-center py-12">
+          <div className="w-16 h-16 rounded-2xl bg-muted/50 flex items-center justify-center mx-auto mb-3">
+            <Search className="w-8 h-8 text-muted-foreground/30" />
+          </div>
+          <p className="text-sm font-medium text-muted-foreground">No equipment found</p>
+          <p className="text-xs text-muted-foreground/60 mt-1">Try adjusting your search or filter</p>
+        </div>
+      )}
+
+      {/* Detail Panel */}
+      {selectedItem && (
+        <Card className="border-primary/20 overflow-hidden animate-in fade-in-0 slide-in-from-bottom-3 duration-300">
+          {/* Color header bar */}
+          <div
+            className="h-1.5"
+            style={{ background: `linear-gradient(90deg, ${selectedItem.color}, ${selectedItem.color}88)` }}
+          />
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex gap-4 sm:gap-6">
+              {/* Equipment image */}
+              <div
+                className="w-28 h-28 sm:w-36 sm:h-36 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-3 border border-border/30"
+                style={{
+                  background: `linear-gradient(135deg, ${selectedItem.color}10, ${selectedItem.color}05)`
+                }}
+              >
+                <img
+                  src={selectedItem.image}
+                  alt={selectedItem.name}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              {/* Details */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <div
+                        className="w-3 h-3 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: selectedItem.color }}
+                      />
+                      <Badge
+                        variant="secondary"
+                        className="text-[10px] px-2 py-0"
+                        style={{
+                          backgroundColor: `${selectedItem.color}15`,
+                          color: selectedItem.color,
+                          borderColor: `${selectedItem.color}30`
+                        }}
+                      >
+                        {selectedItem.category}
+                      </Badge>
+                    </div>
+                    <h3 className="font-bold text-base sm:text-lg leading-tight">{selectedItem.name}</h3>
+                  </div>
+                  <button
+                    className="p-1 rounded-md hover:bg-muted/50 transition-colors"
+                    onClick={() => setSelectedItem(null)}
+                  >
+                    <XCircle className="w-5 h-5 text-muted-foreground" />
+                  </button>
+                </div>
+                <div
+                  className="p-3 rounded-xl border mt-2"
+                  style={{
+                    backgroundColor: `${selectedItem.color}06`,
+                    borderColor: `${selectedItem.color}20`,
+                  }}
+                >
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <Sparkles className="w-3 h-3" style={{ color: selectedItem.color }} />
+                    <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: selectedItem.color }}>Purpose & Usage</p>
+                  </div>
+                  <p className="text-sm leading-relaxed">{selectedItem.purpose}</p>
+                </div>
+                {/* Navigation */}
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">
+                  <button
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    onClick={() => {
+                      const idx = equipmentData.findIndex(e => e.id === selectedItem.id)
+                      const prev = equipmentData[(idx - 1 + equipmentData.length) % equipmentData.length]
+                      setSelectedItem(prev)
+                    }}
+                  >
+                    <ChevronLeft className="w-3 h-3" /> Previous
+                  </button>
+                  <span className="text-[10px] text-muted-foreground">
+                    {equipmentData.findIndex(e => e.id === selectedItem.id) + 1} / {equipmentData.length}
+                  </span>
+                  <button
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    onClick={() => {
+                      const idx = equipmentData.findIndex(e => e.id === selectedItem.id)
+                      const next = equipmentData[(idx + 1) % equipmentData.length]
+                      setSelectedItem(next)
+                    }}
+                  >
+                    Next <ChevronRight className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
@@ -1189,6 +1554,7 @@ export function VisualSection() {
     >
       <TabsList className="w-full justify-start mb-4">
         <TabsTrigger value="diagrams" className="text-xs sm:text-sm">Interactive Diagrams</TabsTrigger>
+        <TabsTrigger value="equipment" className="text-xs sm:text-sm">Equipment</TabsTrigger>
         <TabsTrigger value="infographics" className="text-xs sm:text-sm">Infographic Gallery</TabsTrigger>
       </TabsList>
       <TabsContent value="diagrams">
@@ -1216,6 +1582,9 @@ export function VisualSection() {
           </div>
           <InteractiveDiagram type={diagramType} />
         </div>
+      </TabsContent>
+      <TabsContent value="equipment">
+        <EquipmentGallery />
       </TabsContent>
       <TabsContent value="infographics">
         <InfographicGallery />
