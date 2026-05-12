@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useCallback, useRef, useEffect } from 'react'
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { useAppStore } from '@/store/app-store'
 import { acronyms } from '@/data/acronyms'
 import { definitions } from '@/data/definitions'
@@ -11,8 +11,9 @@ import {
   Shuffle, X, ArrowRight, Pill, ShieldAlert, Beaker,
   Eye, EyeOff, GraduationCap, Zap, Scale, Stethoscope,
   ClipboardCheck, Globe, Building2, Truck, Lightbulb,
-  RotateCcw
+  RotateCcw, Star, StarOff
 } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -156,12 +157,14 @@ function FilterChip({
 
 // ==================== ACRONYMS ====================
 export function AcronymsPanel() {
-  const { settings } = useAppStore()
+  const { settings, progress, toggleFavoriteAcronym } = useAppStore()
   const isQuickReview = settings.learningMode === 'quickReview'
+  const favoriteAcronyms = progress.favoriteAcronyms
 
   const { toast } = useToast()
   const [search, setSearch] = useState('')
   const [activeLetter, setActiveLetter] = useState<string>('')
+  const [activeCategory, setActiveCategory] = useState<string>('all')
   const [quizMode, setQuizMode] = useState(false)
   const [quizCurrent, setQuizCurrent] = useState(0)
   const [quizAnswer, setQuizAnswer] = useState('')
@@ -174,17 +177,28 @@ export function AcronymsPanel() {
   const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set())
 
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+  const categories = ['all', 'philippines', 'clinical', 'assessment', 'drugs', 'general'] as const
 
-  const filtered = acronyms
-    .filter((a) => {
-      if (search) {
-        const s = search.toLowerCase()
-        if (!a.acronym.toLowerCase().includes(s) && !a.fullTerm.toLowerCase().includes(s) && !a.definition.toLowerCase().includes(s)) return false
-      }
-      if (activeLetter && !a.acronym.toUpperCase().startsWith(activeLetter)) return false
-      return true
-    })
-    .sort((a, b) => a.acronym.localeCompare(b.acronym))
+  // Filter and sort: favorites first, then alphabetical
+  const filtered = useMemo(() => {
+    return acronyms
+      .filter((a) => {
+        if (search) {
+          const s = search.toLowerCase()
+          if (!a.acronym.toLowerCase().includes(s) && !a.fullTerm.toLowerCase().includes(s) && !a.definition.toLowerCase().includes(s)) return false
+        }
+        if (activeLetter && !a.acronym.toUpperCase().startsWith(activeLetter)) return false
+        if (activeCategory !== 'all' && a.category !== activeCategory) return false
+        return true
+      })
+      .sort((a, b) => {
+        // Favorites always at top
+        const aFav = favoriteAcronyms.includes(a.acronym) ? 0 : 1
+        const bFav = favoriteAcronyms.includes(b.acronym) ? 0 : 1
+        if (aFav !== bFav) return aFav - bFav
+        return a.acronym.localeCompare(b.acronym)
+      })
+  }, [search, activeLetter, activeCategory, favoriteAcronyms])
 
   const toggleFlip = useCallback((acronym: string) => {
     setFlippedCards((prev) => {
@@ -202,6 +216,15 @@ export function AcronymsPanel() {
     },
     [toast]
   )
+
+  const handleToggleFavorite = useCallback((acronym: string) => {
+    const isFav = favoriteAcronyms.includes(acronym)
+    toggleFavoriteAcronym(acronym)
+    toast({
+      title: isFav ? 'Removed from Favorites' : 'Added to Favorites!',
+      description: isFav ? `${acronym} removed from favorites` : `${acronym} added to favorites — it will appear at the top`,
+    })
+  }, [favoriteAcronyms, toggleFavoriteAcronym, toast])
 
   const startQuiz = useCallback(() => {
     const shuffled = [...acronyms].sort(() => Math.random() - 0.5).slice(0, 10)
@@ -236,6 +259,17 @@ export function AcronymsPanel() {
     }
   }, [quizCurrent, quizQuestions.length, quizScore, quizTotal, toast])
 
+  // Framer Motion variants
+  const cardVariants = {
+    hidden: { opacity: 0, y: 8 },
+    visible: (i: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: { delay: i * 0.02, duration: 0.25, ease: 'easeOut' },
+    }),
+    exit: { opacity: 0, y: -8, transition: { duration: 0.15 } },
+  }
+
   if (quizMode && quizQuestions.length > 0) {
     const current = quizQuestions[quizCurrent]
     const isCorrect = current.fullTerm.toLowerCase().includes(quizAnswer.toLowerCase().trim())
@@ -253,7 +287,15 @@ export function AcronymsPanel() {
             <p className="text-sm text-muted-foreground mb-2">
               Question {quizCurrent + 1} of {quizQuestions.length}
             </p>
-            <div className="text-4xl font-bold text-primary mb-4">{current.acronym}</div>
+            <motion.div
+              key={quizCurrent}
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+              className="inline-block px-6 py-3 rounded-xl bg-primary/10 border-2 border-primary/20 mb-4"
+            >
+              <span className="text-4xl font-extrabold text-primary tracking-wide">{current.acronym}</span>
+            </motion.div>
             <p className="text-sm text-muted-foreground mb-4">What does this stand for?</p>
             <Input
               value={quizAnswer}
@@ -273,13 +315,18 @@ export function AcronymsPanel() {
                 Check Answer
               </Button>
             ) : (
-              <div className="space-y-3 content-transition">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+                className="space-y-3"
+              >
                 <div className={cn('p-3 rounded-lg', isCorrect ? 'bg-green-50 dark:bg-green-950' : 'bg-red-50 dark:bg-red-950')}>
                   <p className={cn('font-semibold', isCorrect ? 'text-green-600' : 'text-red-600')}>
                     {isCorrect ? '✓ Correct!' : '✗ Incorrect'}
                   </p>
                   <p className="text-sm mt-1">
-                    <strong>{current.acronym}</strong> = {current.fullTerm}
+                    <strong className="text-primary">{current.acronym}</strong> = {current.fullTerm}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{current.definition}</p>
                 </div>
@@ -287,7 +334,7 @@ export function AcronymsPanel() {
                   {quizCurrent < quizQuestions.length - 1 ? 'Next Question' : 'Finish Quiz'}
                   <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
-              </div>
+              </motion.div>
             )}
             <div className="mt-4 text-sm text-muted-foreground">
               Score: {quizScore}/{quizTotal}
@@ -316,6 +363,22 @@ export function AcronymsPanel() {
         </Button>
       </div>
 
+      {/* Category filter chips */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((cat) => {
+          const CatIcon = cat === 'all' ? Filter : getCategoryIcon(cat)
+          return (
+            <FilterChip
+              key={cat}
+              label={cat === 'all' ? 'All' : cat}
+              active={activeCategory === cat}
+              onClick={() => setActiveCategory(cat)}
+              icon={CatIcon}
+            />
+          )
+        })}
+      </div>
+
       {/* Alphabet quick-jump */}
       <div className="flex flex-wrap gap-1">
         {alphabet.map((letter) => (
@@ -333,40 +396,155 @@ export function AcronymsPanel() {
       </div>
 
       {/* Results count */}
-      <p className="text-sm text-muted-foreground">
-        Showing {filtered.length} of {acronyms.length} acronyms
-      </p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          Showing {filtered.length} of {acronyms.length} acronyms
+        </p>
+        {favoriteAcronyms.length > 0 && (
+          <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+            <span className="font-medium">{favoriteAcronyms.length} favorite{favoriteAcronyms.length !== 1 ? 's' : ''}</span>
+          </div>
+        )}
+      </div>
 
       {/* Acronym list */}
-      <div className="space-y-2 max-h-[calc(100vh-280px)] sm:max-h-[calc(100vh-350px)] overflow-y-auto custom-scrollbar pr-1">
-        {filtered.map((item) => {
-          const isFlipped = flippedCards.has(item.acronym)
-          const catColor = getCategoryColor(item.category)
-          const CatIcon = getCategoryIcon(item.category)
+      <div className="space-y-2 max-h-[calc(100vh-320px)] sm:max-h-[calc(100vh-400px)] overflow-y-auto custom-scrollbar pr-1">
+        <AnimatePresence mode="popLayout">
+          {filtered.map((item, i) => {
+            const isFlipped = flippedCards.has(item.acronym)
+            const isFavorite = favoriteAcronyms.includes(item.acronym)
+            const catColor = getCategoryColor(item.category)
+            const CatIcon = getCategoryIcon(item.category)
 
-          // Quick Review Mode: flashcard style
-          if (isQuickReview) {
+            // Quick Review Mode: flashcard style
+            if (isQuickReview) {
+              return (
+                <motion.div
+                  key={item.acronym}
+                  custom={i}
+                  variants={cardVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout
+                  whileHover={{ scale: 1.01, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
+                  className={cn(
+                    'knowledge-block card-modern cursor-pointer',
+                    isFlipped && 'border-primary/30',
+                    isFavorite && 'ring-1 ring-amber-400/40 bg-amber-50/30 dark:bg-amber-950/10'
+                  )}
+                  style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}
+                  onClick={() => toggleFlip(item.acronym)}
+                >
+                  <div className="flex items-center gap-3 w-full">
+                    <div
+                      className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
+                    >
+                      <CatIcon className="w-4 h-4" style={{ color: catColor }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className={cn(
+                        'font-extrabold text-base px-2 py-0.5 rounded-md',
+                        'bg-primary/10 text-primary'
+                      )}>
+                        {item.acronym}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] capitalize"
+                        style={{ borderColor: catColor, color: catColor }}
+                      >
+                        {item.category}
+                      </Badge>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleToggleFavorite(item.acronym)
+                        }}
+                        className={cn(
+                          'p-1.5 rounded-md transition-colors',
+                          isFavorite
+                            ? 'text-amber-500 hover:text-amber-600'
+                            : 'text-muted-foreground hover:text-amber-500'
+                        )}
+                        title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                      >
+                        <Star className={cn('w-4 h-4', isFavorite && 'fill-amber-500')} />
+                      </button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 gap-1 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleFlip(item.acronym)
+                        }}
+                      >
+                        {isFlipped ? (
+                          <><EyeOff className="w-3.5 h-3.5" /> Hide</>
+                        ) : (
+                          <><Eye className="w-3.5 h-3.5" /> Flip</>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                  <AnimatePresence>
+                    {isFlipped && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-3 pt-3 border-t border-border">
+                          <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{item.definition}</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              )
+            }
+
+            // Learning Mode: full details with knowledge blocks
             return (
-              <div
+              <motion.div
                 key={item.acronym}
+                custom={i}
+                variants={cardVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                layout
+                whileHover={{ scale: 1.008, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
                 className={cn(
-                  'knowledge-block card-modern cursor-pointer',
-                  isFlipped && 'border-primary/30'
+                  'knowledge-block card-modern',
+                  isFavorite && 'ring-1 ring-amber-400/40 bg-amber-50/30 dark:bg-amber-950/10'
                 )}
                 style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}
-                onClick={() => toggleFlip(item.acronym)}
               >
-                <div className="flex items-center gap-3 w-full">
+                <div className="flex-shrink-0">
                   <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center"
                     style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
                   >
                     <CatIcon className="w-4 h-4" style={{ color: catColor }} />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="font-bold text-primary text-base">{item.acronym}</span>
-                  </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+                    <span className={cn(
+                      'font-extrabold text-sm md:text-base px-2 py-0.5 rounded-md',
+                      'bg-primary/10 text-primary inline-block'
+                    )}>
+                      {item.acronym}
+                    </span>
                     <Badge
                       variant="outline"
                       className="text-[10px] capitalize"
@@ -374,80 +552,46 @@ export function AcronymsPanel() {
                     >
                       {item.category}
                     </Badge>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 gap-1 text-xs"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        toggleFlip(item.acronym)
-                      }}
-                    >
-                      {isFlipped ? (
-                        <><EyeOff className="w-3.5 h-3.5" /> Hide</>
-                      ) : (
-                        <><Eye className="w-3.5 h-3.5" /> Flip</>
-                      )}
-                    </Button>
+                    {isFavorite && (
+                      <Badge className="text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 border-0 gap-1">
+                        <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" /> Favorite
+                      </Badge>
+                    )}
                   </div>
+                  <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{item.definition}</p>
                 </div>
-                {isFlipped && (
-                  <div className="mt-3 pt-3 border-t border-border content-transition">
-                    <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{item.definition}</p>
-                  </div>
-                )}
-              </div>
-            )
-          }
-
-          // Learning Mode: full details with knowledge blocks
-          return (
-            <div
-              key={item.acronym}
-              className="knowledge-block card-modern"
-              style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}
-            >
-              <div className="flex-shrink-0">
-                <div
-                  className="w-9 h-9 rounded-lg flex items-center justify-center"
-                  style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
-                >
-                  <CatIcon className="w-4 h-4" style={{ color: catColor }} />
-                </div>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="font-bold text-primary text-sm md:text-base">{item.acronym}</span>
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] capitalize"
-                    style={{ borderColor: catColor, color: catColor }}
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  <button
+                    onClick={() => handleToggleFavorite(item.acronym)}
+                    className={cn(
+                      'p-2.5 rounded hover:bg-muted transition-colors',
+                      isFavorite
+                        ? 'text-amber-500 hover:text-amber-600'
+                        : 'text-muted-foreground hover:text-amber-500'
+                    )}
+                    title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                   >
-                    {item.category}
-                  </Badge>
+                    <Star className={cn('w-4 h-4', isFavorite && 'fill-amber-500')} />
+                  </button>
+                  <button
+                    onClick={() => copyToClipboard(`${item.acronym}: ${item.fullTerm}`)}
+                    className="p-2.5 rounded hover:bg-muted transition-colors"
+                    title="Copy"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
                 </div>
-                <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{item.definition}</p>
-              </div>
-              <div className="flex items-center gap-1 flex-shrink-0">
-                <button
-                  onClick={() => copyToClipboard(`${item.acronym}: ${item.fullTerm}`)}
-                  className="p-2.5 rounded hover:bg-muted transition-colors"
-                  title="Copy"
-                >
-                  <Copy className="w-3.5 h-3.5 text-muted-foreground" />
-                </button>
-              </div>
-            </div>
-          )
-        })}
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
         {filtered.length === 0 && (
           <EmptyState
             emoji="🔍"
             title="No acronyms found"
             description="Try adjusting your search or letter filter to find what you're looking for."
-            onClear={() => { setSearch(''); setActiveLetter('') }}
+            onClear={() => { setSearch(''); setActiveLetter(''); setActiveCategory('all') }}
           />
         )}
       </div>

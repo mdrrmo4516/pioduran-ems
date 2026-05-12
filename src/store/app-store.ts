@@ -42,6 +42,7 @@ export interface ProgressData {
   moduleProgress: Record<string, { sectionsCompleted: string[]; totalSections: number }> // topicId -> section tracking
   milestones: string[] // reached milestones like 'first-quiz', 'half-roadmap', etc.
   lastViewedTopic: string // which topic the user was last viewing
+  favoriteAcronyms: string[] // acronyms the user has favorited
 }
 
 export interface AppSettings {
@@ -90,6 +91,7 @@ interface AppState {
   updateModuleProgress: (topicId: string, sectionId: string) => void
   setLastViewedTopic: (topicId: string) => void
   addMilestone: (milestone: string) => void
+  toggleFavoriteAcronym: (acronym: string) => void
 
   // Settings
   settings: AppSettings
@@ -118,6 +120,7 @@ const defaultProgress: ProgressData = {
   moduleProgress: {},
   milestones: [],
   lastViewedTopic: '',
+  favoriteAcronyms: [],
 }
 
 const defaultSettings: AppSettings = {
@@ -517,6 +520,19 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ progress: updated })
   },
 
+  toggleFavoriteAcronym: (acronym) => {
+    const p = get().progress
+    const isFav = p.favoriteAcronyms.includes(acronym)
+    const updated = {
+      ...p,
+      favoriteAcronyms: isFav
+        ? p.favoriteAcronyms.filter((a) => a !== acronym)
+        : [...p.favoriteAcronyms, acronym],
+    }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
   settings: defaultSettings,
   updateSettings: (partial) => {
     const updated = { ...get().settings, ...partial }
@@ -562,6 +578,7 @@ if (typeof window !== 'undefined') {
     moduleProgress: storedProgress.moduleProgress || {},
     milestones: storedProgress.milestones || [],
     lastViewedTopic: storedProgress.lastViewedTopic || '',
+    favoriteAcronyms: storedProgress.favoriteAcronyms || [],
   }
 
   const migratedSettings: AppSettings = {

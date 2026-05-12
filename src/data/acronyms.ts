@@ -226,6 +226,41 @@ export const acronyms: Acronym[] = [
       "A condition where organized electrical activity is present on the ECG but no palpable pulse exists; a non-shockable rhythm requiring CPR and epinephrine.",
     category: "clinical",
   },
+  {
+    acronym: "ECP",
+    fullTerm: "Emergency Care Practitioner",
+    definition:
+      "A healthcare worker trained to provide advanced emergency care.",
+    category: "clinical",
+  },
+  {
+    acronym: "MI",
+    fullTerm: "Myocardial Infarction",
+    definition:
+      "A heart attack, which happens when the heart doesn't get enough blood.",
+    category: "clinical",
+  },
+  {
+    acronym: "NKDA",
+    fullTerm: "No Known Drug Allergies",
+    definition:
+      "A note to say that a person has no known allergies to medications.",
+    category: "clinical",
+  },
+  {
+    acronym: "BT",
+    fullTerm: "Body Temperature",
+    definition:
+      "Measured in °C or °F; a key vital sign that indicates the body's thermal state and can signal infection, hypothermia, or heat illness.",
+    category: "clinical",
+  },
+  {
+    acronym: "PR",
+    fullTerm: "Pulse Rate",
+    definition:
+      "Another term for heart rate; the number of heartbeats per minute, a fundamental vital sign in patient assessment.",
+    category: "clinical",
+  },
 
   // ===== Assessment =====
   {
@@ -319,6 +354,34 @@ export const acronyms: Acronym[] = [
       "An across-the-room assessment tool for pediatric patients evaluating Appearance, Work of Breathing, and Circulation to Skin without physical contact.",
     category: "assessment",
   },
+  {
+    acronym: "BEFAST",
+    fullTerm: "Balance / Eyes / Face / Arms / Speech / Time",
+    definition:
+      "Used to recognize stroke symptoms: Balance problems, Eye vision changes, Face drooping, Arm weakness, Speech difficulty, Time to call emergency services.",
+    category: "assessment",
+  },
+  {
+    acronym: "DNI",
+    fullTerm: "Do Not Intubate",
+    definition:
+      "A directive not to place a breathing tube; a legal order indicating that endotracheal intubation should not be performed if the patient experiences respiratory failure.",
+    category: "assessment",
+  },
+  {
+    acronym: "APGAR",
+    fullTerm: "Appearance, Pulse, Grimace, Activity, Respiration",
+    definition:
+      "A quick test to check the health of a newborn baby after birth, scoring each category 0-2 for a maximum total of 10.",
+    category: "assessment",
+  },
+  {
+    acronym: "PEARL",
+    fullTerm: "Pupils Equal and React to Light",
+    definition:
+      "A check to see if both pupils react properly to light, helping to spot brain problems or neurological injury.",
+    category: "assessment",
+  },
 
   // ===== Drugs/Equipment =====
   {
@@ -410,6 +473,20 @@ export const acronyms: Acronym[] = [
     fullTerm: "Nebulizer",
     definition:
       "A device that converts liquid medication into a fine mist for inhalation, commonly used for administering bronchodilators like albuterol.",
+    category: "drugs",
+  },
+  {
+    acronym: "GTN",
+    fullTerm: "Glyceryl Trinitrate",
+    definition:
+      "A medicine used to treat chest pain by improving blood flow to the heart; also known as nitroglycerin, administered sublingually for rapid relief of angina.",
+    category: "drugs",
+  },
+  {
+    acronym: "PMDI",
+    fullTerm: "Pressurized Metered Dose Inhaler",
+    definition:
+      "A device used to release medicine to help someone with breathing problems like asthma, delivering a measured dose of medication in aerosol form.",
     category: "drugs",
   },
 
@@ -538,6 +615,27 @@ export const acronyms: Acronym[] = [
     fullTerm: "National Certificate Level II",
     definition:
       "The TESDA certification level for EMS First Responders, attesting that the holder has demonstrated competency in the required skills and knowledge for prehospital emergency care.",
+    category: "general",
+  },
+  {
+    acronym: "ICE",
+    fullTerm: "In Case of Emergency",
+    definition:
+      "A contact number or plan to reach someone quickly in an emergency; commonly stored in mobile phones under ICE contacts for first responders.",
+    category: "general",
+  },
+  {
+    acronym: "MIU",
+    fullTerm: "Minor Injuries Unit",
+    definition:
+      "A place where you can go for quick treatment of less serious injuries, like cuts or sprains, reducing burden on emergency departments.",
+    category: "general",
+  },
+  {
+    acronym: "ETA",
+    fullTerm: "Exact Time Arrived",
+    definition:
+      "The precise time of arrival at the scene or hospital; an important documentation element in the Patient Care Report for tracking response times.",
     category: "general",
   },
 ];
