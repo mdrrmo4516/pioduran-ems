@@ -77,7 +77,7 @@ function ScenarioGallery({ onSelect, onStudy, onReview }: {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Practice TESDA EMS NCII competency scenarios with interactive dialogue scripts.
+            Practice TESDA PIO DURAN EMS NCII competency scenarios with interactive dialogue scripts.
             Choose a scenario to simulate the full team response, study the script, or do a quick review.
           </p>
         </CardContent>

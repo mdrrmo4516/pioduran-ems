@@ -4,7 +4,8 @@ import React from 'react'
 import { useAppStore, type Section, getLevelFromXp } from '@/store/app-store'
 import { useTranslation } from '@/hooks/use-translation'
 // BilingualTooltip removed per user request
-import { Menu, Shield, Search, Zap, Flame, Play, ChevronRight, Globe } from 'lucide-react'
+import Image from 'next/image'
+import { Menu, Search, Zap, Flame, Play, ChevronRight, Globe } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // Translation key maps for section/sub titles
@@ -90,8 +91,14 @@ export function Header() {
 
         {/* Mobile logo */}
         <div className="flex items-center gap-2 md:hidden">
-          <div className="w-7 h-7 rounded-md bg-ems-teal flex items-center justify-center">
-            <Shield className="w-4 h-4 text-white" />
+          <div className="w-7 h-7 rounded-md overflow-hidden flex items-center justify-center bg-white">
+            <Image
+              src="/pio-duran-ems-logo.png"
+              alt="PIO DURAN EMS NCII Logo"
+              width={28}
+              height={28}
+              className="w-full h-full object-contain"
+            />
           </div>
         </div>
 
@@ -102,7 +109,7 @@ export function Header() {
           </h1>
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground overflow-hidden">
-            <span className="hidden sm:inline">EMS NCII</span>
+            <span className="hidden sm:inline">PIO DURAN EMS NCII</span>
             <span className="hidden sm:inline">›</span>
             <span className="text-foreground font-medium truncate">{t(sectionTitleKeys[activeSection])}</span>
             {activeSubSection && subTitleKeys[activeSubSection] && (
@@ -160,7 +167,7 @@ export function Header() {
 
         {/* Desktop badge */}
         <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="px-2 py-1 rounded bg-primary/10 text-primary font-medium">TESDA</span>
+          <span className="px-2 py-1 rounded bg-primary/10 text-primary font-medium">EMS Reviewer</span>
         </div>
       </header>
 

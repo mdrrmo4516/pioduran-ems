@@ -119,11 +119,11 @@ function ModuleGrid({
         <div className="flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary flex-shrink-0" />
           <h3 className="font-semibold text-lg text-foreground min-w-0 break-words">
-            EMS NCII Competency Modules
+            PIO DURAN EMS NCII Competency Modules
           </h3>
         </div>
         <p className="text-sm text-muted-foreground break-words">
-          Master all 15 competency modules for your TESDA EMS NCII certification. Click any module to explore detailed study materials.
+          Master all 15 competency modules for your TESDA PIO DURAN EMS NCII certification. Click any module to explore detailed study materials.
         </p>
       </div>
 

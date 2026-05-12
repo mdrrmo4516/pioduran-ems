@@ -4,9 +4,10 @@ import React from 'react'
 import { useAppStore, type Section, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
 import { useTranslation } from '@/hooks/use-translation'
 
+import Image from 'next/image'
 import {
   BookOpen, BookText, Heart, ClipboardCheck, Settings,
-  ChevronDown, ChevronRight, Shield, X, Zap, Flame,
+  ChevronDown, ChevronRight, X, Zap, Flame,
   CheckCircle2, HardHat, Activity, Stethoscope, Scale,
   Siren, Users, FileSearch, Link2, LetterText,
   Pill, ScanEye, Brain, Monitor, FlaskConical,
@@ -177,13 +178,20 @@ export function Sidebar() {
       >
         {/* ── Header ── */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-sidebar-border">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center flex-shrink-0 shadow-lg shadow-ems-teal/20">
-            <Shield className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0 shadow-lg shadow-ems-teal/20 bg-white">
+            <Image
+              src="/pio-duran-ems-logo.png"
+              alt="PIO DURAN EMS NCII Logo"
+              width={40}
+              height={40}
+              className="w-full h-full object-contain"
+              priority
+            />
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="text-base font-bold text-white truncate">EMS NCII</h2>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ems-teal/20 text-ems-teal">
-              {t('other.tesdaStandard')}
+            <h2 className="text-sm font-bold text-white truncate leading-tight">PIO DURAN EMS NCII</h2>
+            <span className="text-[10px] font-semibold text-ems-teal">
+              EMS Reviewer
             </span>
           </div>
           {/* Badge count pill */}

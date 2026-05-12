@@ -10,11 +10,11 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "EMS NCII TESDA Reviewer | Philippines",
+  title: "PIO DURAN EMS NCII | EMS Reviewer",
   description: "Comprehensive study and review platform for Emergency Medical Service NCII TESDA standards in the Philippines. Features learning roadmap, study materials, interactive diagrams, practice assessments, and more.",
-  keywords: ["EMS", "NCII", "TESDA", "Philippines", "First Aid", "CPR", "Emergency Medical Service", "BLS", "Assessment"],
+  keywords: ["EMS", "NCII", "TESDA", "Philippines", "Pio Duran", "First Aid", "CPR", "Emergency Medical Service", "BLS", "Assessment"],
   icons: {
-    icon: "/logo.svg",
+    icon: "/pio-duran-ems-logo.png",
   },
 };
 

@@ -208,7 +208,7 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   'header.continue': { en: 'Continue:', fil: 'Ipagpatuloy:' },
 
   // ─── Onboarding ───────────────────────────────────────────────
-  'onboarding.welcome': { en: 'Welcome to EMS NCII TESDA! 👋', fil: 'Maligayang pagdating sa EMS NCII TESDA! 👋' },
+  'onboarding.welcome': { en: 'Welcome to PIO DURAN EMS NCII! 👋', fil: 'Maligayang pagdating sa PIO DURAN EMS NCII! 👋' },
   'onboarding.welcomeDesc': { en: 'Your comprehensive learning platform for Emergency Medical Service NCII TESDA standards in the Philippines.', fil: 'Ang iyong komprehensibong platform sa pag-aaral para sa Emergency Medical Service NCII TESDA standards sa Pilipinas.' },
   'onboarding.trackProgress': { en: 'Track Your Progress 📊', fil: 'Subaybayan ang Iyong Progreso 📊' },
   'onboarding.trackDesc': { en: 'Earn XP, level up, and collect badges as you study. Your streak keeps you motivated every day!', fil: 'Kumita ng XP, umakyat sa antas, at mag-ipon ng mga badge habang nag-aaral. Ang iyong streak ay nagpapanatili ng motibasyon araw-araw!' },
@@ -263,7 +263,7 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   'lang.switch': { en: 'Switch Language', fil: 'Palitan ang Wika' },
 
   // ─── Footer ───────────────────────────────────────────────────
-  'footer.text': { en: 'EMS NCII TESDA Reviewer | Philippines | For educational purposes only', fil: 'EMS NCII TESDA Reviewer | Pilipinas | Para sa layuning pang-edukasyon lamang' },
+  'footer.text': { en: 'PIO DURAN EMS NCII Reviewer | Philippines | For educational purposes only', fil: 'PIO DURAN EMS NCII Reviewer | Pilipinas | Para sa layuning pang-edukasyon lamang' },
 
   // ─── Difficulty ───────────────────────────────────────────────
   'diff.beginner': { en: 'Beginner', fil: 'Baguhan' },

@@ -174,7 +174,7 @@ export function QuizEngine() {
       <div className="content-transition space-y-6 overflow-x-hidden w-full max-w-full">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">EMS NCII Self-Assessment Quiz</CardTitle>
+            <CardTitle className="text-lg">PIO DURAN EMS NCII Self-Assessment Quiz</CardTitle>
             <p className="text-xs text-muted-foreground mt-1">{questions.length} competency-based questions across {categories.length} categories</p>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -287,7 +287,7 @@ export function QuizEngine() {
                   <h4 className="font-semibold text-sm">What you&apos;ll learn</h4>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  {['Comprehensive exam preparation', 'All EMS NCII competency areas', 'Test-taking strategies', 'Identify knowledge gaps'].map((item, i) => (
+                  {['Comprehensive exam preparation', 'All PIO DURAN EMS NCII competency areas', 'Test-taking strategies', 'Identify knowledge gaps'].map((item, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
                       <CheckCircle2 className="w-3 h-3 text-ems-teal flex-shrink-0" />
                       <span className="break-words">{item}</span>
@@ -810,7 +810,7 @@ export function PreAssessmentPanel() {
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground mb-2">
-              Guides you through the actual group assessment process for TESDA EMS NCII competency evaluation.
+              Guides you through the actual group assessment process for TESDA PIO DURAN EMS NCII competency evaluation.
             </p>
             <div className="flex items-center gap-2 p-3 rounded-lg bg-ems-red/10 border border-ems-red/20">
               <AlertOctagon className="w-4 h-4 text-ems-red flex-shrink-0" />
