@@ -175,6 +175,7 @@ export function AcronymsPanel() {
 
   // Quick Review state: track which cards are flipped
   const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set())
+  const [categoryExpanded, setCategoryExpanded] = useState(false)
 
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
   const categories = ['all', 'philippines', 'clinical', 'assessment', 'drugs', 'general'] as const
@@ -363,20 +364,45 @@ export function AcronymsPanel() {
         </Button>
       </div>
 
-      {/* Category filter chips */}
-      <div className="flex flex-wrap gap-2">
-        {categories.map((cat) => {
-          const CatIcon = cat === 'all' ? Filter : getCategoryIcon(cat)
-          return (
-            <FilterChip
-              key={cat}
-              label={cat === 'all' ? 'All' : cat}
-              active={activeCategory === cat}
-              onClick={() => setActiveCategory(cat)}
-              icon={CatIcon}
-            />
-          )
-        })}
+      {/* Category filter chips - auto minimize when active */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <motion.div layout className="flex flex-wrap gap-2">
+          {categories
+            .filter((cat) => {
+              // When a category is active (not 'all'), minimize to show only active + 'all'
+              if (activeCategory !== 'all' && !categoryExpanded) {
+                return cat === 'all' || cat === activeCategory
+              }
+              return true
+            })
+            .map((cat) => {
+              const CatIcon = cat === 'all' ? Filter : getCategoryIcon(cat)
+              return (
+                <FilterChip
+                  key={cat}
+                  label={cat === 'all' ? 'All' : cat}
+                  active={activeCategory === cat}
+                  onClick={() => {
+                    setActiveCategory(cat)
+                    if (cat !== activeCategory) setCategoryExpanded(false)
+                  }}
+                  icon={CatIcon}
+                />
+              )
+            })}
+        </motion.div>
+        {activeCategory !== 'all' && (
+          <button
+            onClick={() => setCategoryExpanded(!categoryExpanded)}
+            className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted"
+          >
+            {categoryExpanded ? (
+              <><ChevronUp className="w-3 h-3" /> Less</>
+            ) : (
+              <><ChevronDown className="w-3 h-3" /> More</>
+            )}
+          </button>
+        )}
       </div>
 
       {/* Alphabet quick-jump */}

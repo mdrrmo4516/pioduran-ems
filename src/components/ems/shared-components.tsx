@@ -303,7 +303,8 @@ export function GlobalSearch() {
 
   return (
     <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-      <DialogContent className="sm:max-w-md p-0 gap-0">
+      <DialogContent className="sm:max-w-md p-0 gap-0" showCloseButton={false}>
+        <DialogTitle className="sr-only">Global Search</DialogTitle>
         <div className="flex items-center px-4 border-b border-border">
           <Search className="w-4 h-4 text-muted-foreground mr-2" />
           <input
