@@ -12,7 +12,8 @@ interface TTSState {
 
 /**
  * Hook for Text-to-Speech functionality.
- * Uses the z-ai-web-dev-sdk TTS API route on the backend.
+ * Primary: Uses the z-ai-web-dev-sdk TTS API route on the backend.
+ * Fallback: Uses browser's built-in SpeechSynthesis API.
  * Only works when TTS is enabled in settings.
  */
 export function useTTS() {
@@ -30,6 +31,7 @@ export function useTTS() {
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
 
   // Cleanup on unmount
   useEffect(() => {
@@ -41,23 +43,17 @@ export function useTTS() {
       if (abortRef.current) {
         abortRef.current.abort()
       }
+      if (utteranceRef.current && typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel()
+      }
     }
   }, [])
 
-  const speak = useCallback(async (text: string) => {
-    if (!ttsEnabled) return
-
-    // Stop any currently playing audio
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current = null
-    }
-    if (abortRef.current) {
-      abortRef.current.abort()
-    }
-
-    // Clean text for TTS - remove emojis, special chars
-    const cleanText = text
+  /**
+   * Clean text for TTS - remove emojis, special chars that might cause issues
+   */
+  const cleanTextForTTS = useCallback((text: string): string => {
+    return text
       .replace(/[\u{1F600}-\u{1F64F}]/gu, '') // emoticons
       .replace(/[\u{1F300}-\u{1F5FF}]/gu, '') // misc symbols
       .replace(/[\u{1F680}-\u{1F6FF}]/gu, '') // transport & map
@@ -67,9 +63,57 @@ export function useTTS() {
       .replace(/[•→←↑↓✓✗★☆]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
+  }, [])
 
-    if (!cleanText) return
+  /**
+   * Fallback: Use browser's built-in SpeechSynthesis API
+   */
+  const speakWithBrowser = useCallback((text: string) => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      setState({ isPlaying: false, isLoading: false, currentText: null, error: 'Speech not supported in this browser' })
+      return
+    }
 
+    // Cancel any ongoing speech
+    window.speechSynthesis.cancel()
+
+    const utterance = new SpeechSynthesisUtterance(text)
+    utteranceRef.current = utterance
+
+    // Map speed: API uses 0.5-2.0, browser SpeechSynthesis rate is also 0.5-2.0
+    utterance.rate = Math.max(0.5, Math.min(2.0, ttsSpeed))
+
+    // Try to find an English voice
+    const voices = window.speechSynthesis.getVoices()
+    const englishVoice = voices.find(v => v.lang.startsWith('en'))
+    if (englishVoice) {
+      utterance.voice = englishVoice
+    }
+
+    utterance.onstart = () => {
+      setState({ isPlaying: true, isLoading: false, currentText: text, error: null })
+    }
+
+    utterance.onend = () => {
+      setState({ isPlaying: false, isLoading: false, currentText: null, error: null })
+      utteranceRef.current = null
+    }
+
+    utterance.onerror = (event) => {
+      if (event.error === 'canceled') return
+      console.error('Browser TTS Error:', event.error)
+      setState({ isPlaying: false, isLoading: false, currentText: null, error: `Speech error: ${event.error}` })
+      utteranceRef.current = null
+    }
+
+    window.speechSynthesis.speak(utterance)
+    setState({ isPlaying: false, isLoading: true, currentText: text, error: null })
+  }, [ttsSpeed])
+
+  /**
+   * Primary: Use the backend TTS API with z-ai-web-dev-sdk
+   */
+  const speakWithAPI = useCallback(async (text: string) => {
     const controller = new AbortController()
     abortRef.current = controller
 
@@ -80,7 +124,7 @@ export function useTTS() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: cleanText,
+          text,
           voice: ttsVoice,
           speed: ttsSpeed,
         }),
@@ -114,10 +158,33 @@ export function useTTS() {
       setState({ isPlaying: true, isLoading: false, currentText: text, error: null })
     } catch (err: any) {
       if (err.name === 'AbortError') return // cancelled, ignore
-      console.error('TTS Error:', err)
-      setState({ isPlaying: false, isLoading: false, currentText: null, error: err.message || 'TTS failed' })
+      console.error('API TTS Error, falling back to browser TTS:', err)
+      // Fallback to browser TTS
+      speakWithBrowser(text)
     }
-  }, [ttsEnabled, ttsVoice, ttsSpeed])
+  }, [ttsVoice, ttsSpeed, speakWithBrowser])
+
+  const speak = useCallback(async (text: string) => {
+    if (!ttsEnabled) return
+
+    // Stop any currently playing audio/speech
+    if (audioRef.current) {
+      audioRef.current.pause()
+      audioRef.current = null
+    }
+    if (abortRef.current) {
+      abortRef.current.abort()
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel()
+    }
+
+    const cleanedText = cleanTextForTTS(text)
+    if (!cleanedText) return
+
+    // Try API TTS first, fallback to browser TTS on failure
+    await speakWithAPI(cleanedText)
+  }, [ttsEnabled, speakWithAPI, cleanTextForTTS])
 
   const stop = useCallback(() => {
     if (audioRef.current) {
@@ -126,6 +193,12 @@ export function useTTS() {
     }
     if (abortRef.current) {
       abortRef.current.abort()
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel()
+    }
+    if (utteranceRef.current) {
+      utteranceRef.current = null
     }
     setState({ isPlaying: false, isLoading: false, currentText: null, error: null })
   }, [])
