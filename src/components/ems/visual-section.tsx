@@ -13,7 +13,7 @@ import {
   ZoomIn, ZoomOut, Eye, EyeOff, Info, Heart, Wind, Activity,
   Download, Maximize2, X, Filter, Move, RotateCcw, MousePointer2,
   ChevronRight, Sparkles, Wrench, Search, ChevronLeft, XCircle,
-  Scan, ImageIcon, LayoutGrid
+  Scan, ImageIcon, LayoutGrid, Brain
 } from 'lucide-react'
 
 // ==================== ANATOMY DIAGRAMS ====================
@@ -62,7 +62,29 @@ const airwayRegions: AnatomyRegion[] = [
   { id: 'lungs', name: 'Lungs', shortName: 'Lungs', description: 'Gas exchange organs (alveoli)', emsRelevance: 'Auscultation sites. Pneumothorax, hemothorax assessment. BVM ventilation', x: 15, y: 68, width: 70, height: 25, color: '#06B6D4' },
 ]
 
-type DiagramType = 'body' | 'heart' | 'airway'
+const pulseRegions: AnatomyRegion[] = [
+  { id: 'temporal', name: 'Temporal Pulse', shortName: 'Temporal', description: 'Superficial temporal artery, located at the temple area just in front of the ear', emsRelevance: 'Assess in heat stroke, severe headache, or when other pulses are not palpable. Can indicate carotid artery health', x: 34, y: 4, width: 12, height: 8, color: '#EF4444' },
+  { id: 'carotid', name: 'Carotid Pulse', shortName: 'Carotid', description: 'Common carotid artery, located in the neck lateral to the trachea', emsRelevance: 'CRITICAL pulse point. Central pulse used in CPR to assess circulation. Strongest pulse in cardiac arrest assessment. Never palpate both sides simultaneously', x: 55, y: 14, width: 12, height: 8, color: '#DC2626' },
+  { id: 'apical', name: 'Apical Pulse', shortName: 'Apical', description: 'Located at the 5th intercostal space, left midclavicular line — the apex of the heart', emsRelevance: 'Most accurate pulse for heart rate assessment. Auscultated with stethoscope. Used for infant HR, medication monitoring', x: 40, y: 28, width: 14, height: 8, color: '#F43F5E' },
+  { id: 'brachial', name: 'Brachial Pulse', shortName: 'Brachial', description: 'Brachial artery, located on the medial aspect of the upper arm', emsRelevance: 'Primary pulse check site for infants. Used for blood pressure measurement. IV access nearby', x: 12, y: 28, width: 12, height: 8, color: '#F97316' },
+  { id: 'radial', name: 'Radial Pulse', shortName: 'Radial', description: 'Radial artery, located at the wrist on the thumb side', emsRelevance: 'Most commonly assessed peripheral pulse. Indicates adequate systolic BP (>80 mmHg). Used for HR and rhythm assessment', x: 8, y: 46, width: 12, height: 8, color: '#FB923C' },
+  { id: 'femoral', name: 'Femoral Pulse', shortName: 'Femoral', description: 'Femoral artery, located in the groin below the inguinal ligament', emsRelevance: 'Central pulse used in CPR for children. Indicates aortic valve competence. Major hemorrhage control site (pulse point compression)', x: 38, y: 56, width: 12, height: 8, color: '#E11D48' },
+  { id: 'popliteal', name: 'Popliteal Pulse', shortName: 'Popliteal', description: 'Popliteal artery, located behind the knee in the popliteal fossa', emsRelevance: 'Difficult to palpate but indicates femoral artery patency. Used for BP measurement in thigh. Assessed in lower extremity vascular disease', x: 40, y: 72, width: 12, height: 8, color: '#BE185D' },
+  { id: 'post-tibial', name: 'Posterior Tibial Pulse', shortName: 'Post. Tibial', description: 'Posterior tibial artery, located behind the medial malleolus (ankle)', emsRelevance: 'Assesses lower extremity perfusion. Important in diabetic foot assessment. Absence indicates peripheral vascular disease', x: 34, y: 86, width: 14, height: 8, color: '#A855F7' },
+  { id: 'dorsalis-pedis', name: 'Dorsalis Pedis Pulse', shortName: 'D. Pedis', description: 'Dorsalis pedis artery, located on the top of the foot', emsRelevance: 'Assesses distal lower extremity perfusion. Check after leg injury/surgery. Absent pulse may indicate arterial occlusion. Compare bilateral', x: 48, y: 92, width: 14, height: 8, color: '#7C3AED' },
+]
+
+const brainRegions: AnatomyRegion[] = [
+  { id: 'frontal', name: 'Frontal Lobe', shortName: 'Frontal', description: 'Largest lobe, controls executive functions, motor skills, speech production (Broca\'s area), and personality', emsRelevance: 'Head trauma here affects behavior and motor control. GCS assessment of verbal/motor response. Frontal lobe injury = personality changes, poor judgment', x: 12, y: 18, width: 28, height: 24, color: '#6366F1' },
+  { id: 'parietal', name: 'Parietal Lobe', shortName: 'Parietal', description: 'Processes sensory information, spatial awareness, and navigation. Contains primary somatosensory cortex', emsRelevance: 'Injury causes sensory loss, neglect syndrome. Stroke here = contralateral sensory deficits. Assess with light touch and pain response', x: 42, y: 12, width: 22, height: 20, color: '#3B82F6' },
+  { id: 'temporal', name: 'Temporal Lobe', shortName: 'Temporal', description: 'Processes auditory information, memory formation (hippocampus), and language comprehension (Wernicke\'s area)', emsRelevance: 'Head trauma can cause hearing loss, memory problems. Temporal lobe seizures mimic psychiatric conditions. Basilar skull fracture signs: Battle sign, raccoon eyes', x: 14, y: 48, width: 24, height: 18, color: '#10B981' },
+  { id: 'occipital', name: 'Occipital Lobe', shortName: 'Occipital', description: 'Primary visual processing center, interprets visual stimuli from the eyes', emsRelevance: 'Injury causes visual field deficits, cortical blindness. Stroke here = homonymous hemianopsia. Assess pupillary response', x: 68, y: 20, width: 20, height: 18, color: '#F59E0B' },
+  { id: 'cerebellum', name: 'Cerebellum', shortName: 'Cerebellum', description: 'Coordinates voluntary movement, balance, posture, and motor learning. Contains more neurons than the rest of the brain combined', emsRelevance: 'Ataxia and loss of coordination suggest cerebellar injury. Assess with finger-to-nose, heel-to-shin tests. Important in stroke and head trauma assessment', x: 66, y: 44, width: 22, height: 16, color: '#EF4444' },
+  { id: 'brainstem', name: 'Brain Stem', shortName: 'Brainstem', description: 'Controls vital autonomic functions: breathing, heart rate, blood pressure, consciousness. Contains midbrain, pons, medulla oblongata', emsRelevance: 'MOST CRITICAL brain area. Controls respiratory and cardiac centers. Brainstem herniation = fatal. GCS assesses brainstem function. Abnormal respiratory patterns indicate brainstem injury', x: 54, y: 62, width: 18, height: 28, color: '#EC4899' },
+  { id: 'diencephalon', name: 'Diencephalon (Thalamus/Hypothalamus)', shortName: 'Thalamus', description: 'Thalamus: relay station for sensory signals. Hypothalamus: regulates temperature, hunger, hormones, autonomic nervous system', emsRelevance: 'Hypothalamic injury = temperature dysregulation (poikilothermia). Thalamic injury = severe pain syndromes. Diabetes insipidus after TBI = hypothalamic dysfunction', x: 40, y: 34, width: 18, height: 14, color: '#8B5CF6' },
+]
+
+type DiagramType = 'body' | 'heart' | 'airway' | 'pulse' | 'brain'
 
 // ==================== SVG Gradient Definitions ====================
 function SvgDefs() {
@@ -131,6 +153,86 @@ function SvgDefs() {
         <stop offset="0%" stopColor="#1E293B" stopOpacity="0.92" />
         <stop offset="100%" stopColor="#0F172A" stopOpacity="0.88" />
       </linearGradient>
+      {/* Pulse body outline - warm red/pink gradient */}
+      <linearGradient id="pulseOutlineGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#FCA5A5" stopOpacity="0.18" />
+        <stop offset="50%" stopColor="#F87171" stopOpacity="0.12" />
+        <stop offset="100%" stopColor="#EF4444" stopOpacity="0.06" />
+      </linearGradient>
+      <linearGradient id="pulseStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#F87171" stopOpacity="0.65" />
+        <stop offset="100%" stopColor="#DC2626" stopOpacity="0.35" />
+      </linearGradient>
+      {/* Brain outline gradient */}
+      <linearGradient id="brainFillGrad" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0%" stopColor="#C4B5FD" stopOpacity="0.2" />
+        <stop offset="50%" stopColor="#A78BFA" stopOpacity="0.12" />
+        <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.06" />
+      </linearGradient>
+      <linearGradient id="brainStrokeGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#A78BFA" stopOpacity="0.65" />
+        <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.35" />
+      </linearGradient>
+      {/* Pulse point glow filter */}
+      <filter id="pulseGlow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur" />
+        <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.27  0 0 0 0 0.27  0 0 0 0.5 0" result="glow" />
+        <feMerge>
+          <feMergeNode in="glow" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      {/* Brain subtle shadow filter */}
+      <filter id="brainShadow" x="-10%" y="-10%" width="120%" height="120%">
+        <feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#7C3AED" floodOpacity="0.12" />
+      </filter>
+      {/* Body radial background glow */}
+      <radialGradient id="bodyBgGlow" cx="50%" cy="40%" r="50%">
+        <stop offset="0%" stopColor="#94A3B8" stopOpacity="0.08" />
+        <stop offset="100%" stopColor="#94A3B8" stopOpacity="0" />
+      </radialGradient>
+      {/* Enhanced heart fill gradient with more color stops */}
+      <radialGradient id="heartFillGradRich" cx="45%" cy="35%" r="65%">
+        <stop offset="0%" stopColor="#FEE2E2" stopOpacity="0.45" />
+        <stop offset="30%" stopColor="#FECACA" stopOpacity="0.35" />
+        <stop offset="60%" stopColor="#FCA5A5" stopOpacity="0.22" />
+        <stop offset="100%" stopColor="#F87171" stopOpacity="0.08" />
+      </radialGradient>
+      <linearGradient id="heartStrokeGradRich" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0%" stopColor="#FB7185" stopOpacity="0.8" />
+        <stop offset="50%" stopColor="#F43F5E" stopOpacity="0.5" />
+        <stop offset="100%" stopColor="#E11D48" stopOpacity="0.3" />
+      </linearGradient>
+      {/* Blood flow gradient - oxygenated (red) */}
+      <linearGradient id="oxyBloodGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#EF4444" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#DC2626" stopOpacity="0.4" />
+      </linearGradient>
+      {/* Blood flow gradient - deoxygenated (blue) */}
+      <linearGradient id="deoxyBloodGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.7" />
+        <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.4" />
+      </linearGradient>
+      {/* Enhanced airway fill gradient */}
+      <linearGradient id="airwayFillGradRich" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.25" />
+        <stop offset="40%" stopColor="#BFDBFE" stopOpacity="0.15" />
+        <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.06" />
+      </linearGradient>
+      <linearGradient id="airwayStrokeGradRich" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#93C5FD" stopOpacity="0.6" />
+        <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.35" />
+      </linearGradient>
+      {/* Pulse body radial background glow */}
+      <radialGradient id="pulseBgGlow" cx="50%" cy="40%" r="50%">
+        <stop offset="0%" stopColor="#EF4444" stopOpacity="0.06" />
+        <stop offset="100%" stopColor="#EF4444" stopOpacity="0" />
+      </radialGradient>
+      {/* Brain radial background glow */}
+      <radialGradient id="brainBgGlow" cx="40%" cy="35%" r="45%">
+        <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.06" />
+        <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
+      </radialGradient>
     </defs>
   )
 }
@@ -148,9 +250,9 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
   const { settings } = useAppStore()
   const isDark = settings.theme === 'dark'
 
-  const regions = type === 'body' ? bodyRegions : type === 'heart' ? heartRegions : airwayRegions
-  const title = type === 'body' ? 'Human Body (Anterior View)' : type === 'heart' ? 'Heart Anatomy' : 'Airway Anatomy'
-  const icon = type === 'body' ? <Activity className="w-5 h-5" /> : type === 'heart' ? <Heart className="w-5 h-5" /> : <Wind className="w-5 h-5" />
+  const regions = type === 'body' ? bodyRegions : type === 'heart' ? heartRegions : type === 'airway' ? airwayRegions : type === 'pulse' ? pulseRegions : brainRegions
+  const title = type === 'body' ? 'Human Body (Anterior View)' : type === 'heart' ? 'Heart Anatomy' : type === 'airway' ? 'Airway Anatomy' : type === 'pulse' ? '9 Pulse Points' : 'Brain Anatomy (Lateral View)'
+  const icon = type === 'body' ? <Activity className="w-5 h-5" /> : type === 'heart' ? <Heart className="w-5 h-5" /> : type === 'airway' ? <Wind className="w-5 h-5" /> : type === 'pulse' ? <Activity className="w-5 h-5" /> : <Brain className="w-5 h-5" />
 
   // Pan handlers
   const handlePanStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
@@ -300,86 +402,457 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
                 >
                   <SvgDefs />
 
+                  {/* CSS animation for pulse points */}
+                  <style>{`
+                    @keyframes pulseRing {
+                      0% { r: 1.5; opacity: 0.8; }
+                      100% { r: 4; opacity: 0; }
+                    }
+                    @keyframes heartbeat {
+                      0%, 100% { opacity: 0.6; }
+                      50% { opacity: 1; }
+                    }
+                    .pulse-ring-anim {
+                      animation: pulseRing 1.5s ease-out infinite;
+                    }
+                    .heartbeat-anim {
+                      animation: heartbeat 1.2s ease-in-out infinite;
+                    }
+                  `}</style>
+
                   {/* Background body outline */}
                   {type === 'body' && (
                     <g filter="url(#softShadow)">
-                      {/* Head - more anatomical */}
-                      <ellipse
-                        cx="50" cy="8" rx="12" ry="10"
-                        fill="url(#bodyOutlineGrad)"
-                        stroke="url(#bodyStrokeGrad)"
-                        strokeWidth="0.4"
-                      />
-                      {/* Torso */}
+                      {/* Radial background glow */}
+                      <circle cx="50" cy="38" r="35" fill="url(#bodyBgGlow)" />
+                      {/* Head - more anatomical with jaw line */}
                       <path
-                        d="M30 18 Q30 17 32 17 L68 17 Q70 17 70 18 L70 55 Q70 58 68 58 L32 58 Q30 58 30 55 Z"
+                        d="M38 4 Q38 0 50 0 Q62 0 62 4 L62 10 Q62 16 56 16 L54 16 Q52 18 50 18 Q48 18 46 16 L44 16 Q38 16 38 10 Z"
                         fill="url(#bodyOutlineGrad)"
                         stroke="url(#bodyStrokeGrad)"
-                        strokeWidth="0.4"
+                        strokeWidth="0.45"
                       />
-                      {/* Left arm */}
+                      {/* Neck with slight trapezoid suggestion */}
                       <path
-                        d="M30 20 Q28 20 26 22 L12 38 Q10 40 10 42 L10 56 Q10 58 12 58 L16 58 Q18 58 18 56 L20 42 L28 28 L30 26"
+                        d="M44 16 L44 19 Q44 20 42 20 L38 20 Q36 20 35 19 L34 18 M56 16 L56 19 Q56 20 58 20 L62 20 Q64 20 65 19 L66 18"
+                        fill="none"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Shoulders with natural curves */}
+                      <path
+                        d="M35 20 Q30 20 26 23 L22 27 Q20 29 20 31"
+                        fill="none"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.35"
+                      />
+                      <path
+                        d="M65 20 Q70 20 74 23 L78 27 Q80 29 80 31"
+                        fill="none"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Torso with natural taper */}
+                      <path
+                        d="M30 20 Q30 19 34 19 L66 19 Q70 19 70 20 L71 38 Q71 50 69 55 Q68 58 66 58 L34 58 Q32 58 31 55 Q29 50 29 38 Z"
                         fill="url(#bodyOutlineGrad)"
                         stroke="url(#bodyStrokeGrad)"
-                        strokeWidth="0.4"
+                        strokeWidth="0.45"
+                      />
+                      {/* Left arm with shoulder curve, elbow, hand */}
+                      <path
+                        d="M30 22 Q28 21 26 23 L20 31 Q18 33 17 36 L12 44 Q10 47 10 50 L10 56 Q10 58 11 59 Q12 60 14 60 L16 60 Q18 60 18 58 L18 54 L20 44 L26 34 L30 28"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.45"
                       />
                       {/* Right arm */}
                       <path
-                        d="M70 20 Q72 20 74 22 L88 38 Q90 40 90 42 L90 56 Q90 58 88 58 L84 58 Q82 58 82 56 L80 42 L72 28 L70 26"
+                        d="M70 22 Q72 21 74 23 L80 31 Q82 33 83 36 L88 44 Q90 47 90 50 L90 56 Q90 58 89 59 Q88 60 86 60 L84 60 Q82 60 82 58 L82 54 L80 44 L74 34 L70 28"
                         fill="url(#bodyOutlineGrad)"
                         stroke="url(#bodyStrokeGrad)"
-                        strokeWidth="0.4"
+                        strokeWidth="0.45"
                       />
-                      {/* Left leg */}
+                      {/* Left leg with natural taper and foot */}
                       <path
-                        d="M32 58 L32 62 L34 62 L34 92 Q34 94 36 94 L44 94 Q46 94 46 92 L46 62 L48 62 L48 58"
+                        d="M32 58 L32 62 L34 62 L34 88 Q34 90 34 92 L34 94 Q34 96 36 96 L42 96 Q44 96 44 94 Q44 92 44 90 L44 62 L48 62 L48 58"
                         fill="url(#bodyOutlineGrad)"
                         stroke="url(#bodyStrokeGrad)"
-                        strokeWidth="0.4"
+                        strokeWidth="0.45"
+                      />
+                      {/* Left foot suggestion */}
+                      <path
+                        d="M34 94 Q34 96 30 96 L28 95 Q26 94 28 93 L34 92"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.3"
                       />
                       {/* Right leg */}
                       <path
-                        d="M52 58 L52 62 L54 62 L54 92 Q54 94 56 94 L64 94 Q66 94 66 92 L66 62 L68 62 L68 58"
+                        d="M52 58 L52 62 L54 62 L54 88 Q54 90 54 92 L54 94 Q54 96 56 96 L62 96 Q64 96 64 94 Q64 92 64 90 L64 62 L68 62 L68 58"
                         fill="url(#bodyOutlineGrad)"
                         stroke="url(#bodyStrokeGrad)"
-                        strokeWidth="0.4"
+                        strokeWidth="0.45"
                       />
-                      {/* Center line */}
-                      <line x1="50" y1="18" x2="50" y2="58" stroke="#94A3B8" strokeWidth="0.15" strokeDasharray="1 1" opacity="0.3" />
+                      {/* Right foot suggestion */}
+                      <path
+                        d="M64 94 Q64 96 68 96 L70 95 Q72 94 70 93 L64 92"
+                        fill="url(#bodyOutlineGrad)"
+                        stroke="url(#bodyStrokeGrad)"
+                        strokeWidth="0.3"
+                      />
+                      {/* Center line (sternum) */}
+                      <line x1="50" y1="19" x2="50" y2="58" stroke="#94A3B8" strokeWidth="0.15" strokeDasharray="1 1" opacity="0.3" />
+                      {/* Clavicle suggestions */}
+                      <path d="M38 21 Q42 20 50 20 Q58 20 62 21" fill="none" stroke="#94A3B8" strokeWidth="0.12" opacity="0.25" />
+                      {/* Sternum line */}
+                      <line x1="50" y1="22" x2="50" y2="38" stroke="#94A3B8" strokeWidth="0.12" strokeDasharray="0.8 0.8" opacity="0.2" />
+                      {/* Rib suggestions */}
+                      <path d="M38 26 Q44 24 50 24" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.15" />
+                      <path d="M50 24 Q56 24 62 26" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.15" />
+                      <path d="M36 30 Q43 28 50 28" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.15" />
+                      <path d="M50 28 Q57 28 64 30" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.15" />
+                      <path d="M35 34 Q43 32 50 32" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.15" />
+                      <path d="M50 32 Q57 32 65 34" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.15" />
+                      {/* Navel suggestion */}
+                      <circle cx="50" cy="44" r="0.6" fill="none" stroke="#94A3B8" strokeWidth="0.1" opacity="0.2" />
+                      {/* Double-line effect on torso outline */}
+                      <path
+                        d="M31 22 Q31 20 35 20 L65 20 Q69 20 69 22"
+                        fill="none"
+                        stroke="#94A3B8"
+                        strokeWidth="0.1"
+                        opacity="0.15"
+                      />
                     </g>
                   )}
 
                   {type === 'heart' && (
                     <g filter="url(#softShadow)">
-                      {/* Heart shape - softer gradient */}
+                      {/* Heart shape - anatomically correct, slightly asymmetric */}
                       <path
-                        d="M50 92 Q18 68 22 38 Q22 16 50 10 Q78 16 78 38 Q82 68 50 92Z"
-                        fill="url(#heartFillGrad)"
-                        stroke="url(#heartStrokeGrad)"
-                        strokeWidth="0.5"
+                        d="M50 95 Q16 70 18 40 Q18 24 32 14 Q42 8 50 12 Q58 8 68 14 Q82 24 82 40 Q84 70 50 95Z"
+                        fill="url(#heartFillGradRich)"
+                        stroke="url(#heartStrokeGradRich)"
+                        strokeWidth="0.55"
+                      />
+                      {/* Inner heart shadow for depth */}
+                      <path
+                        d="M50 90 Q22 68 24 42 Q24 28 36 18 Q44 12 50 16 Q56 12 64 18 Q76 28 76 42 Q78 68 50 90Z"
+                        fill="none"
+                        stroke="#FCA5A5"
+                        strokeWidth="0.12"
+                        opacity="0.3"
                       />
                       {/* Septum line (dividing left/right) */}
-                      <line x1="50" y1="18" x2="50" y2="85" stroke="#F87171" strokeWidth="0.2" strokeDasharray="1.5 1" opacity="0.35" />
+                      <line x1="50" y1="18" x2="50" y2="88" stroke="#F87171" strokeWidth="0.2" strokeDasharray="1.5 1" opacity="0.35" />
                       {/* AV plane line (dividing atria/ventricles) */}
-                      <line x1="28" y1="42" x2="72" y2="42" stroke="#F87171" strokeWidth="0.2" strokeDasharray="1.5 1" opacity="0.35" />
+                      <line x1="25" y1="42" x2="75" y2="42" stroke="#F87171" strokeWidth="0.2" strokeDasharray="1.5 1" opacity="0.35" />
+                      {/* Valve positions - 4 diamond shapes */}
+                      {/* Tricuspid valve (right AV) */}
+                      <path d="M44 40 L46 38 L48 40 L46 42 Z" fill="#F87171" opacity="0.5" />
+                      {/* Mitral valve (left AV) */}
+                      <path d="M52 40 L54 38 L56 40 L54 42 Z" fill="#EF4444" opacity="0.5" />
+                      {/* Pulmonary valve */}
+                      <path d="M40 22 L42 20 L44 22 L42 24 Z" fill="#60A5FA" opacity="0.4" />
+                      {/* Aortic valve */}
+                      <path d="M56 22 L58 20 L60 22 L58 24 Z" fill="#F59E0B" opacity="0.4" />
+                      {/* Coronary artery suggestions */}
+                      <path d="M50 30 Q44 34 40 42 Q38 48 42 56" fill="none" stroke="#F87171" strokeWidth="0.15" opacity="0.3" />
+                      <path d="M50 30 Q56 34 60 42 Q62 48 58 56" fill="none" stroke="#F87171" strokeWidth="0.15" opacity="0.3" />
+                      <path d="M42 56 Q44 62 48 68 Q50 72 50 76" fill="none" stroke="#F87171" strokeWidth="0.12" opacity="0.2" />
+                      <path d="M58 56 Q56 62 52 68 Q50 72 50 76" fill="none" stroke="#F87171" strokeWidth="0.12" opacity="0.2" />
+                      {/* Blood flow arrows - deoxygenated (blue) into right side */}
+                      <path d="M30 8 L36 14" fill="none" stroke="url(#deoxyBloodGrad)" strokeWidth="0.3" markerEnd="url(#arrowBlue)" />
+                      <path d="M36 14 L42 22" fill="none" stroke="url(#deoxyBloodGrad)" strokeWidth="0.25" opacity="0.6" />
+                      {/* Blood flow arrows - oxygenated (red) from left side */}
+                      <path d="M58 22 L62 14" fill="none" stroke="url(#oxyBloodGrad)" strokeWidth="0.25" opacity="0.6" />
+                      <path d="M62 14 L70 8" fill="none" stroke="url(#oxyBloodGrad)" strokeWidth="0.3" />
+                      {/* Small arrowheads for blood flow */}
+                      <polygon points="36,14 34,12 38,12" fill="#60A5FA" opacity="0.5" />
+                      <polygon points="70,8 68,6 72,6" fill="#EF4444" opacity="0.5" />
                     </g>
                   )}
 
                   {type === 'airway' && (
                     <g filter="url(#softShadow)">
-                      {/* Main airway tube */}
+                      {/* Nasal cavity - wider at top */}
                       <path
-                        d="M35 2 Q30 2 30 8 L30 50 Q30 55 35 58 L40 60 Q45 62 50 62 Q55 62 60 60 L65 58 Q70 55 70 50 L70 8 Q70 2 65 2 Z"
-                        fill="url(#airwayFillGrad)"
-                        stroke="url(#airwayStrokeGrad)"
+                        d="M42 2 Q38 2 36 4 L34 8 Q32 12 36 14 L40 14 Q42 14 44 12 L44 6 Q44 2 42 2Z"
+                        fill="url(#airwayFillGradRich)"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Oral cavity / Pharynx - wider passage */}
+                      <path
+                        d="M36 14 Q32 14 32 18 L32 22 Q32 26 36 28 L44 30 Q48 32 50 32 Q52 32 56 30 L64 28 Q68 26 68 22 L68 18 Q68 14 64 14 L56 14 Q52 14 50 14 Q48 14 44 14 Z"
+                        fill="url(#airwayFillGradRich)"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Larynx - narrowing with vocal cord suggestion */}
+                      <path
+                        d="M44 30 Q42 30 42 32 L42 36 Q42 38 44 38 L56 38 Q58 38 58 36 L58 32 Q58 30 56 30 Z"
+                        fill="url(#airwayFillGradRich)"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Vocal cords suggestion */}
+                      <line x1="44" y1="34" x2="56" y2="34" stroke="#EF4444" strokeWidth="0.15" strokeDasharray="1 0.5" opacity="0.35" />
+                      <line x1="46" y1="33" x2="54" y2="33" stroke="#EF4444" strokeWidth="0.1" opacity="0.2" />
+                      <line x1="46" y1="35" x2="54" y2="35" stroke="#EF4444" strokeWidth="0.1" opacity="0.2" />
+                      {/* Trachea - tube with rings */}
+                      <path
+                        d="M44 38 L44 54 Q44 56 46 56 L54 56 Q56 56 56 54 L56 38"
+                        fill="url(#airwayFillGradRich)"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Tracheal rings */}
+                      <line x1="44" y1="42" x2="56" y2="42" stroke="#60A5FA" strokeWidth="0.1" opacity="0.25" />
+                      <line x1="44" y1="46" x2="56" y2="46" stroke="#60A5FA" strokeWidth="0.1" opacity="0.25" />
+                      <line x1="44" y1="50" x2="56" y2="50" stroke="#60A5FA" strokeWidth="0.1" opacity="0.25" />
+                      {/* Bronchi - branching */}
+                      <path
+                        d="M44 56 Q38 58 28 62 Q24 64 20 68"
+                        fill="none"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      <path
+                        d="M56 56 Q62 58 72 62 Q76 64 80 68"
+                        fill="none"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Left lung - more realistic shape */}
+                      <path
+                        d="M4 68 Q2 62 6 58 Q12 54 20 56 Q26 58 28 62 L30 68 Q32 78 28 86 Q24 92 18 94 Q12 96 8 92 Q4 88 2 80 Z"
+                        fill="url(#airwayFillGradRich)"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Right lung - slightly larger (anatomically correct) */}
+                      <path
+                        d="M96 68 Q98 62 94 58 Q88 54 80 56 Q74 58 72 62 L70 68 Q68 78 72 86 Q76 92 82 94 Q88 96 92 92 Q96 88 98 80 Z"
+                        fill="url(#airwayFillGradRich)"
+                        stroke="url(#airwayStrokeGradRich)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Alveoli suggestions at lung bases */}
+                      <circle cx="12" cy="88" r="1.5" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.3" />
+                      <circle cx="16" cy="90" r="1.2" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.3" />
+                      <circle cx="10" cy="84" r="1" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.25" />
+                      <circle cx="18" cy="86" r="1.3" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.25" />
+                      <circle cx="84" cy="88" r="1.5" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.3" />
+                      <circle cx="88" cy="90" r="1.2" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.3" />
+                      <circle cx="90" cy="84" r="1" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.25" />
+                      <circle cx="82" cy="86" r="1.3" fill="none" stroke="#93C5FD" strokeWidth="0.1" opacity="0.25" />
+                      {/* Air flow arrows */}
+                      <polygon points="50,8 48,6 52,6" fill="#60A5FA" opacity="0.35" />
+                      <line x1="50" y1="10" x2="50" y2="20" stroke="#60A5FA" strokeWidth="0.15" strokeDasharray="1 0.5" opacity="0.3" />
+                      <polygon points="50,22 48,20 52,20" fill="#60A5FA" opacity="0.3" />
+                      <line x1="50" y1="24" x2="50" y2="38" stroke="#60A5FA" strokeWidth="0.15" strokeDasharray="1 0.5" opacity="0.25" />
+                      <polygon points="50,40 48,38 52,38" fill="#60A5FA" opacity="0.25" />
+                      {/* Center line */}
+                      <line x1="50" y1="5" x2="50" y2="56" stroke="#60A5FA" strokeWidth="0.12" strokeDasharray="0.8 0.8" opacity="0.2" />
+                    </g>
+                  )}
+
+                  {type === 'pulse' && (
+                    <g filter="url(#softShadow)">
+                      {/* Radial background glow - warm red */}
+                      <circle cx="50" cy="38" r="35" fill="url(#pulseBgGlow)" />
+                      {/* Head */}
+                      <path
+                        d="M38 4 Q38 0 50 0 Q62 0 62 4 L62 10 Q62 16 56 16 L54 16 Q52 18 50 18 Q48 18 46 16 L44 16 Q38 16 38 10 Z"
+                        fill="url(#pulseOutlineGrad)"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Neck */}
+                      <path
+                        d="M44 16 L44 19 Q44 20 42 20 L38 20 Q36 20 35 19 L34 18 M56 16 L56 19 Q56 20 58 20 L62 20 Q64 20 65 19 L66 18"
+                        fill="none"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.35"
+                      />
+                      {/* Shoulders */}
+                      <path d="M35 20 Q30 20 26 23 L22 27 Q20 29 20 31" fill="none" stroke="url(#pulseStrokeGrad)" strokeWidth="0.35" />
+                      <path d="M65 20 Q70 20 74 23 L78 27 Q80 29 80 31" fill="none" stroke="url(#pulseStrokeGrad)" strokeWidth="0.35" />
+                      {/* Torso */}
+                      <path
+                        d="M30 20 Q30 19 34 19 L66 19 Q70 19 70 20 L71 38 Q71 50 69 55 Q68 58 66 58 L34 58 Q32 58 31 55 Q29 50 29 38 Z"
+                        fill="url(#pulseOutlineGrad)"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Left arm */}
+                      <path
+                        d="M30 22 Q28 21 26 23 L20 31 Q18 33 17 36 L12 44 Q10 47 10 50 L10 56 Q10 58 11 59 Q12 60 14 60 L16 60 Q18 60 18 58 L18 54 L20 44 L26 34 L30 28"
+                        fill="url(#pulseOutlineGrad)"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Right arm */}
+                      <path
+                        d="M70 22 Q72 21 74 23 L80 31 Q82 33 83 36 L88 44 Q90 47 90 50 L90 56 Q90 58 89 59 Q88 60 86 60 L84 60 Q82 60 82 58 L82 54 L80 44 L74 34 L70 28"
+                        fill="url(#pulseOutlineGrad)"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Left leg */}
+                      <path
+                        d="M32 58 L32 62 L34 62 L34 88 Q34 90 34 92 L34 94 Q34 96 36 96 L42 96 Q44 96 44 94 Q44 92 44 90 L44 62 L48 62 L48 58"
+                        fill="url(#pulseOutlineGrad)"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Left foot */}
+                      <path d="M34 94 Q34 96 30 96 L28 95 Q26 94 28 93 L34 92" fill="url(#pulseOutlineGrad)" stroke="url(#pulseStrokeGrad)" strokeWidth="0.3" />
+                      {/* Right leg */}
+                      <path
+                        d="M52 58 L52 62 L54 62 L54 88 Q54 90 54 92 L54 94 Q54 96 56 96 L62 96 Q64 96 64 94 Q64 92 64 90 L64 62 L68 62 L68 58"
+                        fill="url(#pulseOutlineGrad)"
+                        stroke="url(#pulseStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Right foot */}
+                      <path d="M64 94 Q64 96 68 96 L70 95 Q72 94 70 93 L64 92" fill="url(#pulseOutlineGrad)" stroke="url(#pulseStrokeGrad)" strokeWidth="0.3" />
+                      {/* Center line */}
+                      <line x1="50" y1="19" x2="50" y2="58" stroke="#F87171" strokeWidth="0.12" strokeDasharray="1 1" opacity="0.2" />
+
+                      {/* Animated pulse point indicators */}
+                      {/* Temporal pulse - temple area */}
+                      <circle cx="40" cy="6" r="1.5" fill="#EF4444" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="40" cy="6" r="1.5" fill="none" stroke="#EF4444" strokeWidth="0.15" className="pulse-ring-anim" />
+                      {/* Dotted leader line to label area */}
+                      <line x1="40" y1="8" x2="38" y2="4" stroke="#EF4444" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Carotid pulse - neck */}
+                      <circle cx="58" cy="16" r="1.5" fill="#DC2626" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="58" cy="16" r="1.5" fill="none" stroke="#DC2626" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '0.2s' }} />
+                      <line x1="58" y1="18" x2="60" y2="14" stroke="#DC2626" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Apical pulse - chest left */}
+                      <circle cx="45" cy="30" r="1.5" fill="#F43F5E" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="45" cy="30" r="1.5" fill="none" stroke="#F43F5E" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '0.4s' }} />
+                      <line x1="45" y1="32" x2="44" y2="28" stroke="#F43F5E" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Brachial pulse - upper arm */}
+                      <circle cx="16" cy="32" r="1.5" fill="#F97316" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="16" cy="32" r="1.5" fill="none" stroke="#F97316" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '0.6s' }} />
+                      <line x1="16" y1="34" x2="14" y2="28" stroke="#F97316" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Radial pulse - wrist */}
+                      <circle cx="12" cy="48" r="1.5" fill="#FB923C" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="12" cy="48" r="1.5" fill="none" stroke="#FB923C" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '0.8s' }} />
+                      <line x1="12" y1="50" x2="10" y2="46" stroke="#FB923C" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Femoral pulse - groin */}
+                      <circle cx="42" cy="58" r="1.5" fill="#E11D48" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="42" cy="58" r="1.5" fill="none" stroke="#E11D48" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '1.0s' }} />
+                      <line x1="42" y1="60" x2="40" y2="56" stroke="#E11D48" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Popliteal pulse - behind knee */}
+                      <circle cx="44" cy="74" r="1.5" fill="#BE185D" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="44" cy="74" r="1.5" fill="none" stroke="#BE185D" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '1.2s' }} />
+                      <line x1="44" y1="76" x2="42" y2="72" stroke="#BE185D" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Posterior tibial pulse - ankle */}
+                      <circle cx="38" cy="88" r="1.5" fill="#A855F7" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="38" cy="88" r="1.5" fill="none" stroke="#A855F7" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '1.4s' }} />
+                      <line x1="38" y1="90" x2="36" y2="86" stroke="#A855F7" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+
+                      {/* Dorsalis pedis pulse - top of foot */}
+                      <circle cx="52" cy="94" r="1.5" fill="#7C3AED" opacity="0.8" filter="url(#pulseGlow)" className="heartbeat-anim" />
+                      <circle cx="52" cy="94" r="1.5" fill="none" stroke="#7C3AED" strokeWidth="0.15" className="pulse-ring-anim" style={{ animationDelay: '1.6s' }} />
+                      <line x1="52" y1="96" x2="50" y2="92" stroke="#7C3AED" strokeWidth="0.1" strokeDasharray="0.5 0.3" opacity="0.4" />
+                    </g>
+                  )}
+
+                  {type === 'brain' && (
+                    <g filter="url(#brainShadow)">
+                      {/* Radial background glow */}
+                      <circle cx="40" cy="38" r="38" fill="url(#brainBgGlow)" />
+                      {/* Main brain outline - lateral (side) view */}
+                      <path
+                        d="M10 40 Q8 28 12 18 Q16 10 26 6 Q36 2 48 4 Q58 2 66 6 Q74 10 78 18 Q82 26 80 36 Q82 42 78 48 Q76 52 78 56 Q80 60 76 64 Q72 68 68 66 Q64 70 58 72 Q52 74 48 76 Q44 80 44 86 Q44 90 46 94 L48 98 Q48 100 46 100 L42 100 Q40 98 40 96 Q40 92 38 88 Q36 84 32 82 Q28 80 24 78 Q18 74 14 68 Q10 60 10 52 Z"
+                        fill="url(#brainFillGrad)"
+                        stroke="url(#brainStrokeGrad)"
+                        strokeWidth="0.55"
+                      />
+                      {/* Cerebellum - separate rounded structure at back-bottom */}
+                      <path
+                        d="M68 66 Q74 62 78 58 Q82 54 80 48 Q84 52 84 58 Q84 66 78 72 Q72 78 66 76 Q62 74 64 70 Z"
+                        fill="url(#brainFillGrad)"
+                        stroke="url(#brainStrokeGrad)"
+                        strokeWidth="0.45"
+                      />
+                      {/* Cerebellum horizontal striations */}
+                      <path d="M70 62 Q76 60 80 56" fill="none" stroke="#A78BFA" strokeWidth="0.1" opacity="0.25" />
+                      <path d="M68 66 Q74 64 80 60" fill="none" stroke="#A78BFA" strokeWidth="0.1" opacity="0.25" />
+                      <path d="M66 70 Q72 68 78 64" fill="none" stroke="#A78BFA" strokeWidth="0.1" opacity="0.25" />
+                      {/* Brainstem extending downward */}
+                      <path
+                        d="M42 76 Q40 80 40 86 Q40 92 42 96 L44 100 Q46 102 48 100 L46 96 Q44 92 44 86 Q44 80 46 76 Z"
+                        fill="url(#brainFillGrad)"
+                        stroke="url(#brainStrokeGrad)"
                         strokeWidth="0.4"
                       />
-                      {/* Lungs suggestion */}
-                      <ellipse cx="30" cy="82" rx="18" ry="16" fill="url(#airwayFillGrad)" stroke="url(#airwayStrokeGrad)" strokeWidth="0.3" />
-                      <ellipse cx="70" cy="82" rx="18" ry="16" fill="url(#airwayFillGrad)" stroke="url(#airwayStrokeGrad)" strokeWidth="0.3" />
-                      {/* Center line */}
-                      <line x1="50" y1="5" x2="50" y2="60" stroke="#60A5FA" strokeWidth="0.15" strokeDasharray="1 1" opacity="0.3" />
+                      {/* Lobe boundary lines - dashed */}
+                      {/* Central sulcus (frontal/parietal boundary) */}
+                      <path
+                        d="M48 6 Q50 14 52 22 Q54 30 52 38"
+                        fill="none"
+                        stroke="#A78BFA"
+                        strokeWidth="0.2"
+                        strokeDasharray="1.5 0.8"
+                        opacity="0.4"
+                      />
+                      {/* Lateral sulcus (Sylvian fissure - temporal boundary) */}
+                      <path
+                        d="M26 42 Q34 38 44 36 Q52 34 60 38"
+                        fill="none"
+                        stroke="#A78BFA"
+                        strokeWidth="0.2"
+                        strokeDasharray="1.5 0.8"
+                        opacity="0.4"
+                      />
+                      {/* Parieto-occipital sulcus */}
+                      <path
+                        d="M62 12 Q64 20 66 28 Q68 36 66 44"
+                        fill="none"
+                        stroke="#A78BFA"
+                        strokeWidth="0.2"
+                        strokeDasharray="1.5 0.8"
+                        opacity="0.4"
+                      />
+                      {/* Brain surface wrinkle suggestions */}
+                      {/* Frontal lobe wrinkles */}
+                      <path d="M20 16 Q28 14 36 16" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M18 22 Q26 20 34 22 Q40 24 44 22" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M16 28 Q24 26 32 28 Q38 30 42 28" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M18 34 Q26 32 34 34" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      {/* Parietal lobe wrinkles */}
+                      <path d="M54 10 Q58 12 62 10" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M52 16 Q56 18 60 16 Q64 14 66 16" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M54 22 Q58 24 62 22" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      {/* Temporal lobe wrinkles */}
+                      <path d="M18 48 Q24 46 30 48" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M16 54 Q22 52 28 54" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M18 60 Q24 58 30 60" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      {/* Occipital wrinkles */}
+                      <path d="M70 18 Q74 22 72 28" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      <path d="M72 24 Q76 28 74 34" fill="none" stroke="#8B5CF6" strokeWidth="0.1" opacity="0.2" />
+                      {/* Subtle shadow overlay for depth */}
+                      <path
+                        d="M10 40 Q8 28 12 18 Q16 10 26 6 Q36 2 48 4 Q58 2 66 6 Q74 10 78 18 Q82 26 80 36 Q82 42 78 48"
+                        fill="none"
+                        stroke="#7C3AED"
+                        strokeWidth="0.08"
+                        opacity="0.15"
+                      />
                     </g>
                   )}
 
@@ -506,7 +979,7 @@ function InteractiveDiagram({ type }: { type: DiagramType }) {
                   </div>
                   <div>
                     <h4 className="font-semibold text-sm leading-tight">{selectedRegion.name}</h4>
-                    <p className="text-[10px] text-muted-foreground">{type === 'body' ? 'Body Region' : type === 'heart' ? 'Heart Chamber' : 'Airway Structure'}</p>
+                    <p className="text-[10px] text-muted-foreground">{type === 'body' ? 'Body Region' : type === 'heart' ? 'Heart Chamber' : type === 'airway' ? 'Airway Structure' : type === 'pulse' ? 'Pulse Point' : 'Brain Region'}</p>
                   </div>
                 </div>
                 <div className="space-y-3">
@@ -1354,6 +1827,8 @@ export function VisualSection() {
     { type: 'body', label: 'Human Body', icon: <Activity className="w-4 h-4" />, color: '#6366F1' },
     { type: 'heart', label: 'Heart', icon: <Heart className="w-4 h-4" />, color: '#EF4444' },
     { type: 'airway', label: 'Airway', icon: <Wind className="w-4 h-4" />, color: '#3B82F6' },
+    { type: 'pulse', label: 'Pulse Points', icon: <Activity className="w-4 h-4" />, color: '#EF4444' },
+    { type: 'brain', label: 'Brain', icon: <Brain className="w-4 h-4" />, color: '#8B5CF6' },
   ]
 
   return (
