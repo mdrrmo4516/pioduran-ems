@@ -3,7 +3,7 @@
 import React from 'react'
 import { useAppStore, type Section, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
 import { useTranslation } from '@/hooks/use-translation'
-import { BilingualTooltip } from '@/components/ems/shared-components'
+
 import {
   BookOpen, BookText, Heart, ClipboardCheck, Settings,
   ChevronDown, ChevronRight, Shield, X, Zap, Flame,
@@ -256,7 +256,7 @@ export function Sidebar() {
                     )}>
                       {item.icon}
                     </span>
-                    <BilingualTooltip translationKey={item.labelKey}><span className="flex-1 text-left">{t(item.labelKey)}</span></BilingualTooltip>
+                    <span className="flex-1 text-left">{t(item.labelKey)}</span>
                     {sectionPct > 0 && (
                       <span className={cn(
                         'text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[32px] text-center',
@@ -331,7 +331,7 @@ export function Sidebar() {
                                   </span>
                                 )}
 
-                                <BilingualTooltip translationKey={sub.labelKey}><span className="truncate flex-1">{t(sub.labelKey)}</span></BilingualTooltip>
+                                <span className="truncate flex-1">{t(sub.labelKey)}</span>
 
                                 {/* Per-item progress badge or thin bar */}
                                 {!isCompleted && subPct > 0 && item.id === 'roadmap' && (
