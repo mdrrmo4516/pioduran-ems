@@ -12,21 +12,28 @@ import { SettingsSection } from '@/components/ems/settings-section'
 import { GlobalSearch, OnboardingWalkthrough } from '@/components/ems/shared-components'
 import { BookOpen, BookText, Heart, ClipboardCheck, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/hooks/use-translation'
 
-const bottomNavItems: { section: Section; label: string; icon: React.ElementType }[] = [
-  { section: 'roadmap', label: 'Roadmap', icon: BookOpen },
-  { section: 'study', label: 'Study', icon: BookText },
-  { section: 'visual', label: 'Visual', icon: Heart },
-  { section: 'assessment', label: 'Assessment', icon: ClipboardCheck },
-  { section: 'settings', label: 'Settings', icon: Settings },
+const bottomNavKeys: { section: Section; labelKey: string; icon: React.ElementType }[] = [
+  { section: 'roadmap', labelKey: 'nav.roadmap', icon: BookOpen },
+  { section: 'study', labelKey: 'nav.study', icon: BookText },
+  { section: 'visual', labelKey: 'nav.visual', icon: Heart },
+  { section: 'assessment', labelKey: 'nav.assessment', icon: ClipboardCheck },
+  { section: 'settings', labelKey: 'nav.settings', icon: Settings },
 ]
+
+function FooterText() {
+  const { t } = useTranslation()
+  return <>{t('footer.text')}</>
+}
 
 function MobileBottomNav() {
   const { activeSection, setActiveSection, setSidebarOpen } = useAppStore()
+  const { t } = useTranslation()
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-      {bottomNavItems.map(({ section, label, icon: Icon }) => {
+      {bottomNavKeys.map(({ section, labelKey, icon: Icon }) => {
         const isActive = activeSection === section
         return (
           <button
@@ -41,12 +48,12 @@ function MobileBottomNav() {
                 ? 'text-primary'
                 : 'text-muted-foreground hover:text-foreground'
             )}
-            aria-label={label}
+            aria-label={t(labelKey)}
             aria-current={isActive ? 'page' : undefined}
           >
             <Icon className={cn('w-5 h-5', isActive && 'text-primary')} />
             <span className={cn('text-[11px] leading-tight', isActive && 'font-semibold text-primary')}>
-              {label}
+              {t(labelKey).split(' ')[0]}
             </span>
           </button>
         )
@@ -95,7 +102,7 @@ export default function HomePage() {
         {/* Footer */}
         <footer className="mt-auto px-4 md:px-6 py-3 border-t border-border bg-card text-center" role="contentinfo">
           <p className="text-xs text-muted-foreground">
-            EMS NCII TESDA Reviewer | Philippines | For educational purposes only
+            <FooterText />
           </p>
         </footer>
       </div>

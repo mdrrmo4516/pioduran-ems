@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
 import { CompetenciesSection } from '@/components/ems/competencies-section'
+import { useTranslation } from '@/hooks/use-translation'
 
 // ==================== HELPERS ====================
 
@@ -160,6 +161,7 @@ export function AcronymsPanel() {
   const { settings, progress, toggleFavoriteAcronym } = useAppStore()
   const isQuickReview = settings.learningMode === 'quickReview'
   const favoriteAcronyms = progress.favoriteAcronyms
+  const { t } = useTranslation()
 
   const { toast } = useToast()
   const [search, setSearch] = useState('')
@@ -222,10 +224,10 @@ export function AcronymsPanel() {
     const isFav = favoriteAcronyms.includes(acronym)
     toggleFavoriteAcronym(acronym)
     toast({
-      title: isFav ? 'Removed from Favorites' : 'Added to Favorites!',
-      description: isFav ? `${acronym} removed from favorites` : `${acronym} added to favorites — it will appear at the top`,
+      title: isFav ? t('common.removedFromFavorites') : t('common.addedToFavorites'),
+      description: isFav ? `${acronym} removed from favorites` : `${acronym} ${t('study.willAppearAtTop')}`,
     })
-  }, [favoriteAcronyms, toggleFavoriteAcronym, toast])
+  }, [favoriteAcronyms, toggleFavoriteAcronym, toast, t])
 
   const startQuiz = useCallback(() => {
     const shuffled = [...acronyms].sort(() => Math.random() - 0.5).slice(0, 10)
@@ -254,11 +256,11 @@ export function AcronymsPanel() {
     } else {
       setQuizMode(false)
       toast({
-        title: 'Quiz Complete!',
-        description: `Score: ${quizScore}/${quizTotal}`,
+        title: t('quiz.quizComplete'),
+        description: `${t('common.score')}: ${quizScore}/${quizTotal}`,
       })
     }
-  }, [quizCurrent, quizQuestions.length, quizScore, quizTotal, toast])
+  }, [quizCurrent, quizQuestions.length, quizScore, quizTotal, toast, t])
 
   // Framer Motion variants
   const cardVariants = {
@@ -278,9 +280,9 @@ export function AcronymsPanel() {
     return (
       <div className="content-transition space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-lg">Quiz Mode</h3>
+          <h3 className="font-semibold text-lg">{t('common.quizMode')}</h3>
           <Button variant="ghost" size="sm" onClick={() => setQuizMode(false)}>
-            <X className="w-4 h-4 mr-1" /> Exit Quiz
+            <X className="w-4 h-4 mr-1" /> {t('common.exitQuiz')}
           </Button>
         </div>
         <Card className="card-modern">
@@ -297,7 +299,7 @@ export function AcronymsPanel() {
             >
               <span className="text-4xl font-extrabold text-primary tracking-wide">{current.acronym}</span>
             </motion.div>
-            <p className="text-sm text-muted-foreground mb-4">What does this stand for?</p>
+            <p className="text-sm text-muted-foreground mb-4">{t('assessment.whatDoesThisStandFor')}</p>
             <Input
               value={quizAnswer}
               onChange={(e) => setQuizAnswer(e.target.value)}
@@ -313,7 +315,7 @@ export function AcronymsPanel() {
             />
             {!quizRevealed ? (
               <Button onClick={checkQuizAnswer} disabled={!quizAnswer.trim()}>
-                Check Answer
+                {t('common.checkAnswer')}
               </Button>
             ) : (
               <motion.div
@@ -324,7 +326,7 @@ export function AcronymsPanel() {
               >
                 <div className={cn('p-3 rounded-lg', isCorrect ? 'bg-green-50 dark:bg-green-950' : 'bg-red-50 dark:bg-red-950')}>
                   <p className={cn('font-semibold', isCorrect ? 'text-green-600' : 'text-red-600')}>
-                    {isCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                    {isCorrect ? `✓ ${t('common.correct')}` : `✗ ${t('common.incorrect')}`}
                   </p>
                   <p className="text-sm mt-1">
                     <strong className="text-primary">{current.acronym}</strong> = {current.fullTerm}
@@ -332,13 +334,13 @@ export function AcronymsPanel() {
                   <p className="text-xs text-muted-foreground mt-1">{current.definition}</p>
                 </div>
                 <Button onClick={nextQuizQuestion}>
-                  {quizCurrent < quizQuestions.length - 1 ? 'Next Question' : 'Finish Quiz'}
+                  {quizCurrent < quizQuestions.length - 1 ? t('common.next') : t('common.finish')}
                   <ArrowRight className="w-4 h-4 ml-1" />
                 </Button>
               </motion.div>
             )}
             <div className="mt-4 text-sm text-muted-foreground">
-              Score: {quizScore}/{quizTotal}
+              {t('common.score')}: {quizScore}/{quizTotal}
             </div>
           </CardContent>
         </Card>
@@ -353,14 +355,14 @@ export function AcronymsPanel() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search acronyms..."
+            placeholder={t('study.searchAcronyms')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
         <Button onClick={startQuiz} variant="outline" className="gap-2">
-          <Shuffle className="w-4 h-4" /> Quiz Me
+          <Shuffle className="w-4 h-4" /> {t('common.quiz')}
         </Button>
       </div>
 
@@ -380,7 +382,7 @@ export function AcronymsPanel() {
               return (
                 <FilterChip
                   key={cat}
-                  label={cat === 'all' ? 'All' : cat}
+                  label={cat === 'all' ? t('common.all') : t('category.' + cat)}
                   active={activeCategory === cat}
                   onClick={() => {
                     setActiveCategory(cat)
@@ -397,9 +399,9 @@ export function AcronymsPanel() {
             className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted"
           >
             {categoryExpanded ? (
-              <><ChevronUp className="w-3 h-3" /> Less</>
+              <><ChevronUp className="w-3 h-3" /> {t('common.less')}</>
             ) : (
-              <><ChevronDown className="w-3 h-3" /> More</>
+              <><ChevronDown className="w-3 h-3" /> {t('common.more')}</>
             )}
           </button>
         )}
@@ -424,12 +426,12 @@ export function AcronymsPanel() {
       {/* Results count */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Showing {filtered.length} of {acronyms.length} acronyms
+          {t('study.showing')} {filtered.length} {t('study.of')} {acronyms.length} {t('study.acronyms')}
         </p>
         {favoriteAcronyms.length > 0 && (
           <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
             <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-            <span className="font-medium">{favoriteAcronyms.length} favorite{favoriteAcronyms.length !== 1 ? 's' : ''}</span>
+            <span className="font-medium">{favoriteAcronyms.length} {t('common.favorites')}</span>
           </div>
         )}
       </div>
@@ -615,7 +617,7 @@ export function AcronymsPanel() {
         {filtered.length === 0 && (
           <EmptyState
             emoji="🔍"
-            title="No acronyms found"
+            title={t('study.noAcronyms')}
             description="Try adjusting your search or letter filter to find what you're looking for."
             onClear={() => { setSearch(''); setActiveLetter(''); setActiveCategory('all') }}
           />
@@ -629,6 +631,7 @@ export function AcronymsPanel() {
 export function DefinitionsPanel() {
   const { progress, toggleBookmark, settings } = useAppStore()
   const isQuickReview = settings.learningMode === 'quickReview'
+  const { t } = useTranslation()
 
   const { toast } = useToast()
   const [search, setSearch] = useState('')
@@ -666,7 +669,7 @@ export function DefinitionsPanel() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
-          placeholder="Search terms..."
+          placeholder={t('study.searchTerms')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -680,7 +683,7 @@ export function DefinitionsPanel() {
           return (
             <FilterChip
               key={cat}
-              label={cat}
+              label={cat === 'all' ? t('common.all') : t('category.' + cat)}
               active={activeCategory === cat}
               onClick={() => setActiveCategory(cat)}
               icon={CatIcon}
@@ -703,7 +706,7 @@ export function DefinitionsPanel() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Showing {filtered.length} of {definitions.length} terms
+        {t('study.showing')} {filtered.length} {t('study.of')} {definitions.length} {t('study.terms')}
       </p>
 
       {/* Terms list */}
@@ -762,7 +765,7 @@ export function DefinitionsPanel() {
                             e.stopPropagation()
                             toggleBookmark(item.term)
                             toast({
-                              title: isBookmarked ? 'Bookmark Removed' : 'Bookmarked!',
+                              title: isBookmarked ? t('study.bookmarkRemoved') : t('study.bookmarked'),
                               description: item.term,
                             })
                           }}
@@ -819,7 +822,7 @@ export function DefinitionsPanel() {
                     onClick={() => {
                       toggleBookmark(item.term)
                       toast({
-                        title: isBookmarked ? 'Bookmark Removed' : 'Bookmarked!',
+                        title: isBookmarked ? t('study.bookmarkRemoved') : t('study.bookmarked'),
                         description: item.term,
                       })
                     }}
@@ -840,7 +843,7 @@ export function DefinitionsPanel() {
         {filtered.length === 0 && (
           <EmptyState
             emoji="📖"
-            title="No terms found"
+            title={t('study.noTerms')}
             description="Try a different search term or category filter. You can also browse by letter using the alphabet above."
             onClear={() => { setSearch(''); setActiveCategory('all'); setActiveLetter('') }}
           />
@@ -854,6 +857,7 @@ export function DefinitionsPanel() {
 export function DrugReferencePanel() {
   const { settings } = useAppStore()
   const isQuickReview = settings.learningMode === 'quickReview'
+  const { t } = useTranslation()
 
   const [search, setSearch] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -879,8 +883,7 @@ export function DrugReferencePanel() {
       <div className="flex items-start gap-3 p-3 rounded-lg bg-ems-red/10 border border-ems-red/20">
         <AlertTriangle className="w-5 h-5 text-ems-red flex-shrink-0 mt-0.5" />
         <p className="text-sm text-foreground/80">
-          <strong>Disclaimer:</strong> For educational purposes only. Always follow your medical director&apos;s protocols.
-          Content is specific to the Philippine EMS context and BLS scope of practice.
+          <strong>{t('study.disclaimer')}</strong>
         </p>
       </div>
 
@@ -888,7 +891,7 @@ export function DrugReferencePanel() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
-          placeholder="Search drugs by name or class..."
+          placeholder={t('study.searchDrugs')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -898,7 +901,7 @@ export function DrugReferencePanel() {
       {/* Filter chips */}
       <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">Scope:</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('study.scope')}:</span>
           {['all', 'BLS', 'ALS'].map((scope) => (
             <FilterChip
               key={scope}
@@ -910,7 +913,7 @@ export function DrugReferencePanel() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground">Route:</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('study.route')}:</span>
           <select
             value={filterRoute}
             onChange={(e) => setFilterRoute(e.target.value)}
@@ -918,7 +921,7 @@ export function DrugReferencePanel() {
           >
             {routes.map((r) => (
               <option key={r} value={r}>
-                {r === 'all' ? 'All Routes' : r}
+                {r === 'all' ? t('study.allRoutes') : r}
               </option>
             ))}
           </select>
@@ -926,7 +929,7 @@ export function DrugReferencePanel() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Showing {filtered.length} of {drugs.length} drugs
+        {t('study.showing')} {filtered.length} {t('study.of')} {drugs.length} {t('study.drugs')}
       </p>
 
       {/* Drug cards */}
@@ -974,25 +977,25 @@ export function DrugReferencePanel() {
                   {isExpanded && (
                     <div className="px-4 pb-4 pt-0 content-transition space-y-3" style={{ paddingLeft: '20px' }}>
                       <div className="border-t border-border pt-4" />
-                      <InfoRow icon={<ShieldAlert className="w-4 h-4 text-ems-red" />} label="Indications" items={drug.indications} />
-                      <InfoRow icon={<AlertTriangle className="w-4 h-4 text-amber-500" />} label="Contraindications" items={drug.contraindications} />
+                      <InfoRow icon={<ShieldAlert className="w-4 h-4 text-ems-red" />} label={t('study.indications')} items={drug.indications} />
+                      <InfoRow icon={<AlertTriangle className="w-4 h-4 text-amber-500" />} label={t('study.contraindications')} items={drug.contraindications} />
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="p-3 rounded-lg bg-muted/50">
-                          <p className="text-xs font-semibold text-foreground mb-1">Adult Dose</p>
+                          <p className="text-xs font-semibold text-foreground mb-1">{t('study.adultDose')}</p>
                           <p className="text-sm text-foreground/70">{drug.adultDose}</p>
                         </div>
                         <div className="p-3 rounded-lg bg-muted/50">
-                          <p className="text-xs font-semibold text-foreground mb-1">Pediatric Dose</p>
+                          <p className="text-xs font-semibold text-foreground mb-1">{t('study.pediatricDose')}</p>
                           <p className="text-sm text-foreground/70">{drug.pediatricDose}</p>
                         </div>
                       </div>
                       <div className="p-3 rounded-lg bg-muted/50">
-                        <p className="text-xs font-semibold text-foreground mb-1">Route</p>
+                        <p className="text-xs font-semibold text-foreground mb-1">{t('study.route')}</p>
                         <p className="text-sm text-foreground/70">{drug.route}</p>
                       </div>
-                      <InfoRow icon={<Beaker className="w-4 h-4 text-purple-500" />} label="Side Effects" items={drug.sideEffects} />
+                      <InfoRow icon={<Beaker className="w-4 h-4 text-purple-500" />} label={t('study.sideEffects')} items={drug.sideEffects} />
                       <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-                        <p className="text-xs font-semibold text-primary mb-1">Special Notes (PH Context)</p>
+                        <p className="text-xs font-semibold text-primary mb-1">{t('study.specialNotes')}</p>
                         <p className="text-sm text-foreground/70">{drug.specialNotes}</p>
                       </div>
                     </div>
@@ -1038,25 +1041,25 @@ export function DrugReferencePanel() {
 
                 {isExpanded && (
                   <div className="mt-4 pt-4 border-t border-border content-transition space-y-3">
-                    <InfoRow icon={<ShieldAlert className="w-4 h-4 text-ems-red" />} label="Indications" items={drug.indications} />
-                    <InfoRow icon={<AlertTriangle className="w-4 h-4 text-amber-500" />} label="Contraindications" items={drug.contraindications} />
+                    <InfoRow icon={<ShieldAlert className="w-4 h-4 text-ems-red" />} label={t('study.indications')} items={drug.indications} />
+                    <InfoRow icon={<AlertTriangle className="w-4 h-4 text-amber-500" />} label={t('study.contraindications')} items={drug.contraindications} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="p-3 rounded-lg bg-muted/50">
-                        <p className="text-xs font-semibold text-foreground mb-1">Adult Dose</p>
+                        <p className="text-xs font-semibold text-foreground mb-1">{t('study.adultDose')}</p>
                         <p className="text-sm text-foreground/70">{drug.adultDose}</p>
                       </div>
                       <div className="p-3 rounded-lg bg-muted/50">
-                        <p className="text-xs font-semibold text-foreground mb-1">Pediatric Dose</p>
+                        <p className="text-xs font-semibold text-foreground mb-1">{t('study.pediatricDose')}</p>
                         <p className="text-sm text-foreground/70">{drug.pediatricDose}</p>
                       </div>
                     </div>
                     <div className="p-3 rounded-lg bg-muted/50">
-                      <p className="text-xs font-semibold text-foreground mb-1">Route</p>
+                      <p className="text-xs font-semibold text-foreground mb-1">{t('study.route')}</p>
                       <p className="text-sm text-foreground/70">{drug.route}</p>
                     </div>
-                    <InfoRow icon={<Beaker className="w-4 h-4 text-purple-500" />} label="Side Effects" items={drug.sideEffects} />
+                    <InfoRow icon={<Beaker className="w-4 h-4 text-purple-500" />} label={t('study.sideEffects')} items={drug.sideEffects} />
                     <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-                      <p className="text-xs font-semibold text-primary mb-1">Special Notes (PH Context)</p>
+                      <p className="text-xs font-semibold text-primary mb-1">{t('study.specialNotes')}</p>
                       <p className="text-sm text-foreground/70">{drug.specialNotes}</p>
                     </div>
                   </div>
@@ -1068,7 +1071,7 @@ export function DrugReferencePanel() {
         {filtered.length === 0 && (
           <EmptyState
             emoji="💊"
-            title="No drugs found"
+            title={t('study.noDrugs')}
             description="Try adjusting your search or scope/route filters. Remember to always verify drug information with your local protocols."
             onClear={() => { setSearch(''); setFilterScope('all'); setFilterRoute('all') }}
           />
@@ -1100,6 +1103,7 @@ function InfoRow({ icon, label, items }: { icon: React.ReactNode; label: string;
 // ==================== STUDY SECTION (TABS) ====================
 export function StudySection() {
   const { activeSubSection, setActiveSubSection } = useAppStore()
+  const { t } = useTranslation()
 
   const defaultTab = activeSubSection || 'acronyms'
 
@@ -1107,7 +1111,7 @@ export function StudySection() {
     <div className="content-transition space-y-4">
       {/* Mode Toggle at the top */}
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-lg text-foreground">Study Materials</h3>
+        <h3 className="font-semibold text-lg text-foreground">{t('study.materials')}</h3>
         <ModeToggle />
       </div>
 
@@ -1117,10 +1121,10 @@ export function StudySection() {
         onValueChange={(v) => setActiveSubSection(v)}
       >
         <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
-          <TabsTrigger value="competencies" className="text-xs sm:text-sm flex-shrink-0 gap-1">🏆 Competencies</TabsTrigger>
-          <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0">Acronyms</TabsTrigger>
-          <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0">Definitions</TabsTrigger>
-          <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0">Drugs</TabsTrigger>
+          <TabsTrigger value="competencies" className="text-xs sm:text-sm flex-shrink-0 gap-1">🏆 {t('sub.competencies')}</TabsTrigger>
+          <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0">{t('sub.acronyms')}</TabsTrigger>
+          <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0">{t('sub.definitions')}</TabsTrigger>
+          <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0">{t('sub.drugs')}</TabsTrigger>
         </TabsList>
         <TabsContent value="competencies">
           <CompetenciesSection />

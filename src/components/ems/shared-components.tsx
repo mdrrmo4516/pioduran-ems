@@ -8,12 +8,42 @@ import {
   Target, Award, CheckCircle2, Sparkles
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/hooks/use-translation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+
+// ==================== BILINGUAL TOOLTIP ====================
+/** Shows a tooltip with both English and Filipino translations on hover */
+export function BilingualTooltip({ translationKey, children }: { translationKey: string; children: React.ReactNode }) {
+  const { tBoth, language } = useTranslation()
+  const both = tBoth(translationKey)
+
+  // Don't show tooltip if both languages are the same
+  if (both.en === both.fil) return <>{children}</>
+
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="cursor-help border-b border-dashed border-muted-foreground/30">
+            {children}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-xs text-xs">
+          <div className="space-y-1">
+            <p><span className="font-semibold text-primary">EN:</span> {both.en}</p>
+            <p><span className="font-semibold text-ems-teal">FIL:</span> {both.fil}</p>
+          </div>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+}
 
 // ==================== BREADCRUMBS ====================
 const sectionIcons: Record<Section, React.ReactNode> = {
@@ -251,6 +281,7 @@ export function GlobalSearch() {
   const { searchOpen, setSearchOpen, setActiveSection, setActiveSubSection } = useAppStore()
   const [query, setQuery] = React.useState('')
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const { t } = useTranslation()
 
   const searchResults = React.useMemo(() => {
     if (!query.trim()) return []
@@ -311,7 +342,7 @@ export function GlobalSearch() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search modules, topics, tools..."
+            placeholder={t('common.searchPlaceholder')}
             className="flex-1 py-3 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             aria-label="Search"
           />
@@ -365,28 +396,29 @@ export function GlobalSearch() {
 export function OnboardingWalkthrough() {
   const { progress, setOnboarded } = useAppStore()
   const [step, setStep] = React.useState(0)
+  const { t } = useTranslation()
 
   if (progress.onboarded) return null
 
   const steps = [
     {
-      title: 'Welcome to EMS NCII TESDA! 👋',
-      description: 'Your comprehensive learning platform for Emergency Medical Service NCII TESDA standards in the Philippines.',
+      title: t('onboarding.welcome'),
+      description: t('onboarding.welcomeDesc'),
       icon: <Sparkles className="w-12 h-12 text-ems-teal" />,
     },
     {
-      title: 'Track Your Progress 📊',
-      description: 'Earn XP, level up, and collect badges as you study. Your streak keeps you motivated every day!',
+      title: t('onboarding.trackProgress'),
+      description: t('onboarding.trackDesc'),
       icon: <Zap className="w-12 h-12 text-amber-500" />,
     },
     {
-      title: 'Learn Your Way 📚',
-      description: 'Follow the Learning Roadmap, review study materials, explore visual diagrams, and test yourself with quizzes and simulations.',
+      title: t('onboarding.learnYourWay'),
+      description: t('onboarding.learnDesc'),
       icon: <Target className="w-12 h-12 text-primary" />,
     },
     {
-      title: 'Ready to Start? 🚀',
-      description: 'Begin with the diagnostic assessment to discover your strengths and get a personalized learning path, or dive straight into the roadmap!',
+      title: t('onboarding.ready'),
+      description: t('onboarding.readyDesc'),
       icon: <Trophy className="w-12 h-12 text-ems-red" />,
     },
   ]
@@ -419,16 +451,16 @@ export function OnboardingWalkthrough() {
           <div className="flex gap-3">
             {step > 0 && (
               <Button variant="outline" onClick={() => setStep(step - 1)} className="flex-1">
-                Back
+                {t('common.back')}
               </Button>
             )}
             {step < steps.length - 1 ? (
               <Button onClick={() => setStep(step + 1)} className="flex-1 bg-ems-teal hover:bg-ems-teal/90">
-                Next
+                {t('onboarding.next')}
               </Button>
             ) : (
               <Button onClick={() => setOnboarded()} className="flex-1 bg-ems-teal hover:bg-ems-teal/90">
-                Get Started!
+                {t('onboarding.getStarted')}
               </Button>
             )}
           </div>
@@ -447,6 +479,7 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
   const [showResult, setShowResult] = React.useState(false)
   const [correct, setCorrect] = React.useState(0)
   const [finished, setFinished] = React.useState(false)
+  const { t } = useTranslation()
 
   // Quick 3-question knowledge check based on topic
   const questions = React.useMemo(() => {
@@ -487,8 +520,8 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
               <Star className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h4 className="font-semibold text-sm">Knowledge Check</h4>
-              <p className="text-xs text-muted-foreground">{questions.length} quick questions to test your understanding</p>
+              <h4 className="font-semibold text-sm">{t('quiz.knowledgeCheck')}</h4>
+              <p className="text-xs text-muted-foreground">{questions.length} {t('quiz.quickQuestions')}</p>
             </div>
           </div>
           {existingScore && (
@@ -508,7 +541,7 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
               setFinished(false)
             }}
           >
-            <Sparkles className="w-4 h-4 mr-1" /> Take Quiz (+15 XP)
+            <Sparkles className="w-4 h-4 mr-1" /> {t('quiz.takeQuiz')} (+15 XP)
           </Button>
         </CardContent>
       </Card>
@@ -523,7 +556,7 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
         <CardContent className="p-4 text-center">
           <div className="text-3xl mb-2">{pct >= 70 ? '🎉' : '💪'}</div>
           <h4 className="font-bold text-sm mb-1">
-            {pct >= 70 ? 'Great Job!' : 'Keep Studying!'}
+            {pct >= 70 ? t('quiz.greatJob') : t('quiz.keepStudying')}
           </h4>
           <p className="text-sm text-muted-foreground mb-2">
             {correct}/{total} correct ({pct}%)
@@ -533,7 +566,7 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
           </Badge>
           <div className="flex gap-2 mt-3">
             <Button variant="outline" size="sm" className="flex-1" onClick={() => setStarted(false)}>
-              Done
+              {t('quiz.done')}
             </Button>
             <Button size="sm" className="flex-1" onClick={() => {
               setCurrentQ(0)
@@ -542,7 +575,7 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
               setCorrect(0)
               setFinished(false)
             }}>
-              Retry
+              {t('quiz.retry')}
             </Button>
           </div>
         </CardContent>
@@ -606,7 +639,7 @@ export function ModuleQuiz({ topicId, topicTitle }: { topicId: string; topicTitl
                 setFinished(true)
               }
             }}>
-              {currentQ < questions.length - 1 ? 'Next Question' : 'See Results'}
+              {currentQ < questions.length - 1 ? t('common.next') : t('quiz.seeResults')}
             </Button>
           </div>
         )}
@@ -621,6 +654,7 @@ export function DiagnosticAssessment() {
   const [started, setStarted] = React.useState(false)
   const [currentCat, setCurrentCat] = React.useState(0)
   const [scores, setScores] = React.useState<Record<string, number>>({})
+  const { t } = useTranslation()
 
   if (progress.diagnosticCompleted) {
     return (
@@ -628,7 +662,7 @@ export function DiagnosticAssessment() {
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
             <Target className="w-5 h-5 text-ems-teal" />
-            <h3 className="font-semibold text-sm">Diagnostic Results</h3>
+            <h3 className="font-semibold text-sm">{t('diagnostic.results')}</h3>
           </div>
           <div className="space-y-2 mb-3">
             {Object.entries(progress.diagnosticScores).map(([cat, pct]) => (
@@ -649,7 +683,7 @@ export function DiagnosticAssessment() {
               setActiveSection('roadmap')
               setActiveSubSection(progress.suggestedPath[0])
             }}>
-              Start Your Personalized Path
+              {t('diagnostic.startPath')}
             </Button>
           )}
         </CardContent>
@@ -659,11 +693,11 @@ export function DiagnosticAssessment() {
 
   const categories = ['OSH', 'First Aid', 'BLS/CPR', 'Patient Assessment', 'Legal/Ethical']
   const selfAssessLevels = [
-    { label: 'Not familiar', value: 20 },
-    { label: 'Basic knowledge', value: 40 },
-    { label: 'Moderate understanding', value: 60 },
-    { label: 'Good understanding', value: 80 },
-    { label: 'Very confident', value: 95 },
+    { label: t('diagnostic.notFamiliar'), value: 20 },
+    { label: t('diagnostic.basicKnowledge'), value: 40 },
+    { label: t('diagnostic.moderateUnderstanding'), value: 60 },
+    { label: t('diagnostic.goodUnderstanding'), value: 80 },
+    { label: t('diagnostic.veryConfident'), value: 95 },
   ]
 
   if (!started) {
@@ -671,12 +705,12 @@ export function DiagnosticAssessment() {
       <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-ems-teal/5 overflow-hidden">
         <CardContent className="p-5 text-center">
           <Target className="w-10 h-10 mx-auto text-primary mb-3" />
-          <h3 className="font-bold text-base mb-2 break-words">Diagnostic Pre-Assessment</h3>
+          <h3 className="font-bold text-base mb-2 break-words">{t('diagnostic.title')}</h3>
           <p className="text-sm text-muted-foreground mb-4 break-words">
-            Rate your confidence level in each topic area. We&apos;ll suggest a personalized learning path based on your results.
+            {t('diagnostic.desc')}
           </p>
           <Button className="bg-primary hover:bg-primary/90" onClick={() => setStarted(true)}>
-            Start Assessment
+            {t('diagnostic.startAssessment')}
           </Button>
         </CardContent>
       </Card>
@@ -692,7 +726,7 @@ export function DiagnosticAssessment() {
           <Badge variant="outline" className="text-[10px]">Question {currentCat + 1} of {categories.length}</Badge>
           <Progress value={((currentCat) / categories.length) * 100} className="w-24 h-1.5" />
         </div>
-        <h3 className="font-semibold text-sm mb-4 break-words">How confident are you with: <span className="text-primary">{cat}</span>?</h3>
+        <h3 className="font-semibold text-sm mb-4 break-words">{t('diagnostic.confidence')} <span className="text-primary">{cat}</span>?</h3>
         <div className="space-y-2">
           {selfAssessLevels.map((level) => (
             <button
@@ -721,7 +755,7 @@ export function DiagnosticAssessment() {
             }
           }}
         >
-          {currentCat < categories.length - 1 ? 'Next' : 'See My Path'}
+          {currentCat < categories.length - 1 ? t('common.next') : t('diagnostic.seeMyPath')}
         </Button>
       </CardContent>
     </Card>
@@ -733,6 +767,7 @@ export function GoalsTracker() {
   const { progress, addGoal, toggleGoal, removeGoal } = useAppStore()
   const [newGoal, setNewGoal] = React.useState('')
   const [showInput, setShowInput] = React.useState(false)
+  const { t } = useTranslation()
 
   return (
     <Card>
@@ -740,7 +775,7 @@ export function GoalsTracker() {
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-semibold text-sm flex items-center gap-2">
             <Target className="w-4 h-4 text-primary" />
-            Learning Goals
+            {t('settings.learningGoals')}
           </h3>
           <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setShowInput(!showInput)}>
             + Add Goal

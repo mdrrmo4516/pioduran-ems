@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { useAppStore, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
+import { useTranslation } from '@/hooks/use-translation'
 import {
   Sun, Moon, Type, Palette, BarChart3, Trash2, Download,
   Info, Shield, Eye, Volume2, AlertTriangle, BookOpen,
@@ -52,6 +53,7 @@ const MILESTONE_INFO: Record<string, { label: string; icon: string; color: strin
 export function SettingsSection() {
   const { settings, updateSettings, progress, resetProgress, setLearningMode, setDailyGoalMinutes } = useAppStore()
   const { toast } = useToast()
+  const { t } = useTranslation()
 
   const totalTopics = roadmapTopics.length
   const readTopics = progress.readTopics.length
@@ -104,10 +106,10 @@ export function SettingsSection() {
 
   // Preparedness level label
   const getPreparednessLabel = (score: number) => {
-    if (score >= 85) return { label: 'Exam Ready', color: 'text-green-500', bg: 'bg-green-50 dark:bg-green-950/20' }
-    if (score >= 65) return { label: 'Almost There', color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20' }
-    if (score >= 40) return { label: 'In Progress', color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20' }
-    return { label: 'Getting Started', color: 'text-muted-foreground', bg: 'bg-muted/50' }
+    if (score >= 85) return { label: t('settings.examReady'), color: 'text-green-500', bg: 'bg-green-50 dark:bg-green-950/20' }
+    if (score >= 65) return { label: t('settings.almostThere'), color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20' }
+    if (score >= 40) return { label: t('common.inProgress'), color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20' }
+    return { label: t('settings.gettingStarted'), color: 'text-muted-foreground', bg: 'bg-muted/50' }
   }
 
   const prepInfo = getPreparednessLabel(preparednessScore)
@@ -125,10 +127,10 @@ export function SettingsSection() {
               <Zap className="w-5 h-5 text-amber-500" />
             </div>
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{progress.xp}</p>
-            <p className="text-xs text-muted-foreground">Total XP</p>
+            <p className="text-xs text-muted-foreground">{t('roadmap.totalXp')}</p>
             <div className="mt-1 flex items-center justify-center gap-1">
               <Star className="w-3 h-3 text-amber-500" />
-              <p className="text-[10px] text-amber-500 font-medium">Level {getLevelFromXp(progress.xp)}</p>
+              <p className="text-[10px] text-amber-500 font-medium">{t('settings.level')} {getLevelFromXp(progress.xp)}</p>
             </div>
           </CardContent>
         </Card>
@@ -138,7 +140,7 @@ export function SettingsSection() {
               <Flame className="w-5 h-5 text-orange-500" />
             </div>
             <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{progress.streak}</p>
-            <p className="text-xs text-muted-foreground">Day Streak</p>
+            <p className="text-xs text-muted-foreground">{t('roadmap.dayStreak')}</p>
             <p className="text-[10px] text-orange-500 font-medium mt-1">Keep it going! 🔥</p>
           </CardContent>
         </Card>
@@ -148,8 +150,8 @@ export function SettingsSection() {
               <Award className="w-5 h-5 text-purple-500" />
             </div>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{progress.badges.length}/{BADGE_DEFINITIONS.length}</p>
-            <p className="text-xs text-muted-foreground">Badges</p>
-            <p className="text-[10px] text-purple-500 font-medium mt-1">{BADGE_DEFINITIONS.length - progress.badges.length} to unlock</p>
+            <p className="text-xs text-muted-foreground">{t('settings.badges')}</p>
+            <p className="text-[10px] text-purple-500 font-medium mt-1">{BADGE_DEFINITIONS.length - progress.badges.length} {t('settings.toUnlock')}</p>
           </CardContent>
         </Card>
       </div>
@@ -164,8 +166,8 @@ export function SettingsSection() {
                   <TrendingUp className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm">Preparedness Score</h3>
-                  <p className="text-[10px] text-muted-foreground">Estimated exam readiness</p>
+                  <h3 className="font-semibold text-sm">{t('settings.preparednessScore')}</h3>
+                  <p className="text-[10px] text-muted-foreground">{t('settings.estimatedReadiness')}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -206,10 +208,10 @@ export function SettingsSection() {
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-sm flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-500" />
-              Milestones
+              {t('settings.milestones')}
             </h3>
             <Badge variant="outline" className="text-[10px]">
-              {progress.milestones.length} achieved
+              {progress.milestones.length} {t('settings.achieved')}
             </Badge>
           </div>
 
@@ -218,8 +220,8 @@ export function SettingsSection() {
               <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mx-auto mb-2">
                 <Milestone className="w-6 h-6 text-muted-foreground/50" />
               </div>
-              <p className="text-xs text-muted-foreground">Start studying to unlock your first milestone!</p>
-              <p className="text-[10px] text-muted-foreground mt-1">Read a topic, take a quiz, or complete a simulation</p>
+              <p className="text-xs text-muted-foreground">{t('settings.startStudying')}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">{t('settings.readTopicQuizSim')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto custom-scrollbar">
@@ -250,7 +252,7 @@ export function SettingsSection() {
       <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <GraduationCap className="w-4 h-4" /> Learning Preferences
+            <GraduationCap className="w-4 h-4" /> {t('settings.learningPreferences')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -259,8 +261,8 @@ export function SettingsSection() {
             <div className="flex items-center gap-2 mb-3">
               <Rocket className="w-4 h-4" />
               <div>
-                <p className="text-sm font-medium">Learning Mode</p>
-                <p className="text-xs text-muted-foreground">Choose your study pace</p>
+                <p className="text-sm font-medium">{t('settings.learningMode')}</p>
+                <p className="text-xs text-muted-foreground">{t('settings.chooseStudyPace')}</p>
               </div>
             </div>
             <div className="mode-toggle bg-muted">
@@ -275,20 +277,20 @@ export function SettingsSection() {
                 onClick={() => setLearningMode('learning')}
               >
                 <GraduationCap className="w-3.5 h-3.5 mr-1.5" />
-                Learning
+                {t('study.learning')}
               </button>
               <button
                 className={cn('mode-toggle-option', settings.learningMode === 'quickReview' && 'active')}
                 onClick={() => setLearningMode('quickReview')}
               >
                 <Rocket className="w-3.5 h-3.5 mr-1.5" />
-                Quick Review
+                {t('study.quickReview')}
               </button>
             </div>
             <p className="text-[10px] text-muted-foreground mt-2">
               {settings.learningMode === 'learning'
-                ? '📖 Full explanations, detailed content, step-by-step guidance'
-                : '⚡ Key points only, flashcards format, quick summaries'}
+                ? t('mode.learningDesc')
+                : t('mode.quickReviewDesc')}
             </p>
           </div>
 
@@ -299,8 +301,8 @@ export function SettingsSection() {
             <div className="flex items-center gap-2 mb-3">
               <Clock className="w-4 h-4" />
               <div>
-                <p className="text-sm font-medium">Daily Goal</p>
-                <p className="text-xs text-muted-foreground">Set your daily study target</p>
+                <p className="text-sm font-medium">{t('settings.dailyGoal')}</p>
+                <p className="text-xs text-muted-foreground">{t('settings.setDailyTarget')}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -326,7 +328,7 @@ export function SettingsSection() {
               ))}
             </div>
             <p className="text-[10px] text-muted-foreground mt-2">
-              💡 Recommended: 15 min/day builds a strong habit
+              💡 {t('settings.recommended')}
             </p>
           </div>
         </CardContent>
@@ -336,7 +338,7 @@ export function SettingsSection() {
       <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <Palette className="w-4 h-4" /> Appearance
+            <Palette className="w-4 h-4" /> {t('settings.appearance')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -345,8 +347,8 @@ export function SettingsSection() {
             <div className="flex items-center gap-2">
               {settings.theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
               <div>
-                <p className="text-sm font-medium">Theme</p>
-                <p className="text-xs text-muted-foreground">Switch between light and dark mode</p>
+                <p className="text-sm font-medium">{t('settings.theme')}</p>
+                <p className="text-xs text-muted-foreground">{t('settings.switchTheme')}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -365,7 +367,7 @@ export function SettingsSection() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Type className="w-4 h-4" />
-              <p className="text-sm font-medium">Font Size</p>
+              <p className="text-sm font-medium">{t('settings.fontSize')}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {fontSizes.map((size) => (
@@ -391,7 +393,7 @@ export function SettingsSection() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Palette className="w-4 h-4" />
-              <p className="text-sm font-medium">Accent Color</p>
+              <p className="text-sm font-medium">{t('settings.accentColor')}</p>
             </div>
             <div className="flex flex-wrap gap-3">
               {accentColors.map((color) => (
@@ -421,7 +423,7 @@ export function SettingsSection() {
       <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <BarChart3 className="w-4 h-4" /> Progress & Data
+            <BarChart3 className="w-4 h-4" /> {t('settings.progressAndData')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -430,27 +432,27 @@ export function SettingsSection() {
             <div className="p-3 rounded-xl bg-gradient-to-br from-primary/5 to-primary/10 text-center border border-primary/10">
               <BookOpen className="w-5 h-5 mx-auto mb-1 text-primary" />
               <p className="text-lg font-bold">{readTopics}/{totalTopics}</p>
-              <p className="text-[10px] text-muted-foreground">Topics Read</p>
+              <p className="text-[10px] text-muted-foreground">{t('settings.topicsRead')}</p>
             </div>
             <div className="p-3 rounded-xl bg-gradient-to-br from-teal-500/5 to-teal-500/10 text-center border border-teal-500/10">
               <ClipboardCheck className="w-5 h-5 mx-auto mb-1 text-ems-teal" />
               <p className="text-lg font-bold">{totalQuizzes}</p>
-              <p className="text-[10px] text-muted-foreground">Quizzes Taken</p>
+              <p className="text-[10px] text-muted-foreground">{t('settings.quizzesTaken')}</p>
             </div>
             <div className="p-3 rounded-xl bg-gradient-to-br from-red-500/5 to-red-500/10 text-center border border-red-500/10">
               <BarChart3 className="w-5 h-5 mx-auto mb-1 text-ems-red" />
               <p className="text-lg font-bold">{avgScore}%</p>
-              <p className="text-[10px] text-muted-foreground">Avg Score</p>
+              <p className="text-[10px] text-muted-foreground">{t('settings.avgScore')}</p>
             </div>
             <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500/5 to-purple-500/10 text-center border border-purple-500/10">
               <Heart className="w-5 h-5 mx-auto mb-1 text-purple-500" />
               <p className="text-lg font-bold">{totalSimulations}</p>
-              <p className="text-[10px] text-muted-foreground">Simulations</p>
+              <p className="text-[10px] text-muted-foreground">{t('settings.simulations')}</p>
             </div>
             <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500/5 to-amber-500/10 text-center border border-amber-500/10 sm:col-span-1 col-span-2">
               <BookOpen className="w-5 h-5 mx-auto mb-1 text-amber-500" />
               <p className="text-lg font-bold">{totalBookmarks}</p>
-              <p className="text-[10px] text-muted-foreground">Bookmarks</p>
+              <p className="text-[10px] text-muted-foreground">{t('settings.bookmarks')}</p>
             </div>
           </div>
 
@@ -458,7 +460,7 @@ export function SettingsSection() {
 
           {/* XP Progress */}
           <div>
-            <p className="text-sm font-medium mb-2">XP Progress</p>
+            <p className="text-sm font-medium mb-2">{t('settings.xpProgress')}</p>
             <div className="flex items-center gap-3">
               <div className="flex-1">
                 <Progress value={xpInfo.progress * 100} className="h-2.5 [&>div]:bg-gradient-to-r [&>div]:from-amber-400 [&>div]:to-amber-500" />
@@ -466,7 +468,7 @@ export function SettingsSection() {
               <span className="text-xs text-muted-foreground">{xpInfo.current}/{xpInfo.needed} XP</span>
             </div>
             <p className="text-[10px] text-muted-foreground mt-1">
-              Level {getLevelFromXp(progress.xp)} → Level {getLevelFromXp(progress.xp) + 1}
+              {t('settings.level')} {getLevelFromXp(progress.xp)} → {t('settings.level')} {getLevelFromXp(progress.xp) + 1}
             </p>
           </div>
 
@@ -475,7 +477,7 @@ export function SettingsSection() {
           {/* Recent quiz scores */}
           {progress.quizScores.length > 0 && (
             <div>
-              <p className="text-sm font-medium mb-2">Recent Quiz Scores</p>
+              <p className="text-sm font-medium mb-2">{t('settings.recentQuizScores')}</p>
               <div className="space-y-1 max-h-32 overflow-y-auto custom-scrollbar">
                 {progress.quizScores.slice(-5).reverse().map((qs, i) => (
                   <div key={i} className="flex items-center justify-between text-xs p-2 rounded bg-muted/30">
@@ -494,36 +496,35 @@ export function SettingsSection() {
           {/* Actions */}
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" size="sm" onClick={handleExport} className="gap-1">
-              <Download className="w-4 h-4" /> Export Progress
+              <Download className="w-4 h-4" /> {t('settings.exportProgress')}
             </Button>
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm" className="gap-1">
-                  <Trash2 className="w-4 h-4" /> Reset All Progress
+                  <Trash2 className="w-4 h-4" /> {t('settings.resetAll')}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle className="flex items-center gap-2">
                     <AlertTriangle className="w-5 h-5 text-ems-red" />
-                    Reset All Progress?
+                    {t('settings.resetConfirm')}
                   </AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete all your study progress, XP, badges, quiz scores, bookmarks,
-                    and completed simulations. This action cannot be undone.
+                    {t('settings.resetWarning')}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() => {
                       resetProgress()
-                      toast({ title: 'Progress Reset', description: 'All data has been cleared' })
+                      toast({ title: t('settings.progressReset'), description: t('settings.allDataCleared') })
                     }}
                     className="bg-ems-red hover:bg-ems-red/90"
                   >
-                    Reset Everything
+                    {t('settings.resetEverything')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -536,7 +537,7 @@ export function SettingsSection() {
       <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <Eye className="w-4 h-4" /> Accessibility
+            <Eye className="w-4 h-4" /> {t('settings.accessibility')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -544,8 +545,8 @@ export function SettingsSection() {
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4" />
               <div>
-                <p className="text-sm font-medium">High Contrast Mode</p>
-                <p className="text-xs text-muted-foreground">Increases text and border contrast</p>
+                <p className="text-sm font-medium">{t('settings.highContrast')}</p>
+                <p className="text-xs text-muted-foreground">{t('settings.increasesContrast')}</p>
               </div>
             </div>
             <Switch
@@ -563,8 +564,8 @@ export function SettingsSection() {
             <div className="flex items-center gap-2">
               <Volume2 className="w-4 h-4" />
               <div>
-                <p className="text-sm font-medium">Text-to-Speech</p>
-                <p className="text-xs text-muted-foreground">Read key content aloud using Web Speech API</p>
+                <p className="text-sm font-medium">{t('settings.textToSpeech')}</p>
+                <p className="text-xs text-muted-foreground">{t('settings.readAloud')}</p>
               </div>
             </div>
             <Switch
@@ -584,8 +585,8 @@ export function SettingsSection() {
             <div className="flex items-center gap-2">
               <RotateCcw className="w-4 h-4" />
               <div>
-                <p className="text-sm font-medium">Reduced Motion</p>
-                <p className="text-xs text-muted-foreground">Minimize animations and transitions</p>
+                <p className="text-sm font-medium">{t('settings.reducedMotion')}</p>
+                <p className="text-xs text-muted-foreground">{t('settings.minimizeAnimations')}</p>
               </div>
             </div>
             <Switch
@@ -602,7 +603,7 @@ export function SettingsSection() {
       <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
-            <Info className="w-4 h-4" /> About
+            <Info className="w-4 h-4" /> {t('settings.about')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">

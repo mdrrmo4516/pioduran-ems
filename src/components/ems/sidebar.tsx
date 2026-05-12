@@ -2,6 +2,8 @@
 
 import React from 'react'
 import { useAppStore, type Section, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
+import { useTranslation } from '@/hooks/use-translation'
+import { BilingualTooltip } from '@/components/ems/shared-components'
 import {
   BookOpen, BookText, Heart, ClipboardCheck, Settings,
   ChevronDown, ChevronRight, Shield, X, Zap, Flame,
@@ -15,61 +17,61 @@ import { cn } from '@/lib/utils'
 interface NavItem {
   id: Section
   icon: React.ReactNode
-  label: string
-  subItems: { id: string; label: string; miniIcon: React.ReactNode }[]
+  labelKey: string
+  subItems: { id: string; labelKey: string; miniIcon: React.ReactNode }[]
 }
 
 const navItems: NavItem[] = [
   {
     id: 'roadmap',
     icon: <BookOpen className="w-5 h-5" />,
-    label: 'Learning Roadmap',
+    labelKey: 'nav.roadmap',
     subItems: [
-      { id: 'osh', label: 'OSH & Health', miniIcon: <HardHat className="w-3 h-3" /> },
-      { id: 'life-on-the-line', label: 'Life on the Line', miniIcon: <Activity className="w-3 h-3" /> },
-      { id: 'first-aider', label: 'First Aider', miniIcon: <Stethoscope className="w-3 h-3" /> },
-      { id: 'rules-law', label: 'Rules & Law', miniIcon: <Scale className="w-3 h-3" /> },
-      { id: 'action-plan', label: 'Action Plan', miniIcon: <Siren className="w-3 h-3" /> },
-      { id: 'amats', label: 'AMATS', miniIcon: <Users className="w-3 h-3" /> },
-      { id: 'assessment-procedure', label: 'Assessment & Procedure', miniIcon: <FileSearch className="w-3 h-3" /> },
-      { id: 'chain-of-survival', label: 'Chain of Survival', miniIcon: <Link2 className="w-3 h-3" /> },
+      { id: 'osh', labelKey: 'sub.osh', miniIcon: <HardHat className="w-3 h-3" /> },
+      { id: 'life-on-the-line', labelKey: 'sub.life-on-the-line', miniIcon: <Activity className="w-3 h-3" /> },
+      { id: 'first-aider', labelKey: 'sub.first-aider', miniIcon: <Stethoscope className="w-3 h-3" /> },
+      { id: 'rules-law', labelKey: 'sub.rules-law', miniIcon: <Scale className="w-3 h-3" /> },
+      { id: 'action-plan', labelKey: 'sub.action-plan', miniIcon: <Siren className="w-3 h-3" /> },
+      { id: 'amats', labelKey: 'sub.amats', miniIcon: <Users className="w-3 h-3" /> },
+      { id: 'assessment-procedure', labelKey: 'sub.assessment-procedure', miniIcon: <FileSearch className="w-3 h-3" /> },
+      { id: 'chain-of-survival', labelKey: 'sub.chain-of-survival', miniIcon: <Link2 className="w-3 h-3" /> },
     ],
   },
   {
     id: 'study',
     icon: <BookText className="w-5 h-5" />,
-    label: 'Study & Review',
+    labelKey: 'nav.study',
     subItems: [
-      { id: 'competencies', label: '🏆 Competencies', miniIcon: <Trophy className="w-3 h-3" /> },
-      { id: 'acronyms', label: 'Acronyms', miniIcon: <LetterText className="w-3 h-3" /> },
-      { id: 'definitions', label: 'Definition of Terms', miniIcon: <ScanEye className="w-3 h-3" /> },
-      { id: 'drugs', label: 'Drug Reference', miniIcon: <Pill className="w-3 h-3" /> },
+      { id: 'competencies', labelKey: 'sub.competencies', miniIcon: <Trophy className="w-3 h-3" /> },
+      { id: 'acronyms', labelKey: 'sub.acronyms', miniIcon: <LetterText className="w-3 h-3" /> },
+      { id: 'definitions', labelKey: 'sub.definitions', miniIcon: <ScanEye className="w-3 h-3" /> },
+      { id: 'drugs', labelKey: 'sub.drugs', miniIcon: <Pill className="w-3 h-3" /> },
     ],
   },
   {
     id: 'visual',
     icon: <Heart className="w-5 h-5" />,
-    label: 'Visualization',
+    labelKey: 'nav.visual',
     subItems: [
-      { id: 'diagrams', label: 'Interactive SVG Diagrams', miniIcon: <Monitor className="w-3 h-3" /> },
-      { id: 'equipment', label: 'Equipment Gallery', miniIcon: <Wrench className="w-3 h-3" /> },
-      { id: 'infographics', label: 'Infographic Gallery', miniIcon: <Brain className="w-3 h-3" /> },
+      { id: 'diagrams', labelKey: 'sub.diagrams', miniIcon: <Monitor className="w-3 h-3" /> },
+      { id: 'equipment', labelKey: 'sub.equipment', miniIcon: <Wrench className="w-3 h-3" /> },
+      { id: 'infographics', labelKey: 'sub.infographics', miniIcon: <Brain className="w-3 h-3" /> },
     ],
   },
   {
     id: 'assessment',
     icon: <ClipboardCheck className="w-5 h-5" />,
-    label: 'Practice Assessment',
+    labelKey: 'nav.assessment',
     subItems: [
-      { id: 'quiz', label: 'Pre-Self Exam', miniIcon: <FlaskConical className="w-3 h-3" /> },
-      { id: 'simulation', label: '🚨 Scenarios', miniIcon: <Activity className="w-3 h-3" /> },
-      { id: 'pre-assessment', label: 'Pre-Assessment (Group)', miniIcon: <ClipboardCheck className="w-3 h-3" /> },
+      { id: 'quiz', labelKey: 'sub.quiz', miniIcon: <FlaskConical className="w-3 h-3" /> },
+      { id: 'simulation', labelKey: 'sub.simulation', miniIcon: <Activity className="w-3 h-3" /> },
+      { id: 'pre-assessment', labelKey: 'sub.pre-assessment', miniIcon: <ClipboardCheck className="w-3 h-3" /> },
     ],
   },
   {
     id: 'settings',
     icon: <Settings className="w-5 h-5" />,
-    label: 'Settings',
+    labelKey: 'nav.settings',
     subItems: [],
   },
 ]
@@ -113,6 +115,7 @@ function getSectionProgress(
 export function Sidebar() {
   const { activeSection, activeSubSection, sidebarOpen, setActiveSection, setActiveSubSection, setSidebarOpen, progress } =
     useAppStore()
+  const { t } = useTranslation()
   const [expandedItems, setExpandedItems] = React.useState<Set<Section>>(new Set(['roadmap']))
 
   const toggleExpanded = (id: Section) => {
@@ -180,7 +183,7 @@ export function Sidebar() {
           <div className="flex-1 min-w-0">
             <h2 className="text-base font-bold text-white truncate">EMS NCII</h2>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ems-teal/20 text-ems-teal">
-              TESDA Standard
+              {t('other.tesdaStandard')}
             </span>
           </div>
           {/* Badge count pill */}
@@ -221,7 +224,7 @@ export function Sidebar() {
             />
           </div>
           <div className="flex items-center justify-between mt-1">
-            <span className="text-[10px] text-sidebar-foreground/40">{xpInfo.current}/{xpInfo.needed} to next</span>
+            <span className="text-[10px] text-sidebar-foreground/40">{xpInfo.current}/{xpInfo.needed} {t('other.toNext')}</span>
           </div>
         </div>
 
@@ -253,7 +256,7 @@ export function Sidebar() {
                     )}>
                       {item.icon}
                     </span>
-                    <span className="flex-1 text-left">{item.label}</span>
+                    <BilingualTooltip translationKey={item.labelKey}><span className="flex-1 text-left">{t(item.labelKey)}</span></BilingualTooltip>
                     {sectionPct > 0 && (
                       <span className={cn(
                         'text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[32px] text-center',
@@ -328,7 +331,7 @@ export function Sidebar() {
                                   </span>
                                 )}
 
-                                <span className="truncate flex-1">{sub.label}</span>
+                                <BilingualTooltip translationKey={sub.labelKey}><span className="truncate flex-1">{t(sub.labelKey)}</span></BilingualTooltip>
 
                                 {/* Per-item progress badge or thin bar */}
                                 {!isCompleted && subPct > 0 && item.id === 'roadmap' && (
@@ -361,7 +364,7 @@ export function Sidebar() {
 
         {/* ── Footer ── */}
         <div className="px-4 py-2.5 border-t border-sidebar-border text-center">
-          <p className="text-[10px] text-sidebar-foreground/40">EMS NCII TESDA | Philippines</p>
+          <p className="text-[10px] text-sidebar-foreground/40">{t('footer.text')}</p>
         </div>
       </aside>
     </>

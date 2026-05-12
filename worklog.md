@@ -46,3 +46,31 @@ Stage Summary:
 - Favorites persist in localStorage via Zustand
 - All lint checks pass
 - Dev server compiles without errors
+
+---
+Task ID: 3
+Agent: Main Agent
+Task: Implement bilingual support (English ↔ Filipino) for the EMS NCII Training Webapp
+
+Work Log:
+- Created `/home/z/my-project/src/data/translations.ts` with 131+ translation keys covering all UI strings
+- Created `/home/z/my-project/src/hooks/use-translation.ts` with `useTranslation` hook (t, tBoth, language)
+- Added `language: 'en' | 'fil'` field to AppSettings in Zustand store with localStorage persistence
+- Updated Header component with language toggle button (Globe icon, EN/FIL indicator)
+- Updated Sidebar with translation keys for all nav items and sub-items
+- Updated StudySection (AcronymsPanel, DefinitionsPanel, DrugReferencePanel) with translations
+- Updated shared-components (GlobalSearch, Onboarding, ModuleQuiz, DiagnosticAssessment, GoalsTracker) with translations
+- Updated RoadmapSection with translations (progress labels, topic card labels, chain of survival)
+- Updated SettingsSection with translations (30+ settings labels, accessibility, about)
+- Updated page.tsx footer and mobile bottom nav with translations
+- Created BilingualTooltip component showing both EN and FIL on hover (dashed underline + tooltip)
+- Applied BilingualTooltip to sidebar nav items, header title, and language toggle
+- All lint checks pass, dev server compiles successfully
+
+Stage Summary:
+- Full bilingual support: English ↔ Filipino (Tagalog) with 131+ translation keys
+- Language toggle in header (Globe icon button)
+- Default language: English, persists to localStorage
+- BilingualTooltip component: hover shows both EN and FIL translations
+- No page reload needed when switching languages
+- High contrast and readability maintained in both languages

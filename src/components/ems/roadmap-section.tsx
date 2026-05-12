@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { useAppStore } from '@/store/app-store'
+import { useTranslation } from '@/hooks/use-translation'
 import { roadmapTopics } from '@/data/roadmap'
 import {
   CheckCircle2, ChevronDown, ChevronUp, Clock, BookOpen, Sparkles,
@@ -69,10 +70,11 @@ function useTimeTracker(topicId: string, isActive: boolean) {
 
 // Difficulty badge component
 function DifficultyBadge({ difficulty }: { difficulty: 'beginner' | 'intermediate' | 'advanced' }) {
+  const { t } = useTranslation()
   const config = {
-    beginner: { label: 'Beginner', color: 'bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400' },
-    intermediate: { label: 'Intermediate', color: 'bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400' },
-    advanced: { label: 'Advanced', color: 'bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400' },
+    beginner: { label: t('diff.beginner'), color: 'bg-green-100 text-green-700 dark:bg-green-950/30 dark:text-green-400' },
+    intermediate: { label: t('diff.intermediate'), color: 'bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400' },
+    advanced: { label: t('diff.advanced'), color: 'bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400' },
   }
   const c = config[difficulty]
   return <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', c.color)}>{c.label}</span>
@@ -165,6 +167,7 @@ function KnowledgeBlock({ icon, title, items, color }: { icon: React.ReactNode; 
 
 export function RoadmapSection() {
   const { progress, markTopicRead, activeSubSection, settings, setLastViewedTopic } = useAppStore()
+  const { t } = useTranslation()
   const [expandedId, setExpandedId] = useState<string | null>(activeSubSection || null)
   const isQuickReview = settings.learningMode === 'quickReview'
 
@@ -215,13 +218,13 @@ export function RoadmapSection() {
             className={cn('mode-toggle-option', !isQuickReview && 'active')}
             onClick={() => useAppStore.getState().updateSettings({ learningMode: 'learning' })}
           >
-            Learning Mode
+            {t('roadmap.learningMode')}
           </button>
           <button
             className={cn('mode-toggle-option', isQuickReview && 'active')}
             onClick={() => useAppStore.getState().updateSettings({ learningMode: 'quickReview' })}
           >
-            Quick Review
+            {t('roadmap.quickReviewMode')}
           </button>
         </div>
 
@@ -250,7 +253,7 @@ export function RoadmapSection() {
                   <Play className="w-5 h-5 text-white ml-0.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-medium">Continue where you left off</p>
+                  <p className="text-xs text-muted-foreground font-medium">{t('roadmap.continueWhere')}</p>
                   <p className="text-sm font-bold text-foreground truncate">{continueTopic.title}</p>
                 </div>
               </div>
@@ -259,7 +262,7 @@ export function RoadmapSection() {
                 className="bg-ems-teal hover:bg-ems-teal/90 shadow-sm shadow-ems-teal/20 flex-shrink-0"
                 onClick={() => handleToggle(continueTopic.id)}
               >
-                Resume <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                {t('common.resume')} <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Button>
             </div>
           </CardContent>
@@ -271,14 +274,14 @@ export function RoadmapSection() {
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h2 className="text-lg font-bold text-foreground">Your Learning Progress</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('roadmap.progress')}</h2>
               <p className="text-sm text-muted-foreground">
-                <AnimatedCounter target={completedCount} /> of {totalTopics} modules completed
+                <AnimatedCounter target={completedCount} /> of {totalTopics} {t('roadmap.modulesCompleted')}
               </p>
             </div>
             <div className="flex items-center gap-2">
               {progressPercent === 100 ? (
-                <Badge className="bg-green-500 hover:bg-green-600 text-xs">🏆 Complete!</Badge>
+                <Badge className="bg-green-500 hover:bg-green-600 text-xs">🏆 {t('roadmap.complete')}</Badge>
               ) : (
                 <Badge variant="outline" className="text-ems-teal border-ems-teal text-sm font-bold">
                   <AnimatedCounter target={progressPercent} />%
@@ -295,21 +298,21 @@ export function RoadmapSection() {
                 <Zap className="w-3.5 h-3.5 text-amber-500" />
                 <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{progress.xp}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">Total XP</p>
+              <p className="text-[10px] text-muted-foreground">{t('roadmap.totalXp')}</p>
             </div>
             <div className="p-2 sm:p-2.5 rounded-lg bg-orange-50/50 dark:bg-orange-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
                 <Flame className="w-3.5 h-3.5 text-orange-500" />
                 <span className="text-sm font-bold text-orange-600 dark:text-orange-400">{progress.streak}d</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">Day Streak</p>
+              <p className="text-[10px] text-muted-foreground">{t('roadmap.dayStreak')}</p>
             </div>
             <div className="p-2 sm:p-2.5 rounded-lg bg-green-50/50 dark:bg-green-950/20 text-center">
               <div className="flex items-center justify-center gap-1 mb-0.5">
                 <Target className="w-3.5 h-3.5 text-green-500" />
                 <span className="text-sm font-bold text-green-600 dark:text-green-400">{preparednessScore}%</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">Prepared</p>
+              <p className="text-[10px] text-muted-foreground">{t('roadmap.prepared')}</p>
             </div>
           </div>
         </CardContent>
@@ -323,7 +326,7 @@ export function RoadmapSection() {
         <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/5 border border-primary/10">
           <Star className="w-4 h-4 text-primary" />
           <p className="text-xs text-foreground/70">
-            <span className="font-semibold text-primary">Personalized path:</span> Topics ordered by your diagnostic results — weakest areas first.
+            <span className="font-semibold text-primary">{t('roadmap.personalizedPath')}</span>
           </p>
         </div>
       )}
@@ -333,7 +336,7 @@ export function RoadmapSection() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 mb-2">
             <RotateCcw className="w-4 h-4 text-ems-teal" />
-            <h3 className="font-bold text-sm text-foreground">Quick Review — Tap cards to flip</h3>
+            <h3 className="font-bold text-sm text-foreground">{t('roadmap.quickReviewMode')} — {t('roadmap.tapToFlip')}</h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {displayTopics.map((topic) => (
@@ -402,6 +405,7 @@ interface TopicCardProps {
 
 function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, sectionsCompleted, totalSections, onToggle, onMarkRead }: TopicCardProps) {
   const { progress, toggleBookmark } = useAppStore()
+  const { t } = useTranslation()
   const timeSpent = progress.timeSpent[topic.id] || 0
   const minutesSpent = Math.round(timeSpent / 60)
   const hasModuleQuiz = ['osh', 'first-aider', 'chain-of-survival'].includes(topic.id)
@@ -410,7 +414,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
   // Status logic
   const isInProgress = sectionsCompleted > 0 && !isCompleted
-  const statusLabel = isCompleted ? 'Completed' : isInProgress ? 'In Progress' : isSuggested ? 'Recommended' : topic.isCritical ? 'Critical Skill' : ''
+  const statusLabel = isCompleted ? t('common.completed') : isInProgress ? t('common.inProgress') : isSuggested ? t('common.recommended') : topic.isCritical ? t('common.criticalSkill') : ''
   const statusIcon = isCompleted ? '✅' : isInProgress ? '⏳' : isSuggested ? '🔥' : topic.isCritical ? '🚑' : ''
   const statusColor = isCompleted ? 'text-green-600 bg-green-50 dark:bg-green-950/30' : isInProgress ? 'text-amber-600 bg-amber-50 dark:bg-amber-950/30' : isSuggested ? 'text-ems-red bg-ems-red/5' : topic.isCritical ? 'text-ems-red bg-ems-red/5' : ''
 
@@ -520,10 +524,10 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
             <div className="mt-3 flex items-center gap-3">
               <MiniProgressBar completed={isCompleted ? totalSections : sectionsCompleted} total={totalSections} />
               <span className="text-[10px] text-muted-foreground">
-                {isCompleted ? totalSections : sectionsCompleted}/{totalSections} sections
+                {isCompleted ? totalSections : sectionsCompleted}/{totalSections} {t('roadmap.sections')}
               </span>
               {minutesSpent > 0 && (
-                <span className="text-[10px] text-primary font-medium">{minutesSpent} min spent</span>
+                <span className="text-[10px] text-primary font-medium">{minutesSpent} {t('roadmap.minSpent')}</span>
               )}
             </div>
           )}
@@ -540,13 +544,13 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               }}
             >
               {isExpanded ? (
-                <><ChevronUp className="w-4 h-4 mr-1" /> Collapse</>
+                <><ChevronUp className="w-4 h-4 mr-1" /> {t('roadmap.collapse')}</>
               ) : isCompleted ? (
-                <><Eye className="w-4 h-4 mr-1" /> Review Notes</>
+                <><Eye className="w-4 h-4 mr-1" /> {t('roadmap.reviewNotes')}</>
               ) : isInProgress ? (
-                <><Play className="w-4 h-4 mr-1" /> Continue Lesson</>
+                <><Play className="w-4 h-4 mr-1" /> {t('roadmap.continueLesson')}</>
               ) : (
-                <><Play className="w-4 h-4 mr-1" /> Start Lesson</>
+                <><Play className="w-4 h-4 mr-1" /> {t('roadmap.startLesson')}</>
               )}
             </Button>
 
@@ -578,7 +582,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               {/* Learning Outcomes */}
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                  <Target className="w-4 h-4 text-ems-teal" /> Learning Outcomes
+                  <Target className="w-4 h-4 text-ems-teal" /> {t('roadmap.learningOutcomes')}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {topic.outcomes.map((outcome, i) => (
@@ -593,7 +597,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               {/* Visual Knowledge Blocks */}
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-primary" /> Key Topics
+                  <BookOpen className="w-4 h-4 text-primary" /> {t('roadmap.keyTopics')}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {topic.whatYoullLearn.map((item, i) => (
@@ -607,7 +611,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               {/* Lesson Content */}
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-primary" /> Full Lesson
+                  <BookOpen className="w-4 h-4 text-primary" /> {t('roadmap.fullLesson')}
                 </h4>
                 <div className="prose prose-sm max-w-none">
                   {topic.content.split('\n\n').map((paragraph, i) => (
@@ -622,7 +626,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               {topic.keyPoints.length > 0 && (
                 <div className="bg-gradient-to-r from-muted/50 to-muted/30 rounded-xl p-4 border border-border/50">
                   <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                    <Star className="w-4 h-4 text-amber-500" /> Key Points to Remember
+                    <Star className="w-4 h-4 text-amber-500" /> {t('roadmap.keyPoints')}
                   </h4>
                   <ul className="space-y-2">
                     {topic.keyPoints.map((point, i) => (
@@ -645,12 +649,12 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                 <details className="group">
                   <summary className="font-semibold text-sm cursor-pointer flex items-center gap-2 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
                     <Lightbulb className="w-4 h-4 text-amber-500" />
-                    Quick Review Notes
+                    {t('roadmap.quickReviewNotes')}
                     <ChevronDown className="w-4 h-4 ml-auto transition-transform group-open:rotate-180" />
                   </summary>
                   <div className="mt-2 space-y-3 p-3">
                     <div>
-                      <h5 className="text-xs font-bold text-ems-teal mb-1">Key Terms</h5>
+                      <h5 className="text-xs font-bold text-ems-teal mb-1">{t('roadmap.keyTerms')}</h5>
                       <div className="flex flex-wrap gap-1.5">
                         {topic.quickNotes.keyTerms.map((term) => (
                           <Badge key={term} variant="outline" className="text-[10px]">{term}</Badge>
@@ -658,7 +662,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                       </div>
                     </div>
                     <div>
-                      <h5 className="text-xs font-bold text-green-600 mb-1">Important Protocols</h5>
+                      <h5 className="text-xs font-bold text-green-600 mb-1">{t('roadmap.importantProtocols')}</h5>
                       <ul className="space-y-1">
                         {topic.quickNotes.protocols.map((p, i) => (
                           <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
@@ -668,7 +672,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                       </ul>
                     </div>
                     <div>
-                      <h5 className="text-xs font-bold text-amber-600 mb-1">Mnemonics</h5>
+                      <h5 className="text-xs font-bold text-amber-600 mb-1">{t('roadmap.mnemonics')}</h5>
                       <ul className="space-y-1">
                         {topic.quickNotes.mnemonics.map((m, i) => (
                           <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
@@ -678,7 +682,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                       </ul>
                     </div>
                     <div>
-                      <h5 className="text-xs font-bold text-ems-red mb-1">Common Mistakes</h5>
+                      <h5 className="text-xs font-bold text-ems-red mb-1">{t('roadmap.commonMistakes')}</h5>
                       <ul className="space-y-1">
                         {topic.quickNotes.commonMistakes.map((m, i) => (
                           <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
@@ -688,7 +692,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                       </ul>
                     </div>
                     <div className="p-2.5 rounded-lg bg-muted/50 border border-border/50">
-                      <h5 className="text-xs font-bold text-primary mb-1">Summary</h5>
+                      <h5 className="text-xs font-bold text-primary mb-1">{t('roadmap.summary')}</h5>
                       <p className="text-xs text-foreground/70">{topic.quickNotes.summary}</p>
                     </div>
                   </div>
@@ -708,7 +712,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               {/* Mark as Complete - enhanced CTA */}
               <div className="flex items-center justify-between pt-2">
                 <span className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                  <Zap className="w-3 h-3" /> +{topic.xpReward} XP on completion
+                  <Zap className="w-3 h-3" /> +{topic.xpReward} {t('roadmap.xpOnCompletion')}
                 </span>
                 <Button
                   variant={isCompleted ? 'outline' : 'default'}
@@ -724,9 +728,9 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                   }}
                 >
                   {isCompleted ? (
-                    <><CheckCircle2 className="w-4 h-4 mr-1" /> Completed</>
+                    <><CheckCircle2 className="w-4 h-4 mr-1" /> {t('common.completed')}</>
                   ) : (
-                    <><CheckCircle2 className="w-4 h-4 mr-1" /> Mark as Complete</>
+                    <><CheckCircle2 className="w-4 h-4 mr-1" /> {t('roadmap.markComplete')}</>
                   )}
                 </Button>
               </div>
@@ -740,14 +744,15 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
 function ChainOfSurvivalDiagram() {
   const [activeLink, setActiveLink] = useState<number | null>(null)
+  const { t } = useTranslation()
 
   const links = [
-    { num: 1, title: 'Recognition & Activation', color: '#E63946', desc: 'Early recognition of cardiac arrest and activation of emergency response' },
-    { num: 2, title: 'High-Quality CPR', color: '#1E3A5F', desc: 'Immediate high-quality cardiopulmonary resuscitation with minimal interruptions' },
-    { num: 3, title: 'Defibrillation', color: '#2EC4B6', desc: 'Rapid defibrillation with AED within minutes of collapse' },
-    { num: 4, title: 'Advanced Resuscitation', color: '#845EC2', desc: 'Advanced life support with airway management and medications' },
-    { num: 5, title: 'Post-Cardiac Arrest Care', color: '#F4A261', desc: 'Integrated post-cardiac arrest care including targeted temperature management' },
-    { num: 6, title: 'Recovery', color: '#0081CF', desc: 'Survivor recovery and rehabilitation (NEW in AHA 2025)' },
+    { num: 1, title: t('chain.recognition'), color: '#E63946', desc: 'Early recognition of cardiac arrest and activation of emergency response' },
+    { num: 2, title: t('chain.highQualityCpr'), color: '#1E3A5F', desc: 'Immediate high-quality cardiopulmonary resuscitation with minimal interruptions' },
+    { num: 3, title: t('chain.defibrillation'), color: '#2EC4B6', desc: 'Rapid defibrillation with AED within minutes of collapse' },
+    { num: 4, title: t('chain.advancedResus'), color: '#845EC2', desc: 'Advanced life support with airway management and medications' },
+    { num: 5, title: t('chain.postCardiac'), color: '#F4A261', desc: 'Integrated post-cardiac arrest care including targeted temperature management' },
+    { num: 6, title: t('chain.recovery'), color: '#0081CF', desc: 'Survivor recovery and rehabilitation (NEW in AHA 2025)' },
   ]
 
   const aha2020vs2025 = [
@@ -764,7 +769,7 @@ function ChainOfSurvivalDiagram() {
       <div>
         <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
           <span className="w-5 h-5 rounded bg-ems-red/20 flex items-center justify-center text-ems-red text-xs font-bold">⚡</span>
-          Interactive Chain of Survival (AHA 2025)
+          {t('roadmap.interactiveChain')}
         </h4>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-3">
           {links.map((link) => (
@@ -809,12 +814,12 @@ function ChainOfSurvivalDiagram() {
       </div>
 
       <div>
-        <h4 className="font-semibold text-sm mb-3">AHA 2020 vs AHA 2025 Comparison</h4>
+        <h4 className="font-semibold text-sm mb-3">{t('roadmap.comparison')}</h4>
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[500px] text-xs sm:text-sm">
             <thead>
               <tr className="bg-muted">
-                <th className="px-3 py-2 text-left font-semibold">Aspect</th>
+                <th className="px-3 py-2 text-left font-semibold">{t('roadmap.aspect')}</th>
                 <th className="px-3 py-2 text-left font-semibold text-primary">AHA 2020</th>
                 <th className="px-3 py-2 text-left font-semibold text-ems-teal">AHA 2025</th>
               </tr>

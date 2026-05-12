@@ -55,6 +55,7 @@ export interface AppSettings {
   // UX improvement fields
   learningMode: 'learning' | 'quickReview'
   dailyGoalMinutes: number
+  language: 'en' | 'fil'
 }
 
 interface AppState {
@@ -132,6 +133,7 @@ const defaultSettings: AppSettings = {
   reducedMotion: false,
   learningMode: 'learning',
   dailyGoalMinutes: 15,
+  language: 'en',
 }
 
 // Badge definitions
@@ -586,6 +588,7 @@ if (typeof window !== 'undefined') {
     ...storedSettings,
     learningMode: storedSettings.learningMode || 'learning',
     dailyGoalMinutes: storedSettings.dailyGoalMinutes || 15,
+    language: storedSettings.language || 'en',
   }
 
   useAppStore.setState({

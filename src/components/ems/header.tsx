@@ -2,34 +2,39 @@
 
 import React from 'react'
 import { useAppStore, type Section, getLevelFromXp } from '@/store/app-store'
-import { Menu, Shield, Search, Zap, Flame, Play, ChevronRight } from 'lucide-react'
+import { useTranslation } from '@/hooks/use-translation'
+import { BilingualTooltip } from '@/components/ems/shared-components'
+import { Menu, Shield, Search, Zap, Flame, Play, ChevronRight, Globe } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const sectionTitles: Record<Section, string> = {
-  roadmap: 'Learning Roadmap',
-  study: 'Study & Review',
-  visual: 'Visualization',
-  assessment: 'Practice Assessment',
-  settings: 'Settings',
+// Translation key maps for section/sub titles
+const sectionTitleKeys: Record<Section, string> = {
+  roadmap: 'nav.roadmap',
+  study: 'nav.study',
+  visual: 'nav.visual',
+  assessment: 'nav.assessment',
+  settings: 'nav.settings',
 }
 
-const subTitles: Record<string, string> = {
-  osh: 'OSH & Health',
-  'life-on-the-line': 'Life on the Line',
-  'first-aider': 'First Aider',
-  'rules-law': 'Rules & Law',
-  'action-plan': 'Action Plan',
-  amats: 'AMATS',
-  'assessment-procedure': 'Assessment & Procedure',
-  'chain-of-survival': 'Chain of Survival',
-  acronyms: 'Acronyms',
-  definitions: 'Definition of Terms',
-  drugs: 'Drug Reference',
-  diagrams: 'Interactive SVG Diagrams',
-  infographics: 'Infographic Gallery',
-  quiz: 'Pre-Self Exam',
-  simulation: 'Simulation',
-  'pre-assessment': 'Pre-Assessment (Group)',
+const subTitleKeys: Record<string, string> = {
+  osh: 'sub.osh',
+  'life-on-the-line': 'sub.life-on-the-line',
+  'first-aider': 'sub.first-aider',
+  'rules-law': 'sub.rules-law',
+  'action-plan': 'sub.action-plan',
+  amats: 'sub.amats',
+  'assessment-procedure': 'sub.assessment-procedure',
+  'chain-of-survival': 'sub.chain-of-survival',
+  competencies: 'sub.competencies',
+  acronyms: 'sub.acronyms',
+  definitions: 'sub.definitions',
+  drugs: 'sub.drugs',
+  diagrams: 'sub.diagrams',
+  equipment: 'sub.equipment',
+  infographics: 'sub.infographics',
+  quiz: 'sub.quiz',
+  simulation: 'sub.simulation',
+  'pre-assessment': 'sub.pre-assessment',
 }
 
 export function Header() {
@@ -43,14 +48,21 @@ export function Header() {
     setActiveSubSection,
     setSidebarOpen,
     setLastViewedTopic,
+    settings,
+    updateSettings,
   } = useAppStore()
 
+  const { t, tBoth, language } = useTranslation()
+
+  // Get translated title
   const title = activeSubSection
-    ? subTitles[activeSubSection] || sectionTitles[activeSection]
-    : sectionTitles[activeSection]
+    ? (subTitleKeys[activeSubSection] ? t(subTitleKeys[activeSubSection]) : activeSubSection)
+    : t(sectionTitleKeys[activeSection])
 
   const lastViewedTopic = progress.lastViewedTopic
-  const lastViewedTitle = lastViewedTopic ? subTitles[lastViewedTopic] || lastViewedTopic : ''
+  const lastViewedTitle = lastViewedTopic && subTitleKeys[lastViewedTopic]
+    ? t(subTitleKeys[lastViewedTopic])
+    : (lastViewedTopic || '')
 
   const handleResume = () => {
     if (!lastViewedTopic) return
@@ -58,6 +70,10 @@ export function Header() {
     setActiveSubSection(lastViewedTopic)
     setSidebarOpen(false)
     setLastViewedTopic(lastViewedTopic)
+  }
+
+  const toggleLanguage = () => {
+    updateSettings({ language: language === 'en' ? 'fil' : 'en' })
   }
 
   return (
@@ -81,20 +97,43 @@ export function Header() {
 
         {/* Title & breadcrumbs */}
         <div className="flex-1 min-w-0">
-          <h1 className="text-sm md:text-base font-semibold text-foreground truncate">{title}</h1>
-          {/* Breadcrumbs - visible on both mobile and desktop */}
+          <h1 className="text-sm md:text-base font-semibold text-foreground truncate">
+            <BilingualTooltip translationKey={activeSubSection && subTitleKeys[activeSubSection] ? subTitleKeys[activeSubSection] : sectionTitleKeys[activeSection]}>
+              {title}
+            </BilingualTooltip>
+          </h1>
+          {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground overflow-hidden">
             <span className="hidden sm:inline">EMS NCII</span>
             <span className="hidden sm:inline">›</span>
-            <span className="text-foreground font-medium truncate">{sectionTitles[activeSection]}</span>
-            {activeSubSection && subTitles[activeSubSection] && (
+            <span className="text-foreground font-medium truncate">{t(sectionTitleKeys[activeSection])}</span>
+            {activeSubSection && subTitleKeys[activeSubSection] && (
               <>
                 <span>›</span>
-                <span className="truncate">{subTitles[activeSubSection]}</span>
+                <span className="truncate">{t(subTitleKeys[activeSubSection])}</span>
               </>
             )}
           </nav>
         </div>
+
+        {/* Language Toggle */}
+        <button
+          onClick={toggleLanguage}
+          className={cn(
+            'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all border',
+            language === 'fil'
+              ? 'bg-ems-teal/10 border-ems-teal/30 text-ems-teal dark:bg-ems-teal/20'
+              : 'bg-primary/10 border-primary/20 text-primary'
+          )}
+          title={`${tBoth('lang.en').en} / ${tBoth('lang.fil').fil}`}
+          aria-label={`${t('lang.switch')}: ${language === 'en' ? tBoth('lang.fil').fil : tBoth('lang.en').en}`}
+        >
+          <Globe className="w-3.5 h-3.5" />
+          <BilingualTooltip translationKey={language === 'en' ? 'lang.en' : 'lang.fil'}>
+            <span className="hidden sm:inline">{language === 'en' ? 'EN' : 'FIL'}</span>
+            <span className="sm:hidden">{language === 'en' ? 'EN' : 'FL'}</span>
+          </BilingualTooltip>
+        </button>
 
         {/* Search button */}
         <button
@@ -137,15 +176,15 @@ export function Header() {
               <Play className="w-3 h-3 text-primary fill-primary" />
             </div>
             <span className="text-xs text-muted-foreground truncate">
-              Continue: <span className="font-medium text-foreground">{lastViewedTitle}</span>
+              {t('header.continue')} <span className="font-medium text-foreground">{lastViewedTitle}</span>
             </span>
           </div>
           <button
             onClick={handleResume}
             className="flex items-center gap-1 px-3 py-2 text-xs font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0"
-            aria-label={`Resume ${lastViewedTitle}`}
+            aria-label={`${t('common.resume')} ${lastViewedTitle}`}
           >
-            Resume
+            {t('common.resume')}
             <ChevronRight className="w-3 h-3" />
           </button>
         </div>
