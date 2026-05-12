@@ -61,7 +61,7 @@ const navItems: NavItem[] = [
     label: 'Practice Assessment',
     subItems: [
       { id: 'quiz', label: 'Pre-Self Exam', miniIcon: <FlaskConical className="w-3 h-3" /> },
-      { id: 'simulation', label: 'Simulation', miniIcon: <Activity className="w-3 h-3" /> },
+      { id: 'simulation', label: '🚨 Scenarios', miniIcon: <Activity className="w-3 h-3" /> },
       { id: 'pre-assessment', label: 'Pre-Assessment (Group)', miniIcon: <ClipboardCheck className="w-3 h-3" /> },
     ],
   },

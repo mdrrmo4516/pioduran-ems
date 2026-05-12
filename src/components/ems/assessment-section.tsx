@@ -21,6 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
 import { RoleplaySection } from '@/components/ems/roleplay-section'
+import { EmergencySimulation } from '@/components/ems/emergency-simulation'
 
 // ==================== CATEGORY ICONS MAP ====================
 const categoryIcons: Record<string, { icon: React.ReactNode; color: string; bg: string }> = {
@@ -1362,9 +1363,9 @@ export function AssessmentSection() {
         value={activeSubSection || undefined}
         onValueChange={(v) => setActiveSubSection(v)}
       >
-        <TabsList className="w-full justify-start mb-4">
+        <TabsList className="w-full justify-start mb-4 overflow-x-auto">
           <TabsTrigger value="quiz" className="text-xs sm:text-sm">Pre-Self Exam</TabsTrigger>
-          <TabsTrigger value="simulation" className="text-xs sm:text-sm">Simulation</TabsTrigger>
+          <TabsTrigger value="simulation" className="text-xs sm:text-sm">🚨 Scenarios</TabsTrigger>
           <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm">Pre-Assessment</TabsTrigger>
           <TabsTrigger value="roleplay" className="text-xs sm:text-sm">🎭 Role-Playing</TabsTrigger>
         </TabsList>
@@ -1372,7 +1373,7 @@ export function AssessmentSection() {
           <QuizEngine />
         </TabsContent>
         <TabsContent value="simulation">
-          <SimulationEngine />
+          <EmergencySimulation />
         </TabsContent>
         <TabsContent value="pre-assessment">
           <PreAssessmentPanel />

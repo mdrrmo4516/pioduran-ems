@@ -390,3 +390,31 @@ Stage Summary:
 - Global CSS: Added responsive utility rules for touch targets, dialog sizing, smooth scroll, overflow prevention
 - Files modified: page.tsx, sidebar.tsx, header.tsx, roadmap-section.tsx, study-section.tsx, visual-section.tsx, assessment-section.tsx, settings-section.tsx, shared-components.tsx, roleplay-section.tsx, globals.css
 - All lint checks pass, dev server compiles cleanly
+---
+Task ID: 1
+Agent: Main Agent
+Task: Add comprehensive emergency scenario simulations with branching paths and modern animated UI
+
+Work Log:
+- Explored existing codebase: assessment-section.tsx (SimulationEngine), scenarios.ts (7 existing scenarios), sidebar, routing
+- Created /src/data/emergency-scenarios.ts with 8 comprehensive branching scenarios (each with 5-12 steps, real branching, vital signs tracking)
+- Created /src/components/ems/emergency-simulation.tsx with modern animated UI using framer-motion
+- Integrated into assessment-section.tsx, replacing old SimulationEngine with EmergencySimulation
+- Updated sidebar to reflect new "🚨 Scenarios" label
+- Fixed lint errors (missing Stethoscope import)
+- Verified dev server compiles cleanly
+
+Stage Summary:
+- 8 emergency scenarios with branching decision trees:
+  1. Cardiac Arrest (beginner, BLS/CPR) - Chain of Survival, AED, CPR technique
+  2. Vehicular Accident (intermediate, Trauma) - Highway scene safety, tension pneumothorax, extrication
+  3. Stroke Patient (intermediate, Medical) - FAST assessment, time-critical transport
+  4. Diabetic Emergency (beginner, Medical) - Hypo vs hyperglycemia, glucose check, D50
+  5. Trauma with Bleeding (intermediate, Trauma) - Hemorrhage control, tourniquet, shock
+  6. Fracture Management (beginner, First Aid) - 6 P's, traction splint, pelvic fracture
+  7. Drowning (advanced, BLS/Environmental) - Pediatric, drowning CPR protocol, C-spine
+  8. Heat Stroke (intermediate, Environmental) - Heat exhaustion vs stroke, cooling methods
+- Each scenario tracks vital signs that change based on decisions
+- Wrong choices lead to different paths (consequences, recovery steps)
+- Modern UI features: animated cards, vital signs panel, progress tracking, feedback panel with consequence warnings, completion screen with score ring and key learning points
+- Framer Motion animations: fade-in, slide-up, scale-in, stagger containers
