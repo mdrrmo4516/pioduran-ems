@@ -15,6 +15,19 @@ export const metadata: Metadata = {
   keywords: ["EMS", "NCII", "TESDA", "Philippines", "Pio Duran", "First Aid", "CPR", "Emergency Medical Service", "BLS", "Assessment"],
   icons: {
     icon: "/pio-duran-ems-logo.png",
+    apple: "/icons/icon-192x192.png",
+  },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "EMS NCII",
+  },
+  openGraph: {
+    type: "website",
+    title: "PIO DURAN EMS NCII | EMS Reviewer",
+    description: "Train anytime, anywhere — even offline. Comprehensive EMS NCII TESDA study platform.",
+    siteName: "PIO DURAN EMS NCII",
   },
 };
 
@@ -25,6 +38,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content="#2EC4B6" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="EMS NCII" />
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+      </head>
       <body
         className={`${inter.variable} antialiased bg-background text-foreground`}
         style={{ fontFamily: "'Inter', sans-serif" }}

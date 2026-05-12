@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2EC4B6" />
+  <title>PIO DURAN EMS NCII - Offline</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1E3A5F 0%, #0f2744 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+    }
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: #fff;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 32px rgba(46, 196, 182, 0.3);
+    }
+    .logo img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #2EC4B6;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .offline-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    .message {
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 32px;
+    }
+    .message strong {
+      color: #fff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: #2EC4B6;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: #25a89c;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(46, 196, 182, 0.4);
+    }
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .feature-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 400px) {
+      .features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="/pio-duran-ems-logo.png" alt="PIO DURAN EMS NCII Logo" />
+    </div>
+    <h1>PIO DURAN EMS NCII</h1>
+    <p class="subtitle">EMS Reviewer</p>
+
+    <div class="offline-icon">📡</div>
+    <p class="message">
+      You are offline.<br />
+      <strong>Continue learning with cached materials.</strong>
+    </p>
+
+    <div class="features">
+      <div class="feature">
+        <span class="feature-icon">📖</span>
+        <span>Study materials &amp; acronyms available offline</span>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">🧠</span>
+        <span>Quizzes &amp; self-assessment cached</span>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">📊</span>
+        <span>Progress saved locally</span>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">🗺️</span>
+        <span>Learning roadmap accessible</span>
+      </div>
+    </div>
+
+    <a href="/" class="btn">🔄 Try Reconnecting</a>
+  </div>
+</body>
+</html>

@@ -277,4 +277,14 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   // ─── Other ────────────────────────────────────────────────────
   'other.tesdaStandard': { en: 'TESDA Standard', fil: 'Pamantayang TESDA' },
   'other.toNext': { en: 'to next', fil: 'sa susunod' },
+
+  // ─── Offline / PWA ────────────────────────────────────────────
+  'offline.message': { en: 'You are offline. Continue learning with cached materials.', fil: 'Ikaw ay offline. Magpatuloy sa pag-aaral gamit ang cached na nilalaman.' },
+  'pwa.install': { en: '📥 Install EMS NC II App', fil: '📥 I-install ang EMS NC II App' },
+  'pwa.installing': { en: 'Installing...', fil: 'Nagi-install...' },
+  'pwa.installed': { en: 'App installed!', fil: 'Naka-install na ang app!' },
+  'pwa.getStarted': { en: 'Get Started', fil: 'Magsimula' },
+  'pwa.tagline': { en: 'Train anytime, anywhere — even offline.', fil: 'Mag-aral kahit saan, kahit kailan — kahit offline.' },
+  'pwa.online': { en: 'Online — full access', fil: 'Online — buong access' },
+  'pwa.offlineAccess': { en: 'Offline — cached content available', fil: 'Offline — available ang cached na nilalaman' },
 }

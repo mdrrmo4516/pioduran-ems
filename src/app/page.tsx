@@ -10,6 +10,8 @@ import { VisualSection } from '@/components/ems/visual-section'
 import { AssessmentSection } from '@/components/ems/assessment-section'
 import { SettingsSection } from '@/components/ems/settings-section'
 import { GlobalSearch, OnboardingWalkthrough } from '@/components/ems/shared-components'
+import { StartDialog } from '@/components/ems/start-dialog'
+import { OfflineIndicator } from '@/components/ems/offline-indicator'
 import { BookOpen, BookText, Heart, ClipboardCheck, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/use-translation'
@@ -112,7 +114,8 @@ export default function HomePage() {
 
       {/* Global overlay components */}
       <GlobalSearch />
-      <OnboardingWalkthrough />
+      <StartDialog />
+      <OfflineIndicator />
     </div>
   )
 }

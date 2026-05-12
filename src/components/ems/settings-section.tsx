@@ -4,12 +4,13 @@ import React from 'react'
 import Image from 'next/image'
 import { useAppStore, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } from '@/store/app-store'
 import { useTranslation } from '@/hooks/use-translation'
+import { usePWA } from '@/hooks/use-pwa'
 import {
   Sun, Moon, Type, Palette, BarChart3, Trash2, Download,
   Info, Shield, Eye, Volume2, AlertTriangle, BookOpen,
   ClipboardCheck, Heart, Zap, Flame, Award, Target, RotateCcw,
   Clock, GraduationCap, Rocket, Trophy, Star, Sparkles,
-  CheckCircle2, Milestone, TrendingUp
+  CheckCircle2, Milestone, TrendingUp, WifiOff
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -49,6 +50,118 @@ const MILESTONE_INFO: Record<string, { label: string; icon: string; color: strin
   'bookworm': { label: '10 Bookmarks', icon: '📚', color: 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800' },
   'diagnostic-completed': { label: 'Diagnostic Done', icon: '🎯', color: 'bg-violet-100 dark:bg-violet-900/30 border-violet-200 dark:border-violet-800' },
   'checklist-complete': { label: 'Full Checklist', icon: '✅', color: 'bg-lime-100 dark:bg-lime-900/30 border-lime-200 dark:border-lime-800' },
+}
+
+/** PWA Install card — shows install button if available, or installed status */
+function PWAInstallCard() {
+  const { isInstallable, isInstalled, isOnline, installPrompt } = usePWA()
+  const { t } = useTranslation()
+  const [installing, setInstalling] = React.useState(false)
+
+  const handleInstall = async () => {
+    if (!installPrompt) return
+    setInstalling(true)
+    try {
+      await installPrompt()
+      // Don't need to set installing false — the prompt will resolve
+    } catch {
+      // Ignore
+    } finally {
+      setInstalling(false)
+    }
+  }
+
+  // Don't show if already installed and not installable
+  if (isInstalled && !isInstallable) {
+    return (
+      <Card className="card-modern">
+        <CardHeader>
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Download className="w-4 h-4" /> App Installation
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-2 text-sm text-ems-teal">
+            <Shield className="w-4 h-4" />
+            <span className="font-medium">App is installed on your device</span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Content is cached for offline access. The app updates automatically when you&apos;re online.
+          </p>
+          {!isOnline && (
+            <div className="flex items-center gap-2 mt-2 text-xs text-ems-red">
+              <WifiOff className="w-3.5 h-3.5" />
+              <span>Currently offline — using cached content</span>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  // Show install prompt if available
+  if (isInstallable) {
+    return (
+      <Card className="card-modern border-ems-teal/20 bg-ems-teal/5">
+        <CardHeader>
+          <CardTitle className="text-sm flex items-center gap-2">
+            <Download className="w-4 h-4 text-ems-teal" /> Install App
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-foreground/80">
+            Install this app on your device for quick access and offline learning.
+          </p>
+          <div className="flex flex-col gap-2">
+            <button
+              onClick={handleInstall}
+              disabled={installing}
+              className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-ems-teal text-white font-bold text-sm hover:bg-ems-teal/90 transition-all shadow-lg shadow-ems-teal/25 disabled:opacity-60"
+            >
+              <Download className="w-4 h-4" />
+              {installing ? 'Installing...' : '📥 Install EMS NC II App'}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <span>📖</span> Offline study
+            </div>
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <span>⚡</span> Faster access
+            </div>
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <span>📱</span> Home screen
+            </div>
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <span>🔄</span> Auto-updates
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  // Not installable (browser doesn't support it) — show info
+  return (
+    <Card className="card-modern">
+      <CardHeader>
+        <CardTitle className="text-sm flex items-center gap-2">
+          <Download className="w-4 h-4" /> App Installation
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-muted-foreground">
+          To install this app, open it in Chrome, Edge, or Safari and use the browser&apos;s &quot;Add to Home Screen&quot; option.
+        </p>
+        {!isOnline && (
+          <div className="flex items-center gap-2 mt-2 text-xs text-ems-red">
+            <WifiOff className="w-3.5 h-3.5" />
+            <span>Currently offline — using cached content</span>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
 }
 
 export function SettingsSection() {
@@ -703,6 +816,9 @@ export function SettingsSection() {
           </div>
         </CardContent>
       </Card>
+
+      {/* PWA Install */}
+      <PWAInstallCard />
 
       {/* About */}
       <Card className="card-modern">
