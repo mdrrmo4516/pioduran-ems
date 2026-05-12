@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { ModuleQuiz, DiagnosticAssessment } from '@/components/ems/shared-components'
 import { SpeakerButton } from '@/components/ems/tts-button'
+import { useTranslatedContent } from '@/hooks/use-translated-content'
 
 // Animated progress counter
 function AnimatedCounter({ target, duration = 800 }: { target: number; duration?: number }) {
@@ -100,7 +101,10 @@ function MiniProgressBar({ completed, total }: { completed: number; total: numbe
 // Quick Review Card (flashcard-style)
 function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
   const [flipped, setFlipped] = useState(false)
-  const qn = topic.quickNotes
+  const { t } = useTranslation()
+  const { getTopicTitle, getTopicQuickNotes } = useTranslatedContent()
+  const qn = getTopicQuickNotes(topic)
+  const title = getTopicTitle(topic)
 
   return (
     <div className="flashcard overflow-hidden" onClick={() => setFlipped(!flipped)}>
@@ -109,7 +113,7 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
         <div className="flashcard-front p-5 rounded-xl border-2 border-primary/20 bg-card">
           <div className="flex items-center gap-2 mb-3">
             <span className="text-2xl">{topic.icon}</span>
-            <h3 className="font-bold text-base">{topic.title}</h3>
+            <h3 className="font-bold text-base">{title}</h3>
           </div>
           <div className="flex items-start gap-2 mb-4">
             <p className="text-sm text-muted-foreground flex-1">{qn.summary}</p>
@@ -117,18 +121,18 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
           </div>
           <div className="flex items-center gap-2 text-xs text-primary">
             <Eye className="w-3.5 h-3.5" />
-            <span className="font-medium">Tap to flip and see key terms</span>
+            <span className="font-medium">{t('roadmap.tapToFlip')}</span>
           </div>
         </div>
         {/* Back */}
         <div className="flashcard-back p-5 rounded-xl border-2 border-ems-teal/30 bg-card">
-          <h4 className="font-bold text-sm mb-2 text-ems-teal">Key Terms</h4>
+          <h4 className="font-bold text-sm mb-2 text-ems-teal">{t('roadmap.keyTerms')}</h4>
           <div className="flex flex-wrap gap-1.5 mb-3">
             {qn.keyTerms.map((term) => (
               <Badge key={term} variant="outline" className="text-[10px] border-ems-teal/30 text-ems-teal">{term}</Badge>
             ))}
           </div>
-          <h4 className="font-bold text-sm mb-1 text-amber-600">Mnemonics</h4>
+          <h4 className="font-bold text-sm mb-1 text-amber-600">{t('roadmap.mnemonics')}</h4>
           <ul className="space-y-1 mb-2">
             {qn.mnemonics.map((m, i) => (
               <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
@@ -136,7 +140,7 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
               </li>
             ))}
           </ul>
-          <h4 className="font-bold text-sm mb-1 text-ems-red">Common Mistakes</h4>
+          <h4 className="font-bold text-sm mb-1 text-ems-red">{t('roadmap.commonMistakes')}</h4>
           <ul className="space-y-1">
             {qn.commonMistakes.map((m, i) => (
               <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
@@ -187,6 +191,7 @@ export function RoadmapSection() {
 
   // Continue Learning: find first incomplete topic
   const continueTopic = roadmapTopics.find(t => !progress.readTopics.includes(t.id))
+  const tc = useTranslatedContent()
 
   // Suggested path ordering
   const displayTopics = progress.suggestedPath.length > 0
@@ -258,7 +263,7 @@ export function RoadmapSection() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground font-medium">{t('roadmap.continueWhere')}</p>
-                  <p className="text-sm font-bold text-foreground truncate">{continueTopic.title}</p>
+                  <p className="text-sm font-bold text-foreground truncate">{continueTopic ? tc.getTopicTitle(continueTopic) : ''}</p>
                 </div>
               </div>
               <Button
@@ -410,9 +415,19 @@ interface TopicCardProps {
 function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, sectionsCompleted, totalSections, onToggle, onMarkRead }: TopicCardProps) {
   const { progress, toggleBookmark } = useAppStore()
   const { t } = useTranslation()
+  const tc = useTranslatedContent()
   const timeSpent = progress.timeSpent[topic.id] || 0
   const minutesSpent = Math.round(timeSpent / 60)
   const hasModuleQuiz = ['osh', 'first-aider', 'chain-of-survival'].includes(topic.id)
+
+  // Translated content
+  const topicTitle = tc.getTopicTitle(topic)
+  const topicShortDesc = tc.getTopicShortDesc(topic)
+  const topicContent = tc.getTopicContent(topic)
+  const topicKeyPoints = tc.getTopicKeyPoints(topic)
+  const topicOutcomes = tc.getTopicOutcomes(topic)
+  const topicWhatYoullLearn = tc.getTopicWhatYoullLearn(topic)
+  const topicQuickNotes = tc.getTopicQuickNotes(topic)
 
   useTimeTracker(topic.id, isExpanded)
 
@@ -505,10 +520,12 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                 )}
               </div>
 
-              <h3 className="font-bold text-foreground text-base md:text-lg leading-tight break-words">{topic.title}</h3>
-              <SpeakerButton text={topic.content} size="sm" className="mt-1" />
+              <h3 className="font-bold text-foreground text-base md:text-lg leading-tight break-words">{topicTitle}</h3>
+              <div className="flex items-start gap-1 mt-1">
+                <SpeakerButton text={topicShortDesc} size="sm" />
+              </div>
               <p className="text-sm text-muted-foreground mt-1 leading-relaxed break-words">
-                {topic.shortDescription}
+                {topicShortDesc}
               </p>
             </div>
           </div>
@@ -516,7 +533,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
           {/* "What You'll Learn" Preview */}
           {!isExpanded && (
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {topic.whatYoullLearn.slice(0, 4).map((item, i) => (
+              {topicWhatYoullLearn.slice(0, 4).map((item, i) => (
                 <div key={i} className="knowledge-block !p-2.5 !gap-2">
                   <span className="text-xs text-foreground/70 break-words">{item}</span>
                 </div>
@@ -586,8 +603,8 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
             <div className="mt-5 pt-5 border-t border-border content-transition space-y-5">
               {/* TTS Read Full Lesson */}
               <div className="flex items-center gap-2">
-                <SpeakerButton text={topic.content} size="sm" />
-                <span className="text-xs text-muted-foreground">Read full lesson aloud</span>
+                <SpeakerButton text={topicContent} size="sm" />
+                <span className="text-xs text-muted-foreground">{t('roadmap.readFullLesson')}</span>
               </div>
 
               {/* Learning Outcomes */}
@@ -596,7 +613,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                   <Target className="w-4 h-4 text-ems-teal" /> {t('roadmap.learningOutcomes')}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {topic.outcomes.map((outcome, i) => (
+                  {topicOutcomes.map((outcome, i) => (
                     <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-ems-teal/5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-ems-teal flex-shrink-0 mt-0.5" />
                       <span className="text-xs text-foreground/80">{outcome}</span>
@@ -611,7 +628,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                   <BookOpen className="w-4 h-4 text-primary" /> {t('roadmap.keyTopics')}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {topic.whatYoullLearn.map((item, i) => (
+                  {topicWhatYoullLearn.map((item, i) => (
                     <div key={i} className="knowledge-block !p-2.5 !gap-2">
                       <span className="text-sm text-foreground/80">{item}</span>
                     </div>
@@ -625,7 +642,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                   <BookOpen className="w-4 h-4 text-primary" /> {t('roadmap.fullLesson')}
                 </h4>
                 <div className="prose prose-sm max-w-none">
-                  {topic.content.split('\n\n').map((paragraph, i) => (
+                  {topicContent.split('\n\n').map((paragraph, i) => (
                     <p key={i} className="text-sm text-foreground/80 mb-3 leading-relaxed break-words">
                       {paragraph}
                     </p>
@@ -634,13 +651,16 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               </div>
 
               {/* Key Points - enhanced */}
-              {topic.keyPoints.length > 0 && (
+              {topicKeyPoints.length > 0 && (
                 <div className="bg-gradient-to-r from-muted/50 to-muted/30 rounded-xl p-4 border border-border/50">
-                  <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
-                    <Star className="w-4 h-4 text-amber-500" /> {t('roadmap.keyPoints')}
-                  </h4>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold text-sm flex items-center gap-2">
+                      <Star className="w-4 h-4 text-amber-500" /> {t('roadmap.keyPoints')}
+                    </h4>
+                    <SpeakerButton text={topicKeyPoints.join('. ')} size="xs" />
+                  </div>
                   <ul className="space-y-2">
-                    {topic.keyPoints.map((point, i) => (
+                    {topicKeyPoints.map((point, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-foreground/70">
                         <span
                           className="w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold flex-shrink-0 mt-0.5"
@@ -667,7 +687,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                     <div>
                       <h5 className="text-xs font-bold text-ems-teal mb-1">{t('roadmap.keyTerms')}</h5>
                       <div className="flex flex-wrap gap-1.5">
-                        {topic.quickNotes.keyTerms.map((term) => (
+                        {topicQuickNotes.keyTerms.map((term) => (
                           <Badge key={term} variant="outline" className="text-[10px]">{term}</Badge>
                         ))}
                       </div>
@@ -675,7 +695,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                     <div>
                       <h5 className="text-xs font-bold text-green-600 mb-1">{t('roadmap.importantProtocols')}</h5>
                       <ul className="space-y-1">
-                        {topic.quickNotes.protocols.map((p, i) => (
+                        {topicQuickNotes.protocols.map((p, i) => (
                           <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0 mt-1.5" />{p}
                           </li>
@@ -685,7 +705,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                     <div>
                       <h5 className="text-xs font-bold text-amber-600 mb-1">{t('roadmap.mnemonics')}</h5>
                       <ul className="space-y-1">
-                        {topic.quickNotes.mnemonics.map((m, i) => (
+                        {topicQuickNotes.mnemonics.map((m, i) => (
                           <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
                             <Lightbulb className="w-3 h-3 text-amber-500 flex-shrink-0 mt-0.5" />{m}
                           </li>
@@ -695,7 +715,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                     <div>
                       <h5 className="text-xs font-bold text-ems-red mb-1">{t('roadmap.commonMistakes')}</h5>
                       <ul className="space-y-1">
-                        {topic.quickNotes.commonMistakes.map((m, i) => (
+                        {topicQuickNotes.commonMistakes.map((m, i) => (
                           <li key={i} className="text-xs text-foreground/70 flex items-start gap-1.5">
                             <AlertTriangle className="w-3 h-3 text-ems-red flex-shrink-0 mt-0.5" />{m}
                           </li>
@@ -703,8 +723,11 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                       </ul>
                     </div>
                     <div className="p-2.5 rounded-lg bg-muted/50 border border-border/50">
-                      <h5 className="text-xs font-bold text-primary mb-1">{t('roadmap.summary')}</h5>
-                      <p className="text-xs text-foreground/70">{topic.quickNotes.summary}</p>
+                      <div className="flex items-center justify-between mb-1">
+                        <h5 className="text-xs font-bold text-primary">{t('roadmap.summary')}</h5>
+                        <SpeakerButton text={topicQuickNotes.summary} size="xs" />
+                      </div>
+                      <p className="text-xs text-foreground/70">{topicQuickNotes.summary}</p>
                     </div>
                   </div>
                 </details>

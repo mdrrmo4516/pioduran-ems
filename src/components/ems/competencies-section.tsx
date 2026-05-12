@@ -19,6 +19,8 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SpeakerButton } from '@/components/ems/tts-button'
+import { useTranslatedContent } from '@/hooks/use-translated-content'
+import { useTranslation } from '@/hooks/use-translation'
 
 // ==================== ANIMATION VARIANTS ====================
 
@@ -90,6 +92,8 @@ function ModuleGrid({
 }) {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<string>('All')
+  const tc = useTranslatedContent()
+  const { t } = useTranslation()
 
   const categories = useMemo(() => {
     const cats = new Set(competencyModules.map(m => m.category))
@@ -100,17 +104,21 @@ function ModuleGrid({
     return competencyModules.filter(m => {
       if (search) {
         const s = search.toLowerCase()
+        const translatedTitle = tc.getModuleTitle(m).toLowerCase()
+        const translatedDesc = tc.getModuleDesc(m).toLowerCase()
         if (
           !m.title.toLowerCase().includes(s) &&
+          !translatedTitle.includes(s) &&
           !m.shortTitle.toLowerCase().includes(s) &&
           !m.description.toLowerCase().includes(s) &&
+          !translatedDesc.includes(s) &&
           !m.category.toLowerCase().includes(s)
         ) return false
       }
       if (activeCategory !== 'All' && m.category !== activeCategory) return false
       return true
     })
-  }, [search, activeCategory])
+  }, [search, activeCategory, tc])
 
   return (
     <div className="overflow-hidden w-full space-y-4">
@@ -119,11 +127,11 @@ function ModuleGrid({
         <div className="flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary flex-shrink-0" />
           <h3 className="font-semibold text-lg text-foreground min-w-0 break-words">
-            PIO DURAN EMS NCII Competency Modules
+            {t('comp.title')}
           </h3>
         </div>
         <p className="text-sm text-muted-foreground break-words">
-          Master all 15 competency modules for your TESDA PIO DURAN EMS NCII certification. Click any module to explore detailed study materials.
+          {t('comp.subtitle')}
         </p>
       </div>
 
@@ -132,7 +140,7 @@ function ModuleGrid({
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search modules..."
+            placeholder={t('comp.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -161,7 +169,7 @@ function ModuleGrid({
 
       {/* Results count */}
       <p className="text-sm text-muted-foreground">
-        Showing {filtered.length} of {competencyModules.length} modules
+        {t('comp.showing')} {filtered.length} {t('comp.of')} {competencyModules.length} {t('comp.modules')}
       </p>
 
       {/* Module Grid */}
@@ -186,9 +194,9 @@ function ModuleGrid({
       {filtered.length === 0 && (
         <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
           <div className="text-5xl mb-3">🔍</div>
-          <h4 className="font-semibold text-foreground mb-1">No modules found</h4>
+          <h4 className="font-semibold text-foreground mb-1">{t('comp.noModules')}</h4>
           <p className="text-sm text-muted-foreground max-w-xs">
-            Try adjusting your search or category filter.
+            {t('comp.tryAdjusting')}
           </p>
           <Button
             variant="outline"
@@ -197,7 +205,7 @@ function ModuleGrid({
             onClick={() => { setSearch(''); setActiveCategory('All') }}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Clear filters
+            {t('common.clearFilters')}
           </Button>
         </div>
       )}
@@ -213,6 +221,7 @@ function ModuleCard({
   onClick: () => void
 }) {
   const { progress } = useAppStore()
+  const tc = useTranslatedContent()
   const moduleProgress = progress.moduleProgress[module.id]
   const totalSections = 8 // 8 tabs
   const completedSections = moduleProgress?.sectionsCompleted?.length || 0
@@ -240,11 +249,14 @@ function ModuleCard({
               {module.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="font-semibold text-sm text-foreground leading-tight break-words">
-                {module.title}
-              </h4>
+              <div className="flex items-center gap-1.5">
+                <h4 className="font-semibold text-sm text-foreground leading-tight break-words">
+                  {tc.getModuleTitle(module)}
+                </h4>
+                <SpeakerButton text={tc.getModuleDesc(module)} size="xs" />
+              </div>
               <p className="text-xs text-muted-foreground mt-0.5 break-words line-clamp-2">
-                {module.description}
+                {tc.getModuleDesc(module)}
               </p>
             </div>
           </div>
@@ -288,6 +300,19 @@ function ModuleDetail({
   const { progress, addXp, updateModuleProgress } = useAppStore()
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState('reviewer-notes')
+  const tc = useTranslatedContent()
+  const { t } = useTranslation()
+
+  const moduleTitle = tc.getModuleTitle(module)
+  const moduleDesc = tc.getModuleDesc(module)
+  const moduleNotes = tc.getModuleReviewerNotes(module)
+  const moduleProcedures = tc.getModuleProcedures(module)
+  const moduleVisuals = tc.getModuleVisuals(module)
+  const moduleKeyPoints = tc.getModuleKeyPoints(module)
+  const moduleAssessorQuestions = tc.getModuleAssessorQuestions(module)
+  const moduleMemorizationTips = tc.getModuleMemorizationTips(module)
+  const moduleFlashcards = tc.getModuleFlashcards(module)
+  const moduleMiniQuiz = tc.getModuleMiniQuiz(module)
 
   const moduleProgress = progress.moduleProgress[module.id]
   const totalSections = 8
@@ -308,7 +333,7 @@ function ModuleDetail({
       {/* Back Button */}
       <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5">
         <ArrowLeft className="w-4 h-4" />
-        Back to Modules
+        {t('comp.backToModules')}
       </Button>
 
       {/* Module Header */}
@@ -332,8 +357,8 @@ function ModuleDetail({
               <div className="flex-1 min-w-0 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h2 className="font-bold text-lg text-foreground break-words">{module.title}</h2>
-                    <p className="text-sm text-muted-foreground mt-0.5 break-words">{module.description}</p>
+                    <h2 className="font-bold text-lg text-foreground break-words">{moduleTitle}</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5 break-words">{moduleDesc}</p>
                   </div>
                   <Badge
                     variant="outline"
@@ -347,7 +372,7 @@ function ModuleDetail({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">
-                      {completedSections}/{totalSections} sections completed
+                      {completedSections}/{totalSections} {t('comp.sectionsCompleted')}
                     </span>
                     <span className="text-xs font-semibold" style={{ color: module.color }}>
                       {progressPercent}%
@@ -371,28 +396,28 @@ function ModuleDetail({
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="w-full justify-start overflow-x-auto flex-nowrap scrollbar-none gap-0.5">
           <TabsTrigger value="reviewer-notes" className="text-xs px-2 flex-shrink-0 gap-1">
-            <BookOpen className="w-3 h-3" /> <span className="hidden sm:inline">Notes</span>
+            <BookOpen className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.notes')}</span>
           </TabsTrigger>
           <TabsTrigger value="procedures" className="text-xs px-2 flex-shrink-0 gap-1">
-            <ClipboardList className="w-3 h-3" /> <span className="hidden sm:inline">Procedures</span>
+            <ClipboardList className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.procedures')}</span>
           </TabsTrigger>
           <TabsTrigger value="visuals" className="text-xs px-2 flex-shrink-0 gap-1">
-            <ImageIcon className="w-3 h-3" /> <span className="hidden sm:inline">Visuals</span>
+            <ImageIcon className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.visuals')}</span>
           </TabsTrigger>
           <TabsTrigger value="key-points" className="text-xs px-2 flex-shrink-0 gap-1">
-            <Star className="w-3 h-3" /> <span className="hidden sm:inline">Key Points</span>
+            <Star className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.keyPoints')}</span>
           </TabsTrigger>
           <TabsTrigger value="assessor-questions" className="text-xs px-2 flex-shrink-0 gap-1">
-            <HelpCircle className="w-3 h-3" /> <span className="hidden sm:inline">Assessor</span>
+            <HelpCircle className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.assessor')}</span>
           </TabsTrigger>
           <TabsTrigger value="memorization" className="text-xs px-2 flex-shrink-0 gap-1">
-            <Lightbulb className="w-3 h-3" /> <span className="hidden sm:inline">Tips</span>
+            <Lightbulb className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.tips')}</span>
           </TabsTrigger>
           <TabsTrigger value="flashcards" className="text-xs px-2 flex-shrink-0 gap-1">
-            <CreditCard className="w-3 h-3" /> <span className="hidden sm:inline">Cards</span>
+            <CreditCard className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.cards')}</span>
           </TabsTrigger>
           <TabsTrigger value="mini-quiz" className="text-xs px-2 flex-shrink-0 gap-1">
-            <PenTool className="w-3 h-3" /> <span className="hidden sm:inline">Quiz</span>
+            <PenTool className="w-3 h-3" /> <span className="hidden sm:inline">{t('comp.quiz')}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -405,28 +430,28 @@ function ModuleDetail({
             exit="exit"
           >
             <TabsContent value="reviewer-notes" forceMount={activeTab === 'reviewer-notes'}>
-              <ReviewerNotesTab module={module} onComplete={() => markSectionComplete('reviewer-notes')} isCompleted={moduleProgress?.sectionsCompleted?.includes('reviewer-notes')} />
+              <ReviewerNotesTab module={module} translatedNotes={moduleNotes} onComplete={() => markSectionComplete('reviewer-notes')} isCompleted={moduleProgress?.sectionsCompleted?.includes('reviewer-notes')} />
             </TabsContent>
             <TabsContent value="procedures" forceMount={activeTab === 'procedures'}>
-              <ProceduresTab module={module} onComplete={() => markSectionComplete('procedures')} isCompleted={moduleProgress?.sectionsCompleted?.includes('procedures')} />
+              <ProceduresTab module={module} translatedProcedures={moduleProcedures} onComplete={() => markSectionComplete('procedures')} isCompleted={moduleProgress?.sectionsCompleted?.includes('procedures')} />
             </TabsContent>
             <TabsContent value="visuals" forceMount={activeTab === 'visuals'}>
-              <VisualsTab module={module} onComplete={() => markSectionComplete('visuals')} isCompleted={moduleProgress?.sectionsCompleted?.includes('visuals')} />
+              <VisualsTab module={module} translatedVisuals={moduleVisuals} onComplete={() => markSectionComplete('visuals')} isCompleted={moduleProgress?.sectionsCompleted?.includes('visuals')} />
             </TabsContent>
             <TabsContent value="key-points" forceMount={activeTab === 'key-points'}>
-              <KeyPointsTab module={module} onComplete={() => markSectionComplete('key-points')} isCompleted={moduleProgress?.sectionsCompleted?.includes('key-points')} />
+              <KeyPointsTab module={module} translatedKeyPoints={moduleKeyPoints} onComplete={() => markSectionComplete('key-points')} isCompleted={moduleProgress?.sectionsCompleted?.includes('key-points')} />
             </TabsContent>
             <TabsContent value="assessor-questions" forceMount={activeTab === 'assessor-questions'}>
-              <AssessorQuestionsTab module={module} onComplete={() => markSectionComplete('assessor-questions')} isCompleted={moduleProgress?.sectionsCompleted?.includes('assessor-questions')} />
+              <AssessorQuestionsTab module={module} translatedAssessorQuestions={moduleAssessorQuestions} onComplete={() => markSectionComplete('assessor-questions')} isCompleted={moduleProgress?.sectionsCompleted?.includes('assessor-questions')} />
             </TabsContent>
             <TabsContent value="memorization" forceMount={activeTab === 'memorization'}>
-              <MemorizationTipsTab module={module} onComplete={() => markSectionComplete('memorization')} isCompleted={moduleProgress?.sectionsCompleted?.includes('memorization')} />
+              <MemorizationTipsTab module={module} translatedMemorizationTips={moduleMemorizationTips} onComplete={() => markSectionComplete('memorization')} isCompleted={moduleProgress?.sectionsCompleted?.includes('memorization')} />
             </TabsContent>
             <TabsContent value="flashcards" forceMount={activeTab === 'flashcards'}>
-              <FlashcardsTab module={module} onComplete={() => markSectionComplete('flashcards')} isCompleted={moduleProgress?.sectionsCompleted?.includes('flashcards')} />
+              <FlashcardsTab module={module} translatedFlashcards={moduleFlashcards} onComplete={() => markSectionComplete('flashcards')} isCompleted={moduleProgress?.sectionsCompleted?.includes('flashcards')} />
             </TabsContent>
             <TabsContent value="mini-quiz" forceMount={activeTab === 'mini-quiz'}>
-              <MiniQuizTab module={module} onComplete={() => markSectionComplete('mini-quiz')} isCompleted={moduleProgress?.sectionsCompleted?.includes('mini-quiz')} />
+              <MiniQuizTab module={module} translatedMiniQuiz={moduleMiniQuiz} onComplete={() => markSectionComplete('mini-quiz')} isCompleted={moduleProgress?.sectionsCompleted?.includes('mini-quiz')} />
             </TabsContent>
           </motion.div>
         </AnimatePresence>
@@ -444,17 +469,18 @@ function SectionCompleteButton({
   onComplete: () => void
   isCompleted?: boolean
 }) {
+  const { t } = useTranslation()
   return (
     <div className="pt-4">
       {isCompleted ? (
         <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
           <CheckCircle2 className="w-4 h-4" />
-          <span>Section completed!</span>
+          <span>{t('common.completed')}!</span>
         </div>
       ) : (
         <Button size="sm" onClick={onComplete} className="gap-1.5">
           <CheckCircle2 className="w-4 h-4" />
-          Mark as Complete
+          {t('roadmap.markComplete')}
         </Button>
       )}
     </div>
@@ -464,13 +490,16 @@ function SectionCompleteButton({
 // 📖 Reviewer Notes Tab
 function ReviewerNotesTab({
   module,
+  translatedNotes,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedNotes: string
   onComplete: () => void
   isCompleted?: boolean
 }) {
+  const { t } = useTranslation()
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-4 pt-2">
       <Card className="overflow-hidden border-l-4" style={{ borderLeftColor: module.color }}>
@@ -478,14 +507,14 @@ function ReviewerNotesTab({
           <CardTitle className="text-sm flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4" style={{ color: module.color }} />
-              Reviewer Notes
+              {t('comp.reviewerNotes')}
             </div>
-            <SpeakerButton text={module.reviewerNotes} size="sm" />
+            <SpeakerButton text={translatedNotes} size="sm" />
           </CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-foreground/80 leading-relaxed break-words whitespace-pre-line">
-            {module.reviewerNotes}
+            {translatedNotes}
           </p>
         </CardContent>
       </Card>
@@ -497,10 +526,12 @@ function ReviewerNotesTab({
 // 📋 Procedures Tab
 function ProceduresTab({
   module,
+  translatedProcedures,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedProcedures: CompetencyModule['procedures']
   onComplete: () => void
   isCompleted?: boolean
 }) {
@@ -508,7 +539,7 @@ function ProceduresTab({
 
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-3 pt-2">
-      {module.procedures.map((proc, idx) => (
+      {translatedProcedures.map((proc, idx) => (
         <Card key={idx} className="overflow-hidden">
           <button
             className="w-full text-left p-4 flex items-center justify-between gap-2"
@@ -540,6 +571,10 @@ function ProceduresTab({
                 className="overflow-hidden"
               >
                 <CardContent className="pt-0 pb-4 px-4 sm:px-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-muted-foreground font-medium">{proc.steps.length} steps</span>
+                    <SpeakerButton text={proc.steps.join('. ')} size="xs" />
+                  </div>
                   <ol className="space-y-2">
                     {proc.steps.map((step, stepIdx) => (
                       <motion.li
@@ -573,16 +608,18 @@ function ProceduresTab({
 // 🖼️ Visual Illustrations Tab
 function VisualsTab({
   module,
+  translatedVisuals,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedVisuals: CompetencyModule['visualIllustrations']
   onComplete: () => void
   isCompleted?: boolean
 }) {
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-3 pt-2">
-      {module.visualIllustrations.map((vis, idx) => (
+      {translatedVisuals.map((vis, idx) => (
         <motion.div
           key={idx}
           initial={{ opacity: 0, y: 10 }}
@@ -599,7 +636,10 @@ function VisualsTab({
                   <ImageIcon className="w-5 h-5" style={{ color: module.color }} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-semibold text-sm text-foreground mb-1 break-words">{vis.title}</h4>
+                  <div className="flex items-start gap-1.5">
+                    <h4 className="font-semibold text-sm text-foreground mb-1 break-words">{vis.title}</h4>
+                    <SpeakerButton text={vis.description} size="xs" />
+                  </div>
                   <p className="text-sm text-muted-foreground leading-relaxed break-words">{vis.description}</p>
                 </div>
               </div>
@@ -615,20 +655,23 @@ function VisualsTab({
 // ⭐ Key Points Tab
 function KeyPointsTab({
   module,
+  translatedKeyPoints,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedKeyPoints: string[]
   onComplete: () => void
   isCompleted?: boolean
 }) {
+  const { t } = useTranslation()
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-2 pt-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-muted-foreground">Key Points</span>
-        <SpeakerButton text={module.keyPoints.join('. ')} size="sm" />
+        <span className="text-sm font-medium text-muted-foreground">{t('comp.keyPoints')}</span>
+        <SpeakerButton text={translatedKeyPoints.join('. ')} size="sm" />
       </div>
-      {module.keyPoints.map((point, idx) => (
+      {translatedKeyPoints.map((point, idx) => (
         <motion.div
           key={idx}
           initial={{ opacity: 0, x: -10 }}
@@ -648,14 +691,17 @@ function KeyPointsTab({
 // ❓ Assessor Questions Tab
 function AssessorQuestionsTab({
   module,
+  translatedAssessorQuestions,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedAssessorQuestions: string[]
   onComplete: () => void
   isCompleted?: boolean
 }) {
   const [revealedIdx, setRevealedIdx] = useState<Set<number>>(new Set())
+  const { t } = useTranslation()
 
   const toggleReveal = (idx: number) => {
     setRevealedIdx(prev => {
@@ -669,9 +715,9 @@ function AssessorQuestionsTab({
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-3 pt-2">
       <p className="text-xs text-muted-foreground">
-        Click each question to reveal the assessor&apos;s focus area. Practice answering before revealing.
+        {t('comp.assessorHint')}
       </p>
-      {module.assessorQuestions.map((question, idx) => (
+      {translatedAssessorQuestions.map((question, idx) => (
         <motion.div
           key={idx}
           initial={{ opacity: 0, y: 10 }}
@@ -704,7 +750,7 @@ function AssessorQuestionsTab({
                         transition={{ duration: 0.3 }}
                         className="text-xs text-muted-foreground mt-2 italic break-words"
                       >
-                        💡 This question tests your understanding of the key concepts in this module. Refer to the reviewer notes and key points for comprehensive answers.
+                        {t('comp.assessorFocus')}
                       </motion.p>
                     )}
                   </AnimatePresence>
@@ -726,20 +772,23 @@ function AssessorQuestionsTab({
 // 💡 Memorization Tips Tab
 function MemorizationTipsTab({
   module,
+  translatedMemorizationTips,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedMemorizationTips: string[]
   onComplete: () => void
   isCompleted?: boolean
 }) {
+  const { t } = useTranslation()
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-3 pt-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-muted-foreground">Memorization Tips</span>
-        <SpeakerButton text={module.memorizationTips.join('. ')} size="sm" />
+        <span className="text-sm font-medium text-muted-foreground">{t('comp.memorizationTips')}</span>
+        <SpeakerButton text={translatedMemorizationTips.join('. ')} size="sm" />
       </div>
-      {module.memorizationTips.map((tip, idx) => (
+      {translatedMemorizationTips.map((tip, idx) => (
         <motion.div
           key={idx}
           initial={{ opacity: 0, y: 10 }}
@@ -769,15 +818,18 @@ function MemorizationTipsTab({
 // 🃏 Flashcards Tab
 function FlashcardsTab({
   module,
+  translatedFlashcards,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedFlashcards: CompetencyModule['flashcards']
   onComplete: () => void
   isCompleted?: boolean
 }) {
   const [flippedIdx, setFlippedIdx] = useState<Set<number>>(new Set())
   const [currentCard, setCurrentCard] = useState(0)
+  const { t } = useTranslation()
 
   const toggleFlip = (idx: number) => {
     setFlippedIdx(prev => {
@@ -789,7 +841,7 @@ function FlashcardsTab({
   }
 
   const nextCard = () => {
-    if (currentCard < module.flashcards.length - 1) {
+    if (currentCard < translatedFlashcards.length - 1) {
       setCurrentCard(prev => prev + 1)
     }
   }
@@ -805,13 +857,13 @@ function FlashcardsTab({
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-4 pt-2">
       <p className="text-xs text-muted-foreground">
-        Tap the card to flip it and see the answer. Navigate between cards using the buttons.
+        {t('comp.flashcardInstruction')}
       </p>
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>Card {currentCard + 1} of {module.flashcards.length}</span>
+        <span>{t('comp.cardOf')} {currentCard + 1} {t('comp.of')} {translatedFlashcards.length}</span>
         <div className="flex gap-1">
-          {module.flashcards.map((_, idx) => (
+          {translatedFlashcards.map((_, idx) => (
             <button
               key={idx}
               onClick={() => setCurrentCard(idx)}
@@ -851,7 +903,7 @@ function FlashcardsTab({
             }}
           >
             <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center min-h-[200px] relative">
-              <SpeakerButton text={module.flashcards[currentCard]?.front || ''} size="xs" className="absolute top-2 right-2" />
+              <SpeakerButton text={translatedFlashcards[currentCard]?.front || ''} size="xs" className="absolute top-2 right-2" />
               <div
                 className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
                 style={{ backgroundColor: `${module.color}15` }}
@@ -859,9 +911,9 @@ function FlashcardsTab({
                 {module.icon}
               </div>
               <p className="text-base sm:text-lg font-semibold text-foreground text-center break-words">
-                {module.flashcards[currentCard]?.front}
+                {translatedFlashcards[currentCard]?.front}
               </p>
-              <p className="text-xs text-muted-foreground mt-4">Tap to flip</p>
+              <p className="text-xs text-muted-foreground mt-4">{t('comp.tapToFlip')}</p>
             </CardContent>
           </Card>
 
@@ -885,9 +937,9 @@ function FlashcardsTab({
                 💡
               </div>
               <p className="text-base sm:text-lg font-semibold text-foreground text-center break-words">
-                {module.flashcards[currentCard]?.back}
+                {translatedFlashcards[currentCard]?.back}
               </p>
-              <p className="text-xs text-muted-foreground mt-4">Tap to flip back</p>
+              <p className="text-xs text-muted-foreground mt-4">{t('comp.tapToFlipBack')}</p>
             </CardContent>
           </Card>
         </motion.div>
@@ -901,15 +953,15 @@ function FlashcardsTab({
           onClick={prevCard}
           disabled={currentCard === 0}
         >
-          ← Previous
+          {t('comp.previous')}
         </Button>
         <Button
           variant="outline"
           size="sm"
           onClick={nextCard}
-          disabled={currentCard === module.flashcards.length - 1}
+          disabled={currentCard === translatedFlashcards.length - 1}
         >
-          Next →
+          {t('comp.next')}
         </Button>
       </div>
 
@@ -921,22 +973,25 @@ function FlashcardsTab({
 // 📝 Mini Quiz Tab
 function MiniQuizTab({
   module,
+  translatedMiniQuiz,
   onComplete,
   isCompleted,
 }: {
   module: CompetencyModule
+  translatedMiniQuiz: CompetencyModule['miniQuiz']
   onComplete: () => void
   isCompleted?: boolean
 }) {
   const { addModuleQuizScore, addXp } = useAppStore()
   const { toast } = useToast()
+  const { t } = useTranslation()
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
   const [isRevealed, setIsRevealed] = useState(false)
   const [score, setScore] = useState(0)
   const [quizComplete, setQuizComplete] = useState(false)
 
-  const quiz = module.miniQuiz
+  const quiz = translatedMiniQuiz
   const totalQuestions = quiz.length
 
   const handleAnswerSelect = (idx: number) => {
@@ -991,28 +1046,28 @@ function MiniQuizTab({
             >
               <Trophy className="w-16 h-16 mx-auto" style={{ color: module.color }} />
             </motion.div>
-            <h3 className="text-xl font-bold text-foreground">Quiz Complete!</h3>
+            <h3 className="text-xl font-bold text-foreground">{t('comp.quizComplete')}</h3>
             <div className="space-y-2">
               <p className="text-3xl font-bold" style={{ color: module.color }}>
                 {score}/{totalQuestions}
               </p>
               <p className="text-muted-foreground">
-                {percentage >= 80 ? '🌟 Excellent! You\'ve mastered this module!' :
-                 percentage >= 60 ? '👍 Good job! Review the areas you missed.' :
-                 '📚 Keep studying! Review the notes and try again.'}
+                {percentage >= 80 ? t('comp.excellent') :
+                 percentage >= 60 ? t('comp.goodJob') :
+                 t('comp.keepStudying')}
               </p>
             </div>
             <Progress value={percentage} className="h-3" />
-            <p className="text-sm text-muted-foreground">+{score * 3} XP earned</p>
+            <p className="text-sm text-muted-foreground">+{score * 3} {t('comp.xpEarned')}</p>
             <div className="flex gap-2 justify-center pt-2">
               <Button variant="outline" onClick={handleReset} className="gap-1.5">
                 <RotateCcw className="w-4 h-4" />
-                Retry Quiz
+                {t('comp.retryQuiz')}
               </Button>
               {!isCompleted && (
                 <Button onClick={onComplete} className="gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
-                  Mark Complete
+                  {t('comp.markComplete')}
                 </Button>
               )}
             </div>
@@ -1030,10 +1085,10 @@ function MiniQuizTab({
       {/* Progress */}
       <div className="flex items-center justify-between text-sm">
         <span className="text-muted-foreground">
-          Question {currentQuestion + 1} of {totalQuestions}
+          Question {currentQuestion + 1} {t('comp.of')} {totalQuestions}
         </span>
         <span className="font-medium" style={{ color: module.color }}>
-          Score: {score}
+          {t('comp.score')}: {score}
         </span>
       </div>
       <Progress value={((currentQuestion) / totalQuestions) * 100} className="h-1.5" />
@@ -1109,9 +1164,12 @@ function MiniQuizTab({
                 )}
               >
                 <p className="font-semibold mb-1">
-                  {isCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                  {isCorrect ? t('comp.correct') : t('comp.incorrect')}
                 </p>
-                <p>{currentQ.explanation}</p>
+                <div className="flex items-start gap-2">
+                  <p className="flex-1">{currentQ.explanation}</p>
+                  <SpeakerButton text={currentQ.explanation} size="xs" />
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -1124,11 +1182,11 @@ function MiniQuizTab({
                 disabled={selectedAnswer === null}
                 className="gap-1.5"
               >
-                Check Answer
+                {t('comp.checkAnswer')}
               </Button>
             ) : (
               <Button onClick={handleNextQuestion} className="gap-1.5">
-                {currentQuestion < totalQuestions - 1 ? 'Next Question' : 'Finish Quiz'}
+                {currentQuestion < totalQuestions - 1 ? t('comp.nextQuestion') : t('comp.finishQuiz')}
               </Button>
             )}
           </div>
