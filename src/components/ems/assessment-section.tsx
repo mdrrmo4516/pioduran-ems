@@ -123,32 +123,32 @@ export function QuizEngine() {
   }, [mode, timeLeft, quizComplete])
 
   const handleSelectAnswer = (idx: number) => {
-    if (showResult && mode !== 'timed' && mode !== 'diagnostic') return
+    if (showResult) return
     setSelectedAnswer(idx)
     const newAnswers = [...answers]
     newAnswers[currentIndex] = idx
     setAnswers(newAnswers)
-
-    if (mode === 'practice') {
-      setShowResult(true)
-    }
-    // Auto-advance in practice mode after showing result
-    if (mode === 'practice' && showResult) return
+    // Show result immediately in ALL modes after selecting an answer
+    setShowResult(true)
   }
 
   const handleNext = () => {
     if (currentIndex < quizQuestions.length - 1) {
+      const nextAnswer = answers[currentIndex + 1]
       setCurrentIndex((i) => i + 1)
-      setSelectedAnswer(answers[currentIndex + 1])
-      setShowResult(mode === 'practice')
+      setSelectedAnswer(nextAnswer)
+      // Show result if the next question was already answered
+      setShowResult(nextAnswer !== null)
     }
   }
 
   const handlePrev = () => {
     if (currentIndex > 0) {
+      const prevAnswer = answers[currentIndex - 1]
       setCurrentIndex((i) => i - 1)
-      setSelectedAnswer(answers[currentIndex - 1])
-      setShowResult(mode === 'practice')
+      setSelectedAnswer(prevAnswer)
+      // Show result if the previous question was already answered
+      setShowResult(prevAnswer !== null)
     }
   }
 
@@ -473,8 +473,8 @@ export function QuizEngine() {
             })}
           </div>
 
-          {/* Explanation (practice mode) */}
-          {showResult && mode === 'practice' && (
+          {/* Explanation (all modes) */}
+          {showResult && (
             <div className={cn(
               'mt-4 p-3 rounded-lg content-transition',
               selectedAnswer === current.correctAnswer
@@ -483,6 +483,14 @@ export function QuizEngine() {
             )}>
               <p className="text-sm font-semibold mb-1">
                 {selectedAnswer === current.correctAnswer ? '✓ Correct!' : '✗ Incorrect'}
+              </p>
+              {selectedAnswer !== current.correctAnswer && selectedAnswer !== null && (
+                <p className="text-xs text-red-600 dark:text-red-400 mb-1">
+                  Your answer: {current.options[selectedAnswer]}
+                </p>
+              )}
+              <p className="text-xs text-green-600 dark:text-green-400 mb-1">
+                Correct answer: {current.options[current.correctAnswer]}
               </p>
               <p className="text-xs text-foreground/70">{current.explanation}</p>
             </div>
@@ -496,25 +504,21 @@ export function QuizEngine() {
           <ArrowLeft className="w-4 h-4 mr-1" /> Previous
         </Button>
 
-        {mode === 'timed' || mode === 'diagnostic' ? (
+        {showResult ? (
+          currentIndex < quizQuestions.length - 1 ? (
+            <Button size="sm" onClick={handleNext}>
+              Next <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          ) : (
+            <Button size="sm" onClick={handleFinishQuiz}>
+              Finish <CheckCircle2 className="w-4 h-4 ml-1" />
+            </Button>
+          )
+        ) : (mode === 'timed' || mode === 'diagnostic') ? (
           <Button size="sm" onClick={handleFinishQuiz} variant="destructive">
             Finish Quiz
           </Button>
-        ) : mode === 'practice' && !showResult ? (
-          <Button size="sm" onClick={() => setShowResult(true)} disabled={selectedAnswer === null}>
-            Check Answer
-          </Button>
         ) : null}
-
-        {currentIndex < quizQuestions.length - 1 ? (
-          <Button size="sm" onClick={handleNext}>
-            Next <ArrowRight className="w-4 h-4 ml-1" />
-          </Button>
-        ) : (
-          <Button size="sm" onClick={handleFinishQuiz}>
-            Finish <CheckCircle2 className="w-4 h-4 ml-1" />
-          </Button>
-        )}
       </div>
     </div>
   )

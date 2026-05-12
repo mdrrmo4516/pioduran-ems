@@ -191,3 +191,22 @@ Work Log:
 Stage Summary:
 - All code quality checks pass
 - App running successfully on dev server
+
+---
+Task ID: 2
+Agent: Subagent (full-stack-developer)
+Task: Update quiz engine to show correct answer & explanation after choosing in ALL modes
+
+Work Log:
+- Updated `handleSelectAnswer` to set `showResult(true)` for ALL modes (timed, practice, category, diagnostic), not just practice mode. Also simplified the guard to `if (showResult) return` to prevent re-selection in all modes after result is shown.
+- Updated `handleNext` to show result when navigating to a previously answered question (`setShowResult(nextAnswer !== null)`) instead of only for practice mode.
+- Updated `handlePrev` similarly to show result when navigating back to a previously answered question.
+- Removed `mode === 'practice'` condition from explanation section so correct answer and explanation display in ALL modes after selecting an answer.
+- Enhanced explanation box to always show: ✓ Correct! / ✗ Incorrect header, "Your answer: [option text]" (if incorrect), "Correct answer: [option text]" (always), and full explanation text.
+- Updated navigation section: After result is shown, a prominent "Next" button (or "Finish" on last question) appears in all modes. Before result, only "Finish Quiz" appears for timed/diagnostic modes. Removed the mode-specific "Check Answer" button since answer selection now auto-reveals the result in all modes.
+
+Stage Summary:
+- All 4 quiz modes (timed, practice, category, diagnostic) now show correct answer and explanation immediately after selecting an answer
+- Visual feedback (green for correct, red for incorrect + green for correct answer) applies to all modes
+- Navigation is unified across modes with Next/Finish buttons after result display
+- ESLint passes clean, dev server compiles successfully
