@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Bot, Send, Sparkles, Trash2, MessageCircle, X,
   Heart, Activity, Stethoscope, Scale, Siren, Link2,
@@ -102,13 +101,13 @@ function renderMessageContent(content: string) {
     const key = `line-${i}`
 
     // Bold text: **text**
-    const renderBold = (text: string) => {
+    const renderBold = (text: string, lineKey: string) => {
       const parts = text.split(/(\*\*[^*]+\*\*)/g)
       return parts.map((part, j) => {
         if (part.startsWith('**') && part.endsWith('**')) {
-          return <strong key={j} className="font-semibold text-foreground">{part.slice(2, -2)}</strong>
+          return <strong key={`${lineKey}-b-${j}`} className="font-semibold text-foreground">{part.slice(2, -2)}</strong>
         }
-        return part
+        return <span key={`${lineKey}-t-${j}`}>{part}</span>
       })
     }
 
@@ -119,7 +118,7 @@ function renderMessageContent(content: string) {
       elements.push(
         <div key={key} className="flex gap-2 ml-1">
           <span className="text-ems-teal mt-0.5 flex-shrink-0">•</span>
-          <span className="flex-1">{renderBold(text)}</span>
+          <span className="flex-1">{renderBold(text, key)}</span>
         </div>
       )
     } else if (/^\d+\.\s/.test(line.trim())) {
@@ -128,16 +127,16 @@ function renderMessageContent(content: string) {
         elements.push(
           <div key={key} className="flex gap-2 ml-1">
             <span className="text-primary font-semibold min-w-[20px] flex-shrink-0">{match[1]}.</span>
-            <span className="flex-1">{renderBold(match[2])}</span>
+            <span className="flex-1">{renderBold(match[2], key)}</span>
           </div>
         )
       }
     } else if (line.trim().startsWith('# ')) {
-      elements.push(<h3 key={key} className="font-bold text-base mt-1">{renderBold(line.trim().slice(2))}</h3>)
+      elements.push(<h3 key={key} className="font-bold text-base mt-1">{renderBold(line.trim().slice(2), key)}</h3>)
     } else if (line.trim().startsWith('## ')) {
-      elements.push(<h4 key={key} className="font-bold text-sm mt-1">{renderBold(line.trim().slice(3))}</h4>)
+      elements.push(<h4 key={key} className="font-bold text-sm mt-1">{renderBold(line.trim().slice(3), key)}</h4>)
     } else {
-      elements.push(<p key={key} className="leading-relaxed">{renderBold(line)}</p>)
+      elements.push(<p key={key} className="leading-relaxed">{renderBold(line, key)}</p>)
     }
   })
 
@@ -157,14 +156,13 @@ export function AIAssistantSection() {
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const sessionIdRef = useRef(Date.now().toString())
 
-  // Auto-scroll to bottom
+  // Auto-scroll to bottom using scrollIntoView for reliability
   const scrollToBottom = useCallback(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [])
 
   useEffect(() => {
@@ -314,7 +312,11 @@ export function AIAssistantSection() {
 
       {/* Chat Area */}
       <Card className="flex-1 flex flex-col overflow-hidden border-border/60 shadow-sm">
-        <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto p-4 scroll-smooth"
+          style={{ scrollbarGutter: 'stable' }}
+        >
           <div className="space-y-4">
             {/* Welcome message when no conversation */}
             {messages.length === 0 && showSuggestions && (
@@ -450,7 +452,9 @@ export function AIAssistantSection() {
               </motion.div>
             )}
           </div>
-        </ScrollArea>
+          {/* Scroll anchor */}
+          <div ref={messagesEndRef} />
+        </div>
 
         {/* Input Area */}
         <div className="p-3 border-t border-border/60 bg-card/80">
@@ -547,40 +551,43 @@ export function FloatingChatButton() {
   }
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: 10, scale: 0.9 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 10, scale: 0.9 }}
-          className="fixed bottom-20 md:bottom-6 right-4 z-50 bg-card border border-border rounded-xl shadow-xl p-4 w-72"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center">
-                <Brain className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold">EMS Mentor AI</p>
-                <p className="text-[10px] text-muted-foreground">Study Assistant</p>
-              </div>
-            </div>
-            <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-muted">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            Ask me anything about EMS NCII — CPR, patient assessment, protocols, and more!
-          </p>
-          <Button
-            onClick={handleOpen}
-            className="w-full bg-ems-teal hover:bg-ems-teal/90 text-white gap-2"
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="chat-popup"
+            initial={{ opacity: 0, y: 10, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.9 }}
+            className="fixed bottom-20 md:bottom-6 right-4 z-50 bg-card border border-border rounded-xl shadow-xl p-4 w-72"
           >
-            <MessageCircle className="w-4 h-4" />
-            Open AI Assistant
-          </Button>
-        </motion.div>
-      )}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center">
+                  <Brain className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">EMS Mentor AI</p>
+                  <p className="text-[10px] text-muted-foreground">Study Assistant</p>
+                </div>
+              </div>
+              <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-muted">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Ask me anything about EMS NCII — CPR, patient assessment, protocols, and more!
+            </p>
+            <Button
+              onClick={handleOpen}
+              className="w-full bg-ems-teal hover:bg-ems-teal/90 text-white gap-2"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Open AI Assistant
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
@@ -595,6 +602,6 @@ export function FloatingChatButton() {
           <Brain className="w-5 h-5" />
         )}
       </motion.button>
-    </AnimatePresence>
+    </>
   )
 }
