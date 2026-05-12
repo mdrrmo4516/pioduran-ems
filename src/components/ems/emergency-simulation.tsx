@@ -346,7 +346,7 @@ function CompletionScreen({ scenario, pathHistory, onRetry, onBack }: {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-4 overflow-hidden w-full"
+      className="space-y-4 overflow-x-hidden w-full max-w-full"
     >
       {/* Score card */}
       <motion.div
@@ -572,7 +572,7 @@ export function EmergencySimulation() {
   // ==================== GALLERY VIEW ====================
   if (!activeScenario) {
     return (
-      <div className="space-y-4 overflow-hidden w-full">
+      <div className="space-y-4 overflow-x-hidden w-full max-w-full">
         {/* Header */}
         <motion.div {...fadeIn}>
           <Card className="overflow-hidden border-border/40">
@@ -622,12 +622,12 @@ export function EmergencySimulation() {
               />
             </div>
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 mt-2 custom-scrollbar">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 mt-2 custom-scrollbar flex-nowrap">
             {categories.map(cat => (
               <button
                 key={cat}
                 className={cn(
-                  'px-2.5 py-1 rounded-full text-[10px] font-medium whitespace-nowrap transition-all border',
+                  'px-2.5 py-1 rounded-full text-[10px] font-medium whitespace-nowrap transition-all border flex-shrink-0',
                   filterCategory === cat
                     ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                     : 'bg-muted/50 text-muted-foreground hover:bg-muted border-border/40 hover:border-border/60'
@@ -682,7 +682,7 @@ export function EmergencySimulation() {
 
   // ==================== ACTIVE SIMULATION VIEW ====================
   return (
-    <div className="space-y-3 overflow-hidden w-full">
+    <div className="space-y-3 overflow-x-hidden w-full max-w-full">
       {/* Top bar: scenario info + progress */}
       <motion.div {...fadeIn} key={`header-${activeScenario.id}`}>
         <Card className="overflow-hidden border-border/40">
@@ -696,8 +696,8 @@ export function EmergencySimulation() {
                 >
                   <ArrowLeft className="w-4 h-4 text-muted-foreground" />
                 </button>
-                <span className="text-lg">{activeScenario.icon}</span>
-                <div className="min-w-0">
+                <span className="text-lg flex-shrink-0">{activeScenario.icon}</span>
+                <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-sm leading-tight truncate">{activeScenario.title}</h3>
                   <p className="text-[10px] text-muted-foreground">
                     Decision {totalCount + 1} • {correctCount}/{totalCount} correct
@@ -733,9 +733,9 @@ export function EmergencySimulation() {
 
       {/* Main content: narrative + vitals */}
       {currentStep && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-full">
           {/* Narrative & choices */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="md:col-span-2 space-y-3 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentStepId}
@@ -825,7 +825,7 @@ export function EmergencySimulation() {
           </div>
 
           {/* Sidebar: Vital signs */}
-          <div className="space-y-3">
+          <div className="space-y-3 min-w-0">
             {currentStep.vitalSigns && (
               <VitalSignsPanel vitals={currentStep.vitalSigns} color={activeScenario.color} />
             )}

@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
+import { CompetenciesSection } from '@/components/ems/competencies-section'
 
 // ==================== HELPERS ====================
 
@@ -946,10 +947,14 @@ export function StudySection() {
         onValueChange={(v) => setActiveSubSection(v)}
       >
         <TabsList className="w-full justify-start mb-4 overflow-x-auto flex-nowrap scrollbar-none">
+          <TabsTrigger value="competencies" className="text-xs sm:text-sm flex-shrink-0 gap-1">🏆 Competencies</TabsTrigger>
           <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0">Acronyms</TabsTrigger>
           <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0">Definitions</TabsTrigger>
           <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0">Drugs</TabsTrigger>
         </TabsList>
+        <TabsContent value="competencies">
+          <CompetenciesSection />
+        </TabsContent>
         <TabsContent value="acronyms">
           <AcronymsPanel />
         </TabsContent>

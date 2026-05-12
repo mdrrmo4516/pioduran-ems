@@ -803,7 +803,7 @@ function EquipmentGallery() {
       </div>
 
       {/* Gallery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-w-full">
         {filteredItems.map((item, idx) => (
           <Card
             key={item.id}
@@ -817,7 +817,7 @@ function EquipmentGallery() {
             <CardContent className="p-0">
               {/* Image container */}
               <div
-                className="relative aspect-[3/2] overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-2"
+                className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-1.5 sm:p-2"
                 style={{
                   background: `linear-gradient(135deg, ${item.color}08, ${item.color}03)`
                 }}
@@ -826,7 +826,7 @@ function EquipmentGallery() {
                   src={item.image}
                   alt={item.name}
                   loading="lazy"
-                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 max-w-full"
                 />
                 {/* Category badge */}
                 <div
@@ -843,9 +843,9 @@ function EquipmentGallery() {
                     className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
                     style={{ backgroundColor: item.color }}
                   />
-                  <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{item.name}</h4>
+                  <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2 break-words">{item.name}</h4>
                 </div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-2 break-words">
                   {item.purpose}
                 </p>
               </div>
@@ -877,7 +877,7 @@ function EquipmentGallery() {
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
               {/* Equipment image */}
               <div
-                className="w-full h-40 sm:w-36 sm:h-36 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-2 border border-border/30"
+                className="w-full aspect-[4/3] sm:w-40 sm:h-40 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-2 sm:p-3 border border-border/30"
                 style={{
                   background: `linear-gradient(135deg, ${selectedItem.color}10, ${selectedItem.color}05)`
                 }}
@@ -886,7 +886,7 @@ function EquipmentGallery() {
                   src={selectedItem.image}
                   alt={selectedItem.name}
                   loading="lazy"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain max-w-full"
                 />
               </div>
               {/* Details */}
@@ -910,7 +910,7 @@ function EquipmentGallery() {
                         {selectedItem.category}
                       </Badge>
                     </div>
-                    <h3 className="font-bold text-base sm:text-lg leading-tight">{selectedItem.name}</h3>
+                    <h3 className="font-bold text-base sm:text-lg leading-tight break-words">{selectedItem.name}</h3>
                   </div>
                   <button
                     className="p-1 rounded-md hover:bg-muted/50 transition-colors"
@@ -930,7 +930,7 @@ function EquipmentGallery() {
                     <Sparkles className="w-3 h-3" style={{ color: selectedItem.color }} />
                     <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: selectedItem.color }}>Purpose & Usage</p>
                   </div>
-                  <p className="text-sm leading-relaxed">{selectedItem.purpose}</p>
+                  <p className="text-sm leading-relaxed break-words">{selectedItem.purpose}</p>
                 </div>
                 {/* Navigation */}
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/30">

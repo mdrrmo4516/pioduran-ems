@@ -200,7 +200,7 @@ export function RoadmapSection() {
   }
 
   return (
-    <div className="content-transition space-y-6 overflow-hidden w-full">
+    <div className="content-transition space-y-6 overflow-x-hidden w-full max-w-full">
       {/* Mode Toggle */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="mode-toggle">
@@ -343,10 +343,10 @@ export function RoadmapSection() {
         </div>
       ) : (
         /* Timeline - Visual Progress Journey */
-        <div className="relative pl-8 sm:pl-10 md:pl-12">
+        <div className="relative pl-6 sm:pl-10 md:pl-12">
           {/* Timeline line - animated gradient */}
           <div
-            className="absolute left-[17px] sm:left-[21px] md:left-[25px] top-4 bottom-4 w-1 rounded-full"
+            className="absolute left-[13px] sm:left-[21px] md:left-[25px] top-4 bottom-4 w-1 rounded-full"
             style={{
               background: `linear-gradient(to bottom, #2EC4B6 ${progressPercent}%, #DEE2E6 ${progressPercent}%)`,
               transition: 'background 0.7s ease',
@@ -419,7 +419,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
       {/* Timeline node - Enhanced */}
       <div
         className={cn(
-          'absolute left-[-22px] sm:left-[-26px] md:left-[-30px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
+          'absolute left-[-18px] sm:left-[-26px] md:left-[-30px] top-6 w-7 h-7 md:w-8 md:h-8 rounded-full border-[3px] z-10 flex items-center justify-center transition-all duration-500',
           isCompleted
             ? 'bg-ems-teal border-ems-teal scale-110 status-dot-active'
             : isInProgress
@@ -438,7 +438,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
 
       {/* Connector line segment */}
       {isCompleted && (
-        <div className="absolute left-[-18px] sm:left-[-22px] md:left-[-24px] top-[52px] bottom-[-20px] w-1 bg-ems-teal/20 z-0" />
+        <div className="absolute left-[-14px] sm:left-[-22px] md:left-[-24px] top-[52px] bottom-[-20px] w-1 bg-ems-teal/20 z-0" />
       )}
 
       {/* Card - Modern Redesign */}
@@ -497,8 +497,8 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                 )}
               </div>
 
-              <h3 className="font-bold text-foreground text-base md:text-lg leading-tight">{topic.title}</h3>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+              <h3 className="font-bold text-foreground text-base md:text-lg leading-tight break-words">{topic.title}</h3>
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed break-words">
                 {topic.shortDescription}
               </p>
             </div>
@@ -611,7 +611,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
                 </h4>
                 <div className="prose prose-sm max-w-none">
                   {topic.content.split('\n\n').map((paragraph, i) => (
-                    <p key={i} className="text-sm text-foreground/80 mb-3 leading-relaxed">
+                    <p key={i} className="text-sm text-foreground/80 mb-3 leading-relaxed break-words">
                       {paragraph}
                     </p>
                   ))}

@@ -170,7 +170,7 @@ export function QuizEngine() {
   // Setup screen
   if (!mode) {
     return (
-      <div className="content-transition space-y-6 overflow-hidden w-full">
+      <div className="content-transition space-y-6 overflow-x-hidden w-full max-w-full">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">EMS NCII Self-Assessment Quiz</CardTitle>
@@ -180,10 +180,10 @@ export function QuizEngine() {
             {/* Category selector with visual icons */}
             <div>
               <h3 className="font-semibold text-sm mb-2">Select Category</h3>
-              <div className="flex flex-wrap gap-2 overflow-hidden">
+              <div className="flex gap-2 overflow-x-auto pb-1 flex-nowrap scrollbar-none">
                 <button
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5',
+                    'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap',
                     selectedCategory === 'all'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -191,7 +191,7 @@ export function QuizEngine() {
                   onClick={() => setSelectedCategory('all')}
                 >
                   <Sparkles className="w-3 h-3" />
-                  All Categories ({questions.length})
+                  All ({questions.length})
                 </button>
                 {categories.map((cat) => {
                   const catInfo = categoryIcons[cat]
@@ -199,7 +199,7 @@ export function QuizEngine() {
                     <button
                       key={cat}
                       className={cn(
-                        'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5',
+                        'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap',
                         selectedCategory === cat
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -207,7 +207,7 @@ export function QuizEngine() {
                       onClick={() => setSelectedCategory(cat)}
                     >
                       {catInfo ? <span className={selectedCategory === cat ? '' : catInfo.color}>{catInfo.icon}</span> : null}
-                      {cat} ({questions.filter((q) => q.category === cat).length})
+                      {cat}
                     </button>
                   )
                 })}
@@ -408,7 +408,7 @@ export function QuizEngine() {
   const currentCatInfo = categoryIcons[current.category]
 
   return (
-    <div className="content-transition space-y-4 overflow-hidden w-full">
+    <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
       {/* Progress bar */}
       <div className="flex items-center gap-3">
         <Progress value={(answeredCount / quizQuestions.length) * 100} className="flex-1 h-2" />
@@ -467,7 +467,7 @@ export function QuizEngine() {
                     )}>
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <span className="text-sm text-left">{option}</span>
+                    <span className="text-sm text-left break-words min-w-0">{option}</span>
                   </div>
                 </button>
               )
@@ -796,7 +796,7 @@ export function PreAssessmentPanel() {
   // Scene selection
   if (!scene) {
     return (
-      <div className="content-transition space-y-4 overflow-hidden w-full">
+      <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Step-by-Step Assessment Guide</CardTitle>
@@ -853,7 +853,7 @@ export function PreAssessmentPanel() {
   const pct = Math.round((completedSteps / totalSteps) * 100)
 
   return (
-    <div className="content-transition space-y-4 overflow-hidden w-full">
+    <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
@@ -921,7 +921,7 @@ export function PreAssessmentPanel() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground font-mono">{step.id}.</span>
-                    <p className={cn('text-sm', isChecked && 'line-through text-muted-foreground')}>
+                    <p className={cn('text-sm break-words', isChecked && 'line-through text-muted-foreground')}>
                       {step.description}
                     </p>
                     {step.isCritical && (
@@ -1152,7 +1152,7 @@ export function DiagnosticPreAssessment() {
     const currentCatInfo = categoryIcons[current?.category]
 
     return (
-      <div className="content-transition space-y-4">
+      <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
         <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-ems-teal/5">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -1188,7 +1188,7 @@ export function DiagnosticPreAssessment() {
                 <Badge variant="outline" className="text-[10px]">{current.category}</Badge>
                 <span className="text-xs text-muted-foreground">Q{currentIndex + 1} of {diagQuestions.length}</span>
               </div>
-              <h3 className="font-semibold text-sm md:text-base mb-4">{current.question}</h3>
+              <h3 className="font-semibold text-sm md:text-base mb-4 break-words">{current.question}</h3>
               <div className="space-y-2">
                 {current.options.map((option, idx) => {
                   const isSelected = selectedAnswer === idx
@@ -1208,7 +1208,7 @@ export function DiagnosticPreAssessment() {
                         )}>
                           {String.fromCharCode(65 + idx)}
                         </span>
-                        <span className="text-sm">{option}</span>
+                        <span className="text-sm break-words min-w-0">{option}</span>
                       </div>
                     </button>
                   )
@@ -1254,7 +1254,7 @@ export function DiagnosticPreAssessment() {
     const scorePercent = Math.round((correct / diagQuestions.length) * 100)
 
     return (
-      <div className="content-transition space-y-4">
+      <div className="content-transition space-y-4 overflow-x-hidden w-full max-w-full">
         <Card className="text-center">
           <CardContent className="p-6">
             <Trophy className={cn('w-14 h-14 mx-auto mb-3', scorePercent >= 70 ? 'text-yellow-500' : 'text-muted-foreground')} />

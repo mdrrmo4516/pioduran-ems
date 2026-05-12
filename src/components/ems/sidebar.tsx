@@ -40,6 +40,7 @@ const navItems: NavItem[] = [
     icon: <BookText className="w-5 h-5" />,
     label: 'Study & Review',
     subItems: [
+      { id: 'competencies', label: '🏆 Competencies', miniIcon: <Trophy className="w-3 h-3" /> },
       { id: 'acronyms', label: 'Acronyms', miniIcon: <LetterText className="w-3 h-3" /> },
       { id: 'definitions', label: 'Definition of Terms', miniIcon: <ScanEye className="w-3 h-3" /> },
       { id: 'drugs', label: 'Drug Reference', miniIcon: <Pill className="w-3 h-3" /> },
