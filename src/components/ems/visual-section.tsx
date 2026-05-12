@@ -803,7 +803,7 @@ function EquipmentGallery() {
       </div>
 
       {/* Gallery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         {filteredItems.map((item, idx) => (
           <Card
             key={item.id}
@@ -817,7 +817,7 @@ function EquipmentGallery() {
             <CardContent className="p-0">
               {/* Image container */}
               <div
-                className="relative aspect-square overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-3"
+                className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-muted/40 to-muted/10 flex items-center justify-center p-2"
                 style={{
                   background: `linear-gradient(135deg, ${item.color}08, ${item.color}03)`
                 }}
@@ -826,26 +826,26 @@ function EquipmentGallery() {
                   src={item.image}
                   alt={item.name}
                   loading="lazy"
-                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
+                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 max-h-[120px]"
                 />
                 {/* Category badge */}
                 <div
-                  className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold text-white shadow-sm"
+                  className="absolute top-1 right-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold text-white shadow-sm"
                   style={{ backgroundColor: item.color }}
                 >
                   {item.category}
                 </div>
               </div>
               {/* Text content */}
-              <div className="p-3 space-y-1.5">
+              <div className="p-2.5 space-y-1">
                 <div className="flex items-start gap-1.5">
                   <div
-                    className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0"
+                    className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
                     style={{ backgroundColor: item.color }}
                   />
-                  <h4 className="text-xs sm:text-sm font-semibold leading-tight line-clamp-2">{item.name}</h4>
+                  <h4 className="text-[11px] sm:text-xs font-semibold leading-tight line-clamp-2">{item.name}</h4>
                 </div>
-                <p className="text-[10px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                <p className="text-[9px] sm:text-[10px] text-muted-foreground leading-relaxed line-clamp-2">
                   {item.purpose}
                 </p>
               </div>
@@ -877,7 +877,7 @@ function EquipmentGallery() {
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
               {/* Equipment image */}
               <div
-                className="w-full h-40 sm:w-36 sm:h-36 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-3 border border-border/30"
+                className="w-full h-32 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-muted/30 to-muted/10 flex items-center justify-center p-2 border border-border/30"
                 style={{
                   background: `linear-gradient(135deg, ${selectedItem.color}10, ${selectedItem.color}05)`
                 }}
