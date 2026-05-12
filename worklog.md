@@ -546,3 +546,35 @@ Stage Summary:
 - Header breadcrumbs and title display correctly for the roleplay sub-section
 - Progress tracking for roleplay shows as complete when simulations have been completed
 - Translation support added for both English and Filipino
+
+---
+Task ID: 2
+Agent: main
+Task: Place uploaded infographic images into Infographic Gallery with portrait thumbnails, fullscreen viewer, and download button
+
+Work Log:
+- Copied 10 uploaded images from /upload/ to /public/infographics/ directory
+- Replaced the old text-based Infographic interface and data with new InfographicImage interface using image paths
+- Created 10 infographic entries: AHA 2025 CPR Flowchart, AED Operation Steps, Chain of Survival, START Triage Flowchart, Patient Assessment Flowchart, Primary & Secondary Survey, Trauma Assessment Flowchart, Immobilization & Splinting, Airway Management, EMS Emergency Response
+- Built FullscreenViewer component using shadcn Dialog with:
+  - Download button (creates <a> tag with download attribute)
+  - Close button (X) at top-right
+  - Left/right navigation arrows (ChevronLeft/ChevronRight)
+  - Keyboard support (Escape to close, Arrow keys to navigate)
+  - Image title at bottom with counter (1/10)
+  - Category badge at top-left
+  - Black/95 background with gradient overlays
+- Rebuilt InfographicGallery component with:
+  - Portrait thumbnail cards (aspect-[3/4]) with object-cover
+  - Responsive grid: 2 cols mobile, 3 cols sm, 4 cols md/lg
+  - Title overlay at bottom with gradient
+  - Category badge at top-right with backdrop blur
+  - Hover effect with Maximize2 icon
+  - Category filter buttons with gradient styling
+- All lint checks pass, dev server compiles successfully
+
+Stage Summary:
+- Infographic Gallery now shows 10 real infographic images as portrait thumbnails
+- Clicking any thumbnail opens a fullscreen viewer with download button
+- Navigation between images supported via arrows and keyboard
+- Categories: All, CPR, First Aid, Triage, Assessment, Trauma

@@ -1,11 +1,13 @@
 'use client'
 
 import React, { useState, useCallback, useRef, useEffect } from 'react'
+import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useAppStore } from '@/store/app-store'
 import {
   ZoomIn, ZoomOut, Eye, EyeOff, Info, Heart, Wind, Activity,
@@ -968,470 +970,84 @@ function EquipmentGallery() {
 }
 
 // ==================== INFOGRAPHICS ====================
-interface Infographic {
+interface InfographicImage {
   id: string
   title: string
   category: string
+  src: string
   color: string
-  icon: React.ReactNode
-  content: React.ReactNode
 }
 
-const infographics: Infographic[] = [
+const infographics: InfographicImage[] = [
   {
-    id: 'cpr-steps',
-    title: 'CPR Steps (AHA 2025)',
+    id: 'aha-2025-cpr-flowchart',
+    title: 'AHA 2025 CPR Flowchart',
     category: 'CPR',
+    src: '/infographics/aha_2025_cpr_flowchart_1.jpg',
     color: '#EF4444',
-    icon: <Heart className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2.5">
-        <h3 className="font-bold text-center text-ems-red mb-3">CPR Steps — AHA 2025</h3>
-        {[
-          { step: 1, text: 'Verify scene safety', detail: 'Ensure BSI precautions' },
-          { step: 2, text: 'Check responsiveness', detail: 'Tap and shout "Are you okay?"' },
-          { step: 3, text: 'Call for help / Activate EMS', detail: '911 or local emergency number' },
-          { step: 4, text: 'Get AED if available', detail: 'Send someone to retrieve AED' },
-          { step: 5, text: 'Check breathing (5-10 sec)', detail: 'Look for chest rise. Agonal = NO breathing' },
-          { step: 6, text: 'Begin chest compressions', detail: '30:2 ratio. Rate: 100-120/min. Depth: 2-2.4 inches' },
-          { step: 7, text: 'Give 2 rescue breaths', detail: '1 second each, visible chest rise' },
-          { step: 8, text: 'Use AED when available', detail: 'Follow prompts. Minimize interruptions' },
-        ].map((item) => (
-          <div key={item.step} className="flex items-start gap-3 p-2.5 rounded-xl bg-gradient-to-r from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-100/60 dark:border-red-900/30">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-sm">
-              {item.step}
-            </div>
-            <div>
-              <p className="font-semibold text-sm leading-tight">{item.text}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    ),
   },
   {
-    id: 'aed-steps',
+    id: 'aed-operation-steps',
     title: 'AED Operation Steps',
     category: 'CPR',
+    src: '/infographics/aed_operation_steps_1.jpg',
     color: '#3B82F6',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2.5">
-        <h3 className="font-bold text-center text-primary mb-3">AED Operation Steps</h3>
-        {[
-          { step: 1, text: 'Power ON the AED', detail: 'Press power button or open lid' },
-          { step: 2, text: 'Expose chest & attach pads', detail: 'Right upper chest, left lower ribs' },
-          { step: 3, text: 'Clear the patient', detail: 'Stop CPR. No one touching patient' },
-          { step: 4, text: 'AED analyzes rhythm', detail: 'Do NOT touch patient during analysis' },
-          { step: 5, text: 'If shock advised — CLEAR & SHOCK', detail: 'Ensure no one touching. Press shock button' },
-          { step: 6, text: 'Resume CPR immediately', detail: '2 minutes (5 cycles) before re-analyze' },
-        ].map((item) => (
-          <div key={item.step} className="flex items-start gap-3 p-2.5 rounded-xl bg-gradient-to-r from-blue-50/80 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10 border border-blue-100/60 dark:border-blue-900/30">
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center text-xs font-bold flex-shrink-0 shadow-sm">
-              {item.step}
-            </div>
-            <div>
-              <p className="font-semibold text-sm leading-tight">{item.text}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    ),
   },
   {
-    id: 'choking',
-    title: 'Choking — Adult & Infant',
-    category: 'First Aid',
-    color: '#EF4444',
-    icon: <Wind className="w-4 h-4" />,
-    content: (
-      <div className="space-y-3">
-        <h3 className="font-bold text-center text-ems-red mb-2">Choking Management</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3 sm:p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
-            <h4 className="font-semibold text-sm mb-2 text-ems-red flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">A</span>
-              Adult / Child (1yr+)
-            </h4>
-            <ul className="space-y-1 text-xs leading-relaxed">
-              <li className="flex gap-1.5"><span className="text-red-400">•</span>Conscious: 5 back blows → 5 abdominal thrusts (Heimlich)</li>
-              <li className="flex gap-1.5"><span className="text-red-400">•</span>Become unconscious: Lower to ground, call for help</li>
-              <li className="flex gap-1.5"><span className="text-red-400">•</span>Begin CPR (look in mouth before breaths)</li>
-              <li className="flex gap-1.5"><span className="text-red-400">•</span>Each time open mouth: look for object</li>
-              <li className="flex gap-1.5"><span className="text-red-400">•</span>If see object: finger sweep (only if visible)</li>
-            </ul>
-          </div>
-          <div className="p-3 sm:p-3.5 rounded-xl bg-gradient-to-br from-blue-50/80 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10 border border-blue-200/50 dark:border-blue-900/30">
-            <h4 className="font-semibold text-sm mb-2 text-primary flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-blue-500 text-white text-[10px] flex items-center justify-center font-bold">I</span>
-              Infant (&lt;1yr)
-            </h4>
-            <ul className="space-y-1 text-xs leading-relaxed">
-              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Conscious: 5 back blows → 5 chest thrusts</li>
-              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Support head & neck, face-down on forearm</li>
-              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Back blows: between shoulder blades</li>
-              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Chest thrusts: 2 fingers, center of chest</li>
-              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Unconscious: Begin infant CPR</li>
-              <li className="flex gap-1.5"><span className="text-blue-400">•</span>Do NOT use abdominal thrusts</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    ),
+    id: 'chain-of-survival',
+    title: 'Chain of Survival',
+    category: 'CPR',
+    src: '/infographics/chain_of_survival_infographic_1.jpg',
+    color: '#DC2626',
   },
   {
-    id: 'start-triage',
-    title: 'START Triage System',
+    id: 'start-triage-flowchart',
+    title: 'START Triage Flowchart',
     category: 'Triage',
+    src: '/infographics/start_triage_flowchart_1.jpg',
     color: '#F59E0B',
-    icon: <Filter className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-primary mb-2">START Triage Flowchart</h3>
-        <div className="space-y-1.5">
-          {[
-            { q: 'Can the patient walk?', yes: 'MINOR (Green)', no: 'Continue assessment', color: '#22C55E', yesBg: 'from-green-50 to-green-50/30 dark:from-green-950/20 dark:to-green-950/10', yesBorder: 'border-green-200/50 dark:border-green-900/30' },
-            { q: 'Is the patient breathing?', yes: '', no: 'Position airway → Not breathing? → DECEASED (Black)', color: '#EAB308', yesBg: 'from-yellow-50 to-yellow-50/30 dark:from-yellow-950/20 dark:to-yellow-950/10', yesBorder: 'border-yellow-200/50 dark:border-yellow-900/30' },
-            { q: 'Breathing after positioning?', yes: 'Continue → Respiratory rate > 30? → IMMEDIATE (Red)', no: 'DECEASED (Black)', color: '#3B82F6', yesBg: 'from-blue-50 to-blue-50/30 dark:from-blue-950/20 dark:to-blue-950/10', yesBorder: 'border-blue-200/50 dark:border-blue-900/30' },
-            { q: 'Respiratory rate ≤ 30?', yes: 'Check perfusion → Cap refill > 2 sec or HR > 120? → IMMEDIATE (Red)', no: '', color: '#F97316', yesBg: 'from-orange-50 to-orange-50/30 dark:from-orange-950/20 dark:to-orange-950/10', yesBorder: 'border-orange-200/50 dark:border-orange-900/30' },
-            { q: 'Cap refill ≤ 2 sec & HR ≤ 120?', yes: 'Check mental status → Cannot follow commands? → IMMEDIATE (Red)', no: '', color: '#8B5CF6', yesBg: 'from-purple-50 to-purple-50/30 dark:from-purple-950/20 dark:to-purple-950/10', yesBorder: 'border-purple-200/50 dark:border-purple-900/30' },
-            { q: 'Can follow commands?', yes: 'DELAYED (Yellow)', no: '', color: '#EAB308', yesBg: 'from-yellow-50 to-yellow-50/30 dark:from-yellow-950/20 dark:to-yellow-950/10', yesBorder: 'border-yellow-200/50 dark:border-yellow-900/30' },
-          ].map((item, i) => (
-            <div key={i} className={cn('p-2.5 rounded-xl border bg-gradient-to-r', item.yesBg, item.yesBorder)}>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
-                <span className="font-semibold text-xs">{item.q}</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground ml-5 leading-relaxed">
-                {item.yes && <span className="text-foreground font-medium">YES → {item.yes}</span>}
-                {item.yes && item.no && ' | '}
-                {item.no && <span className="text-ems-red font-medium">{item.no}</span>}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
   },
   {
-    id: 'burn-classification',
-    title: 'Burn Classification',
+    id: 'patient-assessment-flowchart',
+    title: 'Patient Assessment Flowchart',
+    category: 'Assessment',
+    src: '/infographics/patient_assessment_flowchart_1.jpg',
+    color: '#3B82F6',
+  },
+  {
+    id: 'primary-secondary-survey',
+    title: 'Primary & Secondary Survey',
+    category: 'Assessment',
+    src: '/infographics/ems_primary_secondary_survey_infographic_1.jpg',
+    color: '#6366F1',
+  },
+  {
+    id: 'trauma-assessment-flowchart',
+    title: 'Trauma Assessment Flowchart',
     category: 'Trauma',
+    src: '/infographics/trauma_assessment_flowchart_2.jpg',
     color: '#F97316',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-ems-red mb-2">Burn Classification</h3>
-        <div className="space-y-1.5">
-          {[
-            { type: 'Superficial (1st Degree)', desc: 'Epidermis only', signs: 'Red, painful, dry, no blisters', example: 'Sunburn', gradient: 'from-yellow-50 to-amber-50/30 dark:from-yellow-950/20 dark:to-amber-950/10', border: 'border-yellow-200/60 dark:border-yellow-800/40', dot: '#EAB308' },
-            { type: 'Partial Thickness (2nd Degree)', desc: 'Epidermis + part of dermis', signs: 'Red, blistered, extremely painful, wet appearance', example: 'Scald burn, contact burn', gradient: 'from-orange-50 to-orange-50/30 dark:from-orange-950/20 dark:to-orange-950/10', border: 'border-orange-200/60 dark:border-orange-800/40', dot: '#F97316' },
-            { type: 'Full Thickness (3rd Degree)', desc: 'Epidermis + entire dermis', signs: 'White/brown/black, charred, painless (nerve damage), dry/leathery', example: 'Flame burn, electrical burn', gradient: 'from-red-50 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10', border: 'border-red-200/60 dark:border-red-800/40', dot: '#EF4444' },
-            { type: 'Deep Full Thickness (4th Degree)', desc: 'Through skin to muscle/bone', signs: 'Charred, eschar, involves fat/muscle/bone', example: 'High-voltage electrical, prolonged flame', gradient: 'from-gray-50 to-gray-100/30 dark:from-gray-900/20 dark:to-gray-800/10', border: 'border-gray-200/60 dark:border-gray-700/40', dot: '#6B7280' },
-          ].map((item) => (
-            <div key={item.type} className={cn('p-3 rounded-xl border bg-gradient-to-r', item.gradient, item.border)}>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: item.dot }} />
-                <h4 className="font-semibold text-xs">{item.type}</h4>
-              </div>
-              <p className="text-[11px] text-muted-foreground">{item.desc}</p>
-              <p className="text-xs mt-1"><strong>Signs:</strong> {item.signs}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5"><strong>Example:</strong> {item.example}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
   },
   {
-    id: 'sample-history',
-    title: 'SAMPLE History Mnemonic',
-    category: 'Assessment',
-    color: '#3B82F6',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-1.5">
-        <h3 className="font-bold text-center text-primary mb-2">SAMPLE History</h3>
-        {[
-          { letter: 'S', meaning: 'Signs/Symptoms', desc: 'What is the patient complaining of? What do you observe?', color: '#EF4444' },
-          { letter: 'A', meaning: 'Allergies', desc: 'Any known allergies to medications, food, or environmental factors?', color: '#F97316' },
-          { letter: 'M', meaning: 'Medications', desc: 'Current medications? Prescriptions, OTC, herbal supplements?', color: '#EAB308' },
-          { letter: 'P', meaning: 'Past Medical History', desc: 'Previous illnesses, surgeries, hospitalizations, chronic conditions?', color: '#22C55E' },
-          { letter: 'L', meaning: 'Last Oral Intake', desc: 'When and what did the patient last eat or drink?', color: '#3B82F6' },
-          { letter: 'E', meaning: 'Events Leading Up', desc: 'What happened? What caused the incident? Mechanism of injury?', color: '#8B5CF6' },
-        ].map((item) => (
-          <div key={item.letter} className="flex items-start gap-3 p-2 rounded-xl bg-muted/30 border border-border/40">
-            <div
-              className="w-8 h-8 rounded-lg text-white flex items-center justify-center text-sm font-bold flex-shrink-0 shadow-sm"
-              style={{ background: `linear-gradient(135deg, ${item.color}, ${item.color}CC)` }}
-            >
-              {item.letter}
-            </div>
-            <div>
-              <p className="font-semibold text-xs">{item.meaning}</p>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    ),
-  },
-  {
-    id: 'dcap-btls',
-    title: 'DCAP-BTLS Visual Reference',
-    category: 'Assessment',
-    color: '#8B5CF6',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-primary mb-2">DCAP-BTLS</h3>
-        <div className="grid grid-cols-2 gap-1.5">
-          {[
-            { letter: 'D', meaning: 'Deformities', icon: '🦴', color: '#EF4444' },
-            { letter: 'C', meaning: 'Contusions', icon: '🟣', color: '#8B5CF6' },
-            { letter: 'A', meaning: 'Abrasions', icon: '🩹', color: '#F97316' },
-            { letter: 'P', meaning: 'Punctures', icon: '💉', color: '#EF4444' },
-            { letter: 'B', meaning: 'Burns', icon: '🔥', color: '#F59E0B' },
-            { letter: 'T', meaning: 'Tenderness', icon: '😣', color: '#3B82F6' },
-            { letter: 'L', meaning: 'Lacerations', icon: '🩸', color: '#EF4444' },
-            { letter: 'S', meaning: 'Swelling', icon: '📈', color: '#22C55E' },
-          ].map((item) => (
-            <div key={item.letter} className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/40">
-              <span className="text-base">{item.icon}</span>
-              <div>
-                <span className="font-bold text-xs" style={{ color: item.color }}>{item.letter}</span>
-                <span className="text-[11px] ml-1">{item.meaning}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="text-[11px] text-muted-foreground text-center mt-1">
-          Used during physical examination in secondary survey
-        </p>
-      </div>
-    ),
-  },
-  {
-    id: 'avpu-scale',
-    title: 'AVPU Scale',
-    category: 'Assessment',
-    color: '#22C55E',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-1.5">
-        <h3 className="font-bold text-center text-primary mb-2">AVPU Scale</h3>
-        {[
-          { letter: 'A', meaning: 'Alert', desc: 'Patient is awake, responsive, oriented', color: '#22C55E' },
-          { letter: 'V', meaning: 'Verbal', desc: 'Responds only to verbal stimuli (voice)', color: '#EAB308' },
-          { letter: 'P', meaning: 'Pain', desc: 'Responds only to painful stimuli', color: '#F97316' },
-          { letter: 'U', meaning: 'Unresponsive', desc: 'No response to any stimulus', color: '#EF4444' },
-        ].map((item) => (
-          <div key={item.letter} className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/30 border border-border/40">
-            <div
-              className="w-10 h-10 rounded-xl text-white flex items-center justify-center text-lg font-bold flex-shrink-0 shadow-sm"
-              style={{ background: `linear-gradient(135deg, ${item.color}, ${item.color}BB)` }}
-            >
-              {item.letter}
-            </div>
-            <div>
-              <p className="font-semibold text-xs">{item.meaning}</p>
-              <p className="text-[11px] text-muted-foreground">{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    ),
-  },
-  {
-    id: 'gcs-chart',
-    title: 'Glasgow Coma Scale',
-    category: 'Assessment',
-    color: '#3B82F6',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2.5">
-        <h3 className="font-bold text-center text-primary mb-1">Glasgow Coma Scale (GCS)</h3>
-        <div className="space-y-2.5">
-          {[
-            {
-              category: 'Eye Opening (E)',
-              color: '#3B82F6',
-              items: [
-                { score: 4, label: 'Spontaneous' },
-                { score: 3, label: 'To voice' },
-                { score: 2, label: 'To pain' },
-                { score: 1, label: 'None' },
-              ],
-            },
-            {
-              category: 'Verbal Response (V)',
-              color: '#22C55E',
-              items: [
-                { score: 5, label: 'Oriented' },
-                { score: 4, label: 'Confused' },
-                { score: 3, label: 'Inappropriate words' },
-                { score: 2, label: 'Incomprehensible sounds' },
-                { score: 1, label: 'None' },
-              ],
-            },
-            {
-              category: 'Motor Response (M)',
-              color: '#8B5CF6',
-              items: [
-                { score: 6, label: 'Obeys commands' },
-                { score: 5, label: 'Localizes pain' },
-                { score: 4, label: 'Withdrawal' },
-                { score: 3, label: 'Abnormal flexion' },
-                { score: 2, label: 'Extension' },
-                { score: 1, label: 'None' },
-              ],
-            },
-          ].map((cat) => (
-            <div key={cat.category}>
-              <h4 className="font-semibold text-xs mb-1 flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.color }} />
-                {cat.category}
-              </h4>
-              <div className="space-y-0.5">
-                {cat.items.map((item) => (
-                  <div key={item.score} className="flex items-center gap-2 p-1.5 rounded-lg bg-muted/20">
-                    <span
-                      className="w-5 h-5 rounded-md text-white text-[10px] flex items-center justify-center font-bold flex-shrink-0"
-                      style={{ backgroundColor: cat.color }}
-                    >
-                      {item.score}
-                    </span>
-                    <span className="text-xs">{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="p-2.5 rounded-xl bg-gradient-to-r from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30 text-center">
-          <p className="text-[11px] font-semibold text-ems-red">Score Range: 3 (worst) – 15 (best)</p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">GCS ≤ 8 = Intubation indicated | GCS 9-12 = Moderate | GCS 13-15 = Mild</p>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'scene-sizeup',
-    title: 'Scene Size-Up Checklist',
-    category: 'First Aid',
-    color: '#10B981',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-1.5">
-        <h3 className="font-bold text-center text-primary mb-2">Scene Size-Up</h3>
-        {[
-          { step: 1, text: 'Scene Safety', desc: 'Ensure the scene is safe for you and the patient. BSI precautions.', color: '#EF4444' },
-          { step: 2, text: 'MOI/NOI', desc: 'Determine Mechanism of Injury or Nature of Illness', color: '#F97316' },
-          { step: 3, text: 'Number of Patients', desc: 'Count patients. Is this an MCI?', color: '#EAB308' },
-          { step: 4, text: 'Call for Additional Resources', desc: 'Request backup, MCI protocol, special rescue', color: '#3B82F6' },
-          { step: 5, text: 'C-Spine Consideration', desc: 'Consider cervical spine immobilization based on MOI', color: '#8B5CF6' },
-        ].map((item) => (
-          <div key={item.step} className="flex items-start gap-3 p-2 rounded-xl bg-muted/30 border border-border/40">
-            <div
-              className="w-6 h-6 rounded-lg text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0 shadow-sm"
-              style={{ background: `linear-gradient(135deg, ${item.color}, ${item.color}CC)` }}
-            >
-              {item.step}
-            </div>
-            <div>
-              <p className="font-semibold text-xs">{item.text}</p>
-              <p className="text-[11px] text-muted-foreground">{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    ),
-  },
-  {
-    id: 'ppe-donning',
-    title: 'PPE Donning & Doffing Sequence',
-    category: 'First Aid',
-    color: '#2EC4B6',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-3">
-        <div className="p-3.5 rounded-xl bg-gradient-to-br from-teal-50/80 to-teal-50/30 dark:from-teal-950/20 dark:to-teal-950/10 border border-teal-200/50 dark:border-teal-900/30">
-          <h4 className="font-semibold text-xs mb-2 text-ems-teal flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-teal-500 text-white text-[10px] flex items-center justify-center font-bold">→</span>
-            Donning (Putting On) Sequence
-          </h4>
-          <ol className="space-y-0.5 text-xs list-decimal ml-4">
-            <li>Perform hand hygiene</li>
-            <li>Put on gown</li>
-            <li>Put on mask/respirator</li>
-            <li>Put on goggles/face shield</li>
-            <li>Put on gloves (over gown cuffs)</li>
-          </ol>
-        </div>
-        <div className="p-3.5 rounded-xl bg-gradient-to-br from-red-50/80 to-red-50/30 dark:from-red-950/20 dark:to-red-950/10 border border-red-200/50 dark:border-red-900/30">
-          <h4 className="font-semibold text-xs mb-2 text-ems-red flex items-center gap-1.5">
-            <span className="w-4 h-4 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">←</span>
-            Doffing (Taking Off) Sequence
-          </h4>
-          <ol className="space-y-0.5 text-xs list-decimal ml-4">
-            <li>Remove gloves (peel off carefully)</li>
-            <li>Perform hand hygiene</li>
-            <li>Remove gown (unfasten & pull away)</li>
-            <li>Perform hand hygiene</li>
-            <li>Remove goggles/face shield</li>
-            <li>Perform hand hygiene</li>
-            <li>Remove mask/respirator</li>
-            <li>Perform hand hygiene</li>
-          </ol>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'shock-types',
-    title: 'Shock Types Comparison',
+    id: 'immobilization-splinting',
+    title: 'Immobilization & Splinting',
     category: 'Trauma',
-    color: '#EF4444',
-    icon: <Activity className="w-4 h-4" />,
-    content: (
-      <div className="space-y-2">
-        <h3 className="font-bold text-center text-ems-red mb-1">Shock Types</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-[11px]">
-            <thead>
-              <tr className="bg-muted/50">
-                <th className="px-2 py-1.5 text-left font-semibold rounded-tl-lg">Type</th>
-                <th className="px-2 py-1.5 text-left font-semibold">Cause</th>
-                <th className="px-2 py-1.5 text-left font-semibold rounded-tr-lg">Key Signs</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                { type: 'Hypovolemic', cause: 'Blood/fluid loss', signs: 'Tachycardia, pale, cool, delayed cap refill', color: '#EF4444' },
-                { type: 'Cardiogenic', cause: 'Heart pump failure', signs: 'JVD, crackles, chest pain, cyanosis', color: '#3B82F6' },
-                { type: 'Distributive (Septic)', cause: 'Infection → vasodilation', signs: 'Warm, flushed, high HR, fever', color: '#F97316' },
-                { type: 'Distributive (Anaphylactic)', cause: 'Allergic reaction', signs: 'Urticaria, wheezing, edema, hypotension', color: '#EAB308' },
-                { type: 'Distributive (Neurogenic)', cause: 'Spinal cord injury', signs: 'Warm, dry skin BELOW injury, bradycardia', color: '#8B5CF6' },
-                { type: 'Obstructive', cause: 'Physical obstruction', signs: 'JVD, muffled heart sounds, pulsus paradoxus', color: '#6B7280' },
-              ].map((row, i) => (
-                <tr key={row.type} className={i % 2 === 0 ? 'bg-card' : 'bg-muted/15'}>
-                  <td className="px-2 py-1.5 font-semibold">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: row.color }} />
-                      {row.type}
-                    </div>
-                  </td>
-                  <td className="px-2 py-1.5">{row.cause}</td>
-                  <td className="px-2 py-1.5">{row.signs}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    ),
+    src: '/infographics/immobilization_splinting_infographic_2.jpg',
+    color: '#DC2626',
+  },
+  {
+    id: 'airway-management',
+    title: 'Airway Management',
+    category: 'First Aid',
+    src: '/infographics/airway_management_infographic_2.jpg',
+    color: '#22C55E',
+  },
+  {
+    id: 'ems-emergency-response',
+    title: 'EMS Emergency Response',
+    category: 'First Aid',
+    src: '/infographics/1778208113904.png',
+    color: '#10B981',
   },
 ]
 
@@ -1445,11 +1061,164 @@ const categoryColors: Record<string, string> = {
   'Trauma': '#F97316',
 }
 
+// ==================== Fullscreen Image Viewer ====================
+function FullscreenViewer({
+  infographics,
+  initialIndex,
+  open,
+  onClose,
+}: {
+  infographics: InfographicImage[]
+  initialIndex: number
+  open: boolean
+  onClose: () => void
+}) {
+  const [currentIndex, setCurrentIndex] = useState(initialIndex)
+
+  useEffect(() => {
+    setCurrentIndex(initialIndex)
+  }, [initialIndex])
+
+  useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+      } else if (e.key === 'ArrowLeft') {
+        setCurrentIndex((prev) => (prev - 1 + infographics.length) % infographics.length)
+      } else if (e.key === 'ArrowRight') {
+        setCurrentIndex((prev) => (prev + 1) % infographics.length)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [open, infographics.length, onClose])
+
+  const currentInfographic = infographics[currentIndex]
+
+  const handleDownload = useCallback(() => {
+    const link = document.createElement('a')
+    link.href = currentInfographic.src
+    link.download = currentInfographic.src.split('/').pop() || 'infographic'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }, [currentInfographic.src])
+
+  const goToPrev = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + infographics.length) % infographics.length)
+  }, [infographics.length])
+
+  const goToNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % infographics.length)
+  }, [infographics.length])
+
+  if (!currentInfographic) return null
+
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose() }}>
+      <DialogContent
+        className="max-w-[95vw] max-h-[95vh] p-0 border-0 bg-black/95 overflow-hidden flex flex-col"
+        showCloseButton={false}
+      >
+        {/* Top bar with close and download buttons */}
+        <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-3 bg-gradient-to-b from-black/60 to-transparent">
+          <Badge
+            variant="outline"
+            className="text-[10px] font-medium border-white/30 text-white/80 bg-black/40 backdrop-blur-sm"
+          >
+            {currentInfographic.category}
+          </Badge>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 w-9 p-0 text-white/80 hover:text-white hover:bg-white/20 rounded-full"
+              onClick={handleDownload}
+              title="Download"
+            >
+              <Download className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 w-9 p-0 text-white/80 hover:text-white hover:bg-white/20 rounded-full"
+              onClick={onClose}
+              title="Close"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Navigation arrows */}
+        {infographics.length > 1 && (
+          <>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 p-0 text-white/70 hover:text-white hover:bg-white/20 rounded-full"
+              onClick={goToPrev}
+              title="Previous"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 p-0 text-white/70 hover:text-white hover:bg-white/20 rounded-full"
+              onClick={goToNext}
+              title="Next"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </Button>
+          </>
+        )}
+
+        {/* Image area - scrollable */}
+        <div className="flex-1 overflow-auto flex items-center justify-center min-h-0 p-4 pt-14 pb-14">
+          <Image
+            src={currentInfographic.src}
+            alt={currentInfographic.title}
+            width={1536}
+            height={2752}
+            className="max-h-full w-auto object-contain rounded-sm"
+            priority
+            unoptimized
+          />
+        </div>
+
+        {/* Bottom bar with title */}
+        <div className="absolute bottom-0 left-0 right-0 z-10 p-3 bg-gradient-to-t from-black/60 to-transparent">
+          <div className="flex items-center justify-between gap-3">
+            <DialogTitle className="text-white text-sm font-medium truncate m-0">
+              {currentInfographic.title}
+            </DialogTitle>
+            <span className="text-white/50 text-xs flex-shrink-0">
+              {currentIndex + 1} / {infographics.length}
+            </span>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function InfographicGallery() {
   const [activeCategory, setActiveCategory] = useState('All')
-  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [viewerOpen, setViewerOpen] = useState(false)
+  const [viewerIndex, setViewerIndex] = useState(0)
 
   const filtered = activeCategory === 'All' ? infographics : infographics.filter((ig) => ig.category === activeCategory)
+
+  const openViewer = useCallback((index: number) => {
+    setViewerIndex(index)
+    setViewerOpen(true)
+  }, [])
+
+  const closeViewer = useCallback(() => {
+    setViewerOpen(false)
+  }, [])
 
   return (
     <div className="content-transition space-y-4 overflow-hidden w-full">
@@ -1478,57 +1247,60 @@ export function InfographicGallery() {
         })}
       </div>
 
-      {/* Gallery grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((ig) => {
-          const isExpanded = expandedId === ig.id
-          return (
-            <Card
-              key={ig.id}
-              className={cn(
-                'cursor-pointer transition-all duration-300 overflow-hidden group',
-                'hover:shadow-lg hover:-translate-y-0.5',
-                'border-border/50',
-                isExpanded && 'sm:col-span-2 lg:col-span-3'
-              )}
-              onClick={() => setExpandedId(isExpanded ? null : ig.id)}
-            >
-              {/* Color accent bar */}
-              <div className="h-1" style={{ background: `linear-gradient(90deg, ${ig.color}, ${ig.color}44)` }} />
-              <CardHeader className="p-4 pb-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg" style={{ backgroundColor: `${ig.color}15`, color: ig.color }}>
-                      {ig.icon}
-                    </div>
-                    <h3 className="font-semibold text-sm">{ig.title}</h3>
+      {/* Gallery grid - portrait thumbnails */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+        {filtered.map((ig, index) => (
+          <Card
+            key={ig.id}
+            className="cursor-pointer transition-all duration-300 overflow-hidden group p-0 gap-0 border-border/50 hover:shadow-lg hover:-translate-y-0.5 hover:border-border"
+            onClick={() => openViewer(index)}
+          >
+            {/* Portrait thumbnail */}
+            <div className="relative aspect-[3/4] overflow-hidden bg-muted/30">
+              <Image
+                src={ig.src}
+                alt={ig.title}
+                fill
+                className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+                unoptimized
+              />
+              {/* Bottom gradient overlay with title */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent pt-10 pb-2.5 px-3">
+                <h3 className="text-white text-xs sm:text-sm font-semibold leading-tight line-clamp-2">
+                  {ig.title}
+                </h3>
+              </div>
+              {/* Category badge */}
+              <div className="absolute top-2 right-2">
+                <Badge
+                  variant="outline"
+                  className="text-[9px] sm:text-[10px] font-medium border-white/30 text-white/90 bg-black/40 backdrop-blur-sm px-1.5 py-0"
+                  style={{ borderColor: `${ig.color}60` }}
+                >
+                  {ig.category}
+                </Badge>
+              </div>
+              {/* Hover overlay */}
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 flex items-center justify-center">
+                <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                    <Maximize2 className="w-5 h-5 text-white" />
                   </div>
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] font-medium"
-                    style={{ borderColor: `${ig.color}40`, color: ig.color }}
-                  >
-                    {ig.category}
-                  </Badge>
                 </div>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                {isExpanded ? (
-                  <div className="content-transition overflow-x-auto">{ig.content}</div>
-                ) : (
-                  <div className="h-28 overflow-hidden opacity-50 relative rounded-lg">
-                    <div className="scale-75 origin-top-left w-[133%]">{ig.content}</div>
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-card" />
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground bg-background/80 backdrop-blur-sm px-2.5 py-1 rounded-full border border-border/30">
-                      Click to expand
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )
-        })}
+              </div>
+            </div>
+          </Card>
+        ))}
       </div>
+
+      {/* Fullscreen viewer */}
+      <FullscreenViewer
+        infographics={filtered}
+        initialIndex={viewerIndex}
+        open={viewerOpen}
+        onClose={closeViewer}
+      />
     </div>
   )
 }
