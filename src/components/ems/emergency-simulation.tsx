@@ -16,6 +16,7 @@ import {
   PlayCircle, BookOpen, Sparkles, Info, X, ArrowLeft, Stethoscope
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { SpeakerButton } from '@/components/ems/tts-button'
 
 // ==================== ANIMATION VARIANTS ====================
 const fadeIn = {
@@ -79,6 +80,7 @@ function VitalSignsPanel({ vitals, color }: { vitals: { hr: number; bp: string; 
       <div className="px-3 py-2 flex items-center gap-2 border-b border-border/30" style={{ background: `linear-gradient(90deg, ${color}15, ${color}05)` }}>
         <Activity className="w-3.5 h-3.5" style={{ color }} />
         <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color }}>Patient Status</span>
+        <SpeakerButton text={`Heart rate ${vitals.hr}, Blood pressure ${vitals.bp}, Respiratory rate ${vitals.rr}, Oxygen saturation ${vitals.spo2}%, Status: ${vitals.status}`} size="xs" className="ml-auto" />
       </div>
       <div className="p-3 space-y-2.5 bg-card">
         <div className="text-center py-1.5 rounded-lg" style={{ background: `${color}08` }}>
@@ -146,10 +148,11 @@ function ScenarioCard({ scenario, isCompleted, onSelect, index }: {
               </motion.div>
             )}
             {/* Title */}
-            <div className="relative z-10">
+            <div className="relative z-10 flex-1 min-w-0">
               <h3 className="font-bold text-sm leading-tight">{scenario.title}</h3>
               <p className="text-[10px] text-muted-foreground font-medium">{scenario.subtitle}</p>
             </div>
+            <SpeakerButton text={`${scenario.title}. ${scenario.description}`} size="xs" className="relative z-10 flex-shrink-0" />
           </div>
 
           {/* Body */}
@@ -286,6 +289,7 @@ function FeedbackPanel({ choice, onContinue }: { choice: ScenarioChoice; onConti
         <span className={cn('text-sm font-bold', choice.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')}>
           {choice.isCorrect ? 'Correct Decision!' : 'Incorrect Decision'}
         </span>
+        <SpeakerButton text={choice.feedback} size="xs" className="ml-1" />
         <Sparkles className={cn('w-3.5 h-3.5 ml-auto', choice.isCorrect ? 'text-emerald-500' : 'text-red-500')} />
       </div>
 
@@ -404,6 +408,7 @@ function CompletionScreen({ scenario, pathHistory, onRetry, onBack }: {
         <div className="px-4 py-2.5 border-b border-border/30 flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5 text-muted-foreground" />
           <span className="text-xs font-semibold">Decision Summary</span>
+          <SpeakerButton text={pathHistory.map((p, i) => `Decision ${i + 1}: ${p.choiceText}. ${p.isCorrect ? 'Correct' : 'Incorrect'}. ${p.feedback}`).join('. ')} size="sm" className="ml-1" />
           <span className="text-[10px] text-muted-foreground ml-auto">{pathHistory.length} decisions made</span>
         </div>
         <CardContent className="p-3 max-h-64 overflow-y-auto custom-scrollbar">
@@ -753,6 +758,7 @@ export function EmergencySimulation() {
                         <Info className="w-3.5 h-3.5" style={{ color: activeScenario.color }} />
                       </div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Scenario</span>
+                      <SpeakerButton text={currentStep.narrative} size="sm" className="ml-auto" />
                     </div>
 
                     <p className="text-sm leading-relaxed mb-3 break-words">{currentStep.narrative}</p>
@@ -768,6 +774,7 @@ export function EmergencySimulation() {
                         <div className="flex items-center gap-1.5 mb-1.5">
                           <StethoscopeIcon className="w-3 h-3 text-muted-foreground" />
                           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Clinical Findings</span>
+                          <SpeakerButton text={currentStep.clinicalFindings || ''} size="xs" className="ml-auto" />
                         </div>
                         <p className="text-xs leading-relaxed text-foreground/80 break-words">{currentStep.clinicalFindings}</p>
                       </motion.div>

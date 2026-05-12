@@ -572,12 +572,116 @@ export function SettingsSection() {
               checked={settings.textToSpeech}
               onCheckedChange={(checked) => {
                 updateSettings({ textToSpeech: checked })
-                if (!checked && 'speechSynthesis' in window) {
-                  speechSynthesis.cancel()
+                if (!checked) {
+                  // Stop any playing audio
+                  const audio = document.querySelector('audio')
+                  if (audio) {
+                    audio.pause()
+                    audio.src = ''
+                  }
                 }
               }}
             />
           </div>
+
+          {/* TTS Voice & Speed Options (only visible when TTS is enabled) */}
+          {settings.textToSpeech && (
+            <div className="ml-6 space-y-4 p-3 rounded-lg bg-muted/30 border border-border/50">
+              {/* Voice Selection */}
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Volume2 className="w-3.5 h-3.5 text-ems-teal" />
+                  <p className="text-xs font-semibold text-foreground">Voice</p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { id: 'jam', label: 'James', desc: 'English Gentleman' },
+                    { id: 'kazi', label: 'Kazi', desc: 'Clear Standard' },
+                    { id: 'tongtong', label: 'Tongtong', desc: 'Warm & Friendly' },
+                    { id: 'xiaochen', label: 'Xiaochen', desc: 'Professional' },
+                  ].map((voice) => (
+                    <button
+                      key={voice.id}
+                      className={cn(
+                        'flex flex-col items-center p-2.5 rounded-lg border-2 transition-all text-center',
+                        settings.ttsVoice === voice.id
+                          ? 'border-ems-teal bg-ems-teal/5 shadow-sm'
+                          : 'border-border bg-card hover:border-ems-teal/30'
+                      )}
+                      onClick={() => updateSettings({ ttsVoice: voice.id })}
+                    >
+                      <span className="text-xs font-semibold">{voice.label}</span>
+                      <span className="text-[10px] text-muted-foreground">{voice.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Speed Selection */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Zap className="w-3.5 h-3.5 text-amber-500" />
+                    <p className="text-xs font-semibold text-foreground">Speed</p>
+                  </div>
+                  <span className="text-[10px] text-muted-foreground font-mono">
+                    {(settings.ttsSpeed ?? 1.0).toFixed(1)}x
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {[
+                    { value: 0.7, label: 'Slow' },
+                    { value: 1.0, label: 'Normal' },
+                    { value: 1.3, label: 'Fast' },
+                    { value: 1.6, label: 'Very Fast' },
+                  ].map((speed) => (
+                    <button
+                      key={speed.value}
+                      className={cn(
+                        'flex flex-col items-center p-2 rounded-lg border-2 transition-all',
+                        (settings.ttsSpeed ?? 1.0) === speed.value
+                          ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/20 shadow-sm'
+                          : 'border-border bg-card hover:border-amber-500/30'
+                      )}
+                      onClick={() => updateSettings({ ttsSpeed: speed.value })}
+                    >
+                      <span className="text-xs font-semibold">{speed.label}</span>
+                      <span className="text-[10px] text-muted-foreground">{speed.value}x</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Test Button */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full gap-2 text-xs"
+                onClick={() => {
+                  const testText = 'Text to speech is working. This is a test of the emergency medical service learning platform.'
+                  fetch('/api/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      text: testText,
+                      voice: settings.ttsVoice || 'jam',
+                      speed: settings.ttsSpeed ?? 1.0,
+                    }),
+                  })
+                    .then(res => res.blob())
+                    .then(blob => {
+                      const url = URL.createObjectURL(blob)
+                      const audio = new Audio(url)
+                      audio.play()
+                    })
+                    .catch(err => console.error('TTS test error:', err))
+                }}
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+                Test Voice
+              </Button>
+            </div>
+          )}
 
           <Separator />
 

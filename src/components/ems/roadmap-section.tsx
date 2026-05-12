@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { ModuleQuiz, DiagnosticAssessment } from '@/components/ems/shared-components'
+import { SpeakerButton } from '@/components/ems/tts-button'
 
 // Animated progress counter
 function AnimatedCounter({ target, duration = 800 }: { target: number; duration?: number }) {
@@ -110,7 +111,10 @@ function QuickReviewCard({ topic }: { topic: typeof roadmapTopics[0] }) {
             <span className="text-2xl">{topic.icon}</span>
             <h3 className="font-bold text-base">{topic.title}</h3>
           </div>
-          <p className="text-sm text-muted-foreground mb-4">{qn.summary}</p>
+          <div className="flex items-start gap-2 mb-4">
+            <p className="text-sm text-muted-foreground flex-1">{qn.summary}</p>
+            <SpeakerButton text={qn.summary} size="xs" />
+          </div>
           <div className="flex items-center gap-2 text-xs text-primary">
             <Eye className="w-3.5 h-3.5" />
             <span className="font-medium">Tap to flip and see key terms</span>
@@ -502,6 +506,7 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
               </div>
 
               <h3 className="font-bold text-foreground text-base md:text-lg leading-tight break-words">{topic.title}</h3>
+              <SpeakerButton text={topic.content} size="sm" className="mt-1" />
               <p className="text-sm text-muted-foreground mt-1 leading-relaxed break-words">
                 {topic.shortDescription}
               </p>
@@ -579,6 +584,12 @@ function TopicCard({ topic, isCompleted, isExpanded, isSuggested, isBookmarked, 
           {/* Expanded content */}
           {isExpanded && (
             <div className="mt-5 pt-5 border-t border-border content-transition space-y-5">
+              {/* TTS Read Full Lesson */}
+              <div className="flex items-center gap-2">
+                <SpeakerButton text={topic.content} size="sm" />
+                <span className="text-xs text-muted-foreground">Read full lesson aloud</span>
+              </div>
+
               {/* Learning Outcomes */}
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
@@ -802,9 +813,12 @@ function ChainOfSurvivalDiagram() {
               const link = links[activeLink - 1]
               return (
                 <div>
-                  <h5 className="font-semibold text-sm" style={{ color: link.color }}>
-                    Link {link.num}: {link.title}
-                  </h5>
+                  <div className="flex items-center gap-2">
+                    <h5 className="font-semibold text-sm" style={{ color: link.color }}>
+                      Link {link.num}: {link.title}
+                    </h5>
+                    <SpeakerButton text={`Link ${link.num}: ${link.title}. ${link.desc}`} size="xs" />
+                  </div>
                   <p className="text-sm text-foreground/70 mt-1">{link.desc}</p>
                 </div>
               )

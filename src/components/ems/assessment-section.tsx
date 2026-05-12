@@ -22,6 +22,7 @@ import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
 import { RoleplaySection } from '@/components/ems/roleplay-section'
 import { EmergencySimulation } from '@/components/ems/emergency-simulation'
+import { SpeakerButton } from '@/components/ems/tts-button'
 
 // ==================== CATEGORY ICONS MAP ====================
 const categoryIcons: Record<string, { icon: React.ReactNode; color: string; bg: string }> = {
@@ -437,7 +438,10 @@ export function QuizEngine() {
               Question {currentIndex + 1} of {quizQuestions.length}
             </span>
           </div>
-          <h3 className="font-semibold text-sm md:text-base mb-4 break-words">{current.question}</h3>
+          <div className="flex items-start gap-2 mb-4">
+            <h3 className="font-semibold text-sm md:text-base break-words flex-1">{current.question}</h3>
+            <SpeakerButton text={`${current.question} ${current.options.map((o, i) => `${String.fromCharCode(65 + i)}: ${o}`).join(', ')}`} size="sm" />
+          </div>
 
           {/* Options */}
           <div className="space-y-2">
@@ -698,7 +702,10 @@ export function SimulationEngine() {
       {currentStep && (
         <Card>
           <CardContent className="p-5">
-            <p className="text-sm leading-relaxed mb-4">{currentStep.text}</p>
+            <div className="flex items-start gap-2 mb-4">
+              <p className="text-sm leading-relaxed flex-1">{currentStep.text}</p>
+              <SpeakerButton text={currentStep.text} size="sm" />
+            </div>
 
             {!showFeedback ? (
               <div className="space-y-2">
@@ -921,9 +928,10 @@ export function PreAssessmentPanel() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground font-mono">{step.id}.</span>
-                    <p className={cn('text-sm break-words', isChecked && 'line-through text-muted-foreground')}>
+                    <p className={cn('text-sm break-words flex-1', isChecked && 'line-through text-muted-foreground')}>
                       {step.description}
                     </p>
+                    <SpeakerButton text={step.description} size="xs" />
                     {step.isCritical && (
                       <Badge className="bg-ems-red text-[10px] px-1.5 py-0">CRITICAL</Badge>
                     )}

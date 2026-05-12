@@ -3,7 +3,7 @@
 import React from 'react'
 import { useAppStore, type Section, getLevelFromXp } from '@/store/app-store'
 import { useTranslation } from '@/hooks/use-translation'
-import { BilingualTooltip } from '@/components/ems/shared-components'
+// BilingualTooltip removed per user request
 import { Menu, Shield, Search, Zap, Flame, Play, ChevronRight, Globe } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -98,9 +98,7 @@ export function Header() {
         {/* Title & breadcrumbs */}
         <div className="flex-1 min-w-0">
           <h1 className="text-sm md:text-base font-semibold text-foreground truncate">
-            <BilingualTooltip translationKey={activeSubSection && subTitleKeys[activeSubSection] ? subTitleKeys[activeSubSection] : sectionTitleKeys[activeSection]}>
-              {title}
-            </BilingualTooltip>
+            {title}
           </h1>
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground overflow-hidden">
@@ -129,10 +127,8 @@ export function Header() {
           aria-label={`${t('lang.switch')}: ${language === 'en' ? tBoth('lang.fil').fil : tBoth('lang.en').en}`}
         >
           <Globe className="w-3.5 h-3.5" />
-          <BilingualTooltip translationKey={language === 'en' ? 'lang.en' : 'lang.fil'}>
-            <span className="hidden sm:inline">{language === 'en' ? 'EN' : 'FIL'}</span>
-            <span className="sm:hidden">{language === 'en' ? 'EN' : 'FL'}</span>
-          </BilingualTooltip>
+          <span className="hidden sm:inline">{language === 'en' ? 'EN' : 'FIL'}</span>
+          <span className="sm:hidden">{language === 'en' ? 'EN' : 'FL'}</span>
         </button>
 
         {/* Search button */}

@@ -175,7 +175,7 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   'settings.highContrast': { en: 'High Contrast Mode', fil: 'Mode ng Mataas na Kaibahan' },
   'settings.increasesContrast': { en: 'Increases text and border contrast', fil: 'Pinataas ang kaibahan ng teksto at border' },
   'settings.textToSpeech': { en: 'Text-to-Speech', fil: 'Teksto-pagting-Pananalita' },
-  'settings.readAloud': { en: 'Read key content aloud using Web Speech API', fil: 'Basahin ang mahalagang nilalaman nang malakas gamit ang Web Speech API' },
+  'settings.readAloud': { en: 'Read content aloud using AI-powered speech synthesis', fil: 'Basahin ang nilalaman nang malakas gamit ang AI speech synthesis' },
   'settings.reducedMotion': { en: 'Reduced Motion', fil: 'Pinababang Kilos' },
   'settings.minimizeAnimations': { en: 'Minimize animations and transitions', fil: 'Bawasan ang mga animasyon at transisyon' },
   'settings.about': { en: 'About', fil: 'Tungkol sa' },

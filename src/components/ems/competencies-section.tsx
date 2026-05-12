@@ -18,6 +18,7 @@ import {
   X
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { SpeakerButton } from '@/components/ems/tts-button'
 
 // ==================== ANIMATION VARIANTS ====================
 
@@ -474,9 +475,12 @@ function ReviewerNotesTab({
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-4 pt-2">
       <Card className="overflow-hidden border-l-4" style={{ borderLeftColor: module.color }}>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm flex items-center gap-2">
-            <BookOpen className="w-4 h-4" style={{ color: module.color }} />
-            Reviewer Notes
+          <CardTitle className="text-sm flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4" style={{ color: module.color }} />
+              Reviewer Notes
+            </div>
+            <SpeakerButton text={module.reviewerNotes} size="sm" />
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -510,7 +514,7 @@ function ProceduresTab({
             className="w-full text-left p-4 flex items-center justify-between gap-2"
             onClick={() => setExpandedIdx(expandedIdx === idx ? null : idx)}
           >
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <div
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
                 style={{ backgroundColor: module.color }}
@@ -518,6 +522,7 @@ function ProceduresTab({
                 {idx + 1}
               </div>
               <span className="font-semibold text-sm text-foreground break-words">{proc.title}</span>
+              <SpeakerButton text={proc.title + '. ' + proc.steps.join('. ')} size="xs" />
             </div>
             {expandedIdx === idx ? (
               <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" />
@@ -619,6 +624,10 @@ function KeyPointsTab({
 }) {
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-2 pt-2">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium text-muted-foreground">Key Points</span>
+        <SpeakerButton text={module.keyPoints.join('. ')} size="sm" />
+      </div>
       {module.keyPoints.map((point, idx) => (
         <motion.div
           key={idx}
@@ -682,7 +691,10 @@ function AssessorQuestionsTab({
                   Q{idx + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-foreground break-words">{question}</p>
+                  <div className="flex items-start gap-2">
+                    <p className="font-medium text-sm text-foreground break-words flex-1">{question}</p>
+                    <SpeakerButton text={question} size="xs" />
+                  </div>
                   <AnimatePresence>
                     {revealedIdx.has(idx) && (
                       <motion.p
@@ -723,6 +735,10 @@ function MemorizationTipsTab({
 }) {
   return (
     <motion.div variants={fadeInScale} initial="hidden" animate="visible" className="space-y-3 pt-2">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium text-muted-foreground">Memorization Tips</span>
+        <SpeakerButton text={module.memorizationTips.join('. ')} size="sm" />
+      </div>
       {module.memorizationTips.map((tip, idx) => (
         <motion.div
           key={idx}
@@ -834,7 +850,8 @@ function FlashcardsTab({
               left: 0,
             }}
           >
-            <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center min-h-[200px]">
+            <CardContent className="p-6 sm:p-8 flex flex-col items-center justify-center min-h-[200px] relative">
+              <SpeakerButton text={module.flashcards[currentCard]?.front || ''} size="xs" className="absolute top-2 right-2" />
               <div
                 className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
                 style={{ backgroundColor: `${module.color}15` }}
@@ -1024,7 +1041,10 @@ function MiniQuizTab({
       {/* Question */}
       <Card className="overflow-hidden">
         <CardContent className="p-4 sm:p-6 space-y-4">
-          <h4 className="font-semibold text-foreground break-words">{currentQ.question}</h4>
+          <div className="flex items-start gap-2">
+            <h4 className="font-semibold text-foreground break-words flex-1 min-w-0">{currentQ.question}</h4>
+            <SpeakerButton text={currentQ.question} size="xs" />
+          </div>
 
           {/* Options */}
           <div className="space-y-2">

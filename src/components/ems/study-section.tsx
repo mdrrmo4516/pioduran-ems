@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
 import { CompetenciesSection } from '@/components/ems/competencies-section'
 import { useTranslation } from '@/hooks/use-translation'
+import { InlineSpeakerButton } from '@/components/ems/tts-button'
 
 // ==================== HELPERS ====================
 
@@ -481,6 +482,7 @@ export function AcronymsPanel() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <InlineSpeakerButton text={`${item.acronym}: ${item.fullTerm}. ${item.definition}`} />
                       <Badge
                         variant="outline"
                         className="text-[10px] capitalize"
@@ -590,6 +592,7 @@ export function AcronymsPanel() {
                   <p className="text-xs text-muted-foreground mt-0.5">{item.definition}</p>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
+                  <InlineSpeakerButton text={`${item.acronym}: ${item.fullTerm}. ${item.definition}`} />
                   <button
                     onClick={() => handleToggleFavorite(item.acronym)}
                     className={cn(
@@ -739,6 +742,7 @@ export function DefinitionsPanel() {
                       <span className="font-semibold text-sm text-foreground">{item.term}</span>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
+                      <InlineSpeakerButton text={`${item.term}. ${item.definition}`} />
                       <Badge
                         variant="outline"
                         className="text-[10px] capitalize"
@@ -759,7 +763,7 @@ export function DefinitionsPanel() {
                       <p className="text-xs text-muted-foreground mt-2 italic">
                         <strong>Example:</strong> {item.example}
                       </p>
-                      <div className="mt-2">
+                      <div className="mt-2 flex items-center gap-2">
                         <button
                           onClick={(e) => {
                             e.stopPropagation()
@@ -805,6 +809,7 @@ export function DefinitionsPanel() {
                         <CatIcon className="w-3 h-3" style={{ color: catColor }} />
                       </div>
                       <h4 className="font-semibold text-sm text-foreground">{item.term}</h4>
+                      <InlineSpeakerButton text={`${item.term}. ${item.definition}`} />
                       <Badge
                         variant="outline"
                         className="text-[10px] capitalize"
@@ -958,6 +963,7 @@ export function DrugReferencePanel() {
                         <div>
                           <h4 className="font-semibold text-sm">{drug.genericName}</h4>
                           <div className="flex items-center gap-2 mt-0.5">
+                            <InlineSpeakerButton text={`${drug.genericName}. ${drug.drugClass}. Indications: ${drug.indications.join(', ')}`} />
                             <Badge variant="outline" className="text-[10px]">{drug.drugClass}</Badge>
                             <Badge variant="outline" className={cn('text-[10px]', scopeColor)}>
                               {drug.scope}
@@ -1027,6 +1033,7 @@ export function DrugReferencePanel() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
+                      <InlineSpeakerButton text={`${drug.genericName}. ${drug.drugClass}. Indications: ${drug.indications.join(', ')}`} />
                       <Badge variant="outline" className={cn('text-[10px]', scopeColor)}>
                         {drug.scope}
                       </Badge>

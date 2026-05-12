@@ -51,6 +51,8 @@ export interface AppSettings {
   accentColor: 'navy' | 'teal' | 'red'
   highContrast: boolean
   textToSpeech: boolean
+  ttsVoice: string
+  ttsSpeed: number
   reducedMotion: boolean
   // UX improvement fields
   learningMode: 'learning' | 'quickReview'
@@ -130,6 +132,8 @@ const defaultSettings: AppSettings = {
   accentColor: 'navy',
   highContrast: false,
   textToSpeech: false,
+  ttsVoice: 'jam',
+  ttsSpeed: 1.0,
   reducedMotion: false,
   learningMode: 'learning',
   dailyGoalMinutes: 15,
@@ -589,6 +593,8 @@ if (typeof window !== 'undefined') {
     learningMode: storedSettings.learningMode || 'learning',
     dailyGoalMinutes: storedSettings.dailyGoalMinutes || 15,
     language: storedSettings.language || 'en',
+    ttsVoice: storedSettings.ttsVoice || 'jam',
+    ttsSpeed: storedSettings.ttsSpeed ?? 1.0,
   }
 
   useAppStore.setState({
