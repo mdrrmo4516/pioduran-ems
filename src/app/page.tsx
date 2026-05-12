@@ -12,6 +12,7 @@ import { SettingsSection } from '@/components/ems/settings-section'
 import { GlobalSearch, OnboardingWalkthrough } from '@/components/ems/shared-components'
 import { StartDialog } from '@/components/ems/start-dialog'
 import { OfflineIndicator } from '@/components/ems/offline-indicator'
+import { FloatingChatButton } from '@/components/ems/ai-assistant'
 import { BookOpen, BookText, Heart, ClipboardCheck, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/hooks/use-translation'
@@ -121,6 +122,7 @@ export default function HomePage() {
       <GlobalSearch />
       <StartDialog />
       <OfflineIndicator />
+      <FloatingChatButton />
     </div>
   )
 }

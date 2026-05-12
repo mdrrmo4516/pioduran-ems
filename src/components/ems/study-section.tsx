@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
 import { CompetenciesSection } from '@/components/ems/competencies-section'
+import { AIAssistantSection } from '@/components/ems/ai-assistant'
 import { useTranslation } from '@/hooks/use-translation'
 import { InlineSpeakerButton } from '@/components/ems/tts-button'
 
@@ -1132,6 +1133,7 @@ export function StudySection() {
           <TabsTrigger value="acronyms" className="text-xs sm:text-sm flex-shrink-0">{t('sub.acronyms')}</TabsTrigger>
           <TabsTrigger value="definitions" className="text-xs sm:text-sm flex-shrink-0">{t('sub.definitions')}</TabsTrigger>
           <TabsTrigger value="drugs" className="text-xs sm:text-sm flex-shrink-0">{t('sub.drugs')}</TabsTrigger>
+          <TabsTrigger value="ai-assistant" className="text-xs sm:text-sm flex-shrink-0 gap-1">✨ {t('sub.ai-assistant')}</TabsTrigger>
         </TabsList>
         <TabsContent value="competencies">
           <CompetenciesSection />
@@ -1144,6 +1146,9 @@ export function StudySection() {
         </TabsContent>
         <TabsContent value="drugs">
           <DrugReferencePanel />
+        </TabsContent>
+        <TabsContent value="ai-assistant">
+          <AIAssistantSection />
         </TabsContent>
       </Tabs>
     </div>

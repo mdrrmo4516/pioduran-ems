@@ -11,7 +11,7 @@ import {
   CheckCircle2, HardHat, Activity, Stethoscope, Scale,
   Siren, Users, FileSearch, Link2, LetterText,
   Pill, ScanEye, Brain, Monitor, FlaskConical,
-  Trophy, Wrench, MessageSquare
+  Trophy, Wrench, MessageSquare, Sparkles
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -47,6 +47,7 @@ const navItems: NavItem[] = [
       { id: 'acronyms', labelKey: 'sub.acronyms', miniIcon: <LetterText className="w-3 h-3" /> },
       { id: 'definitions', labelKey: 'sub.definitions', miniIcon: <ScanEye className="w-3 h-3" /> },
       { id: 'drugs', labelKey: 'sub.drugs', miniIcon: <Pill className="w-3 h-3" /> },
+      { id: 'ai-assistant', labelKey: 'sub.ai-assistant', miniIcon: <Sparkles className="w-3 h-3" /> },
     ],
   },
   {

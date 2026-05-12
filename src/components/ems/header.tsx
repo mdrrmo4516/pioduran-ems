@@ -30,6 +30,7 @@ const subTitleKeys: Record<string, string> = {
   acronyms: 'sub.acronyms',
   definitions: 'sub.definitions',
   drugs: 'sub.drugs',
+  'ai-assistant': 'sub.ai-assistant',
   diagrams: 'sub.diagrams',
   equipment: 'sub.equipment',
   infographics: 'sub.infographics',

@@ -22,6 +22,7 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   'sub.acronyms': { en: 'Acronyms', fil: 'Mga Akronim' },
   'sub.definitions': { en: 'Definition of Terms', fil: 'Kahulugan ng Mga Termino' },
   'sub.drugs': { en: 'Drug Reference', fil: 'Sanggunian ng Gamot' },
+  'sub.ai-assistant': { en: 'AI Study Assistant', fil: 'AI na Katulong sa Pag-aaral' },
   'sub.diagrams': { en: 'Interactive SVG Diagrams', fil: 'Interaktibong SVG Diagram' },
   'sub.equipment': { en: 'Equipment Gallery', fil: 'Galeriya ng Kagamitan' },
   'sub.infographics': { en: 'Infographic Gallery', fil: 'Galeriya ng Impormasyon' },
@@ -324,6 +325,18 @@ export const translations: Record<TranslationKey, { en: string; fil: string }> =
   'comp.correct': { en: '✓ Correct!', fil: '✓ Tama!' },
   'comp.incorrect': { en: '✗ Incorrect', fil: '✗ Mali' },
   'comp.flashcardInstruction': { en: 'Tap the card to flip it and see the answer. Navigate between cards using the buttons.', fil: 'Pindutin ang kard upang baliktad at makita ang sagot. Mag-navigate sa mga kard gamit ang mga button.' },
+
+  // ─── AI Assistant ────────────────────────────────────────
+  'ai.title': { en: 'AI Study Assistant', fil: 'AI na Katulong sa Pag-aaral' },
+  'ai.subtitle': { en: 'Your EMS NCII AI mentor — ask anything!', fil: 'Ang iyong EMS NCII AI mentor — magtanong ng anuman!' },
+  'ai.welcome': { en: 'Hello! I\'m your EMS Mentor AI. Ask me anything about EMS NCII topics!', fil: 'Kamusta! Ako ang iyong EMS Mentor AI. Magtanong ng anuman tungkol sa EMS NCII!' },
+  'ai.placeholder': { en: 'Ask about EMS... (Enter to send)', fil: 'Magtanong tungkol sa EMS... (Enter para ipadala)' },
+  'ai.thinking': { en: 'Thinking...', fil: 'Nag-iisip...' },
+  'ai.clear': { en: 'Clear Chat', fil: 'Burahin ang Chat' },
+  'ai.disclaimer': { en: 'This AI assists with studying. Always verify answers against your modules.', fil: 'Ang AI na ito ay tumutulong sa pag-aaral. Palaging suriin ang mga sagot sa iyong modules.' },
+  'ai.suggestedQuestions': { en: 'Suggested questions', fil: 'Mga mungkahing tanong' },
+  'ai.openAssistant': { en: 'Open AI Assistant', fil: 'Buksan ang AI Assistant' },
+  'ai.newChat': { en: 'New Chat', fil: 'Bagong Chat' },
 
   // ─── Offline / PWA ────────────────────────────────────────────
   'offline.message': { en: 'You are offline. Continue learning with cached materials.', fil: 'Ikaw ay offline. Magpatuloy sa pag-aaral gamit ang cached na nilalaman.' },

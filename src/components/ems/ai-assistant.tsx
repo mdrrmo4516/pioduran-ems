@@ -1,0 +1,600 @@
+'use client'
+
+import React, { useState, useRef, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useAppStore } from '@/store/app-store'
+import { useTranslation } from '@/hooks/use-translation'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import {
+  Bot, Send, Sparkles, Trash2, MessageCircle, X,
+  Heart, Activity, Stethoscope, Scale, Siren, Link2,
+  BookOpen, Lightbulb, RotateCcw, ChevronDown, Loader2,
+  Brain, Zap, Copy, Check
+} from 'lucide-react'
+
+// ==================== Types ====================
+interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: number
+}
+
+interface SuggestedPrompt {
+  id: string
+  icon: React.ReactNode
+  text: string
+  textFil: string
+  category: string
+}
+
+// ==================== Suggested Prompts ====================
+const suggestedPrompts: SuggestedPrompt[] = [
+  {
+    id: 'cpr-steps',
+    icon: <Heart className="w-3.5 h-3.5" />,
+    text: 'What are the steps of high-quality CPR?',
+    textFil: 'Ano ang mga hakbang ng high-quality CPR?',
+    category: 'BLS',
+  },
+  {
+    id: 'primary-survey',
+    icon: <Stethoscope className="w-3.5 h-3.5" />,
+    text: 'Explain the primary survey (ABCDE approach)',
+    textFil: 'Ipalwanag ang primary survey (ABCDE approach)',
+    category: 'Assessment',
+  },
+  {
+    id: 'chain-of-survival',
+    icon: <Link2 className="w-3.5 h-3.5" />,
+    text: 'What is the AHA 2025 Chain of Survival?',
+    textFil: 'Ano ang AHA 2025 Chain of Survival?',
+    category: 'BLS',
+  },
+  {
+    id: 'airway-management',
+    icon: <Activity className="w-3.5 h-3.5" />,
+    text: 'How do I manage a patient\'s airway?',
+    textFil: 'Paano mamahalan ang airway ng pasyente?',
+    category: 'Airway',
+  },
+  {
+    id: 'legal-ems',
+    icon: <Scale className="w-3.5 h-3.5" />,
+    text: 'What are the legal aspects of EMS in the Philippines?',
+    textFil: 'Ano ang mga legal na aspeto ng EMS sa Pilipinas?',
+    category: 'Legal',
+  },
+  {
+    id: 'trauma-assessment',
+    icon: <Siren className="w-3.5 h-3.5" />,
+    text: 'How do I perform a trauma assessment?',
+    textFil: 'Paano magsagawa ng trauma assessment?',
+    category: 'Trauma',
+  },
+  {
+    id: 'study-tips',
+    icon: <Lightbulb className="w-3.5 h-3.5" />,
+    text: 'Give me study tips for the EMS NCII exam',
+    textFil: 'Bigyan mo ako ng study tips para sa EMS NCII exam',
+    category: 'Study',
+  },
+  {
+    id: 'tesda-competencies',
+    icon: <BookOpen className="w-3.5 h-3.5" />,
+    text: 'What are the TESDA EMS NCII core competencies?',
+    textFil: 'Ano ang mga core competency ng TESDA EMS NCII?',
+    category: 'TESDA',
+  },
+]
+
+// ==================== Markdown-like Renderer ====================
+function renderMessageContent(content: string) {
+  // Simple markdown-ish rendering: bold, bullet points, numbered lists
+  const lines = content.split('\n')
+  const elements: React.ReactNode[] = []
+
+  lines.forEach((line, i) => {
+    const key = `line-${i}`
+
+    // Bold text: **text**
+    const renderBold = (text: string) => {
+      const parts = text.split(/(\*\*[^*]+\*\*)/g)
+      return parts.map((part, j) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return <strong key={j} className="font-semibold text-foreground">{part.slice(2, -2)}</strong>
+        }
+        return part
+      })
+    }
+
+    if (line.trim() === '') {
+      elements.push(<div key={key} className="h-2" />)
+    } else if (line.trim().startsWith('• ') || line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
+      const text = line.trim().replace(/^[•\-*]\s*/, '')
+      elements.push(
+        <div key={key} className="flex gap-2 ml-1">
+          <span className="text-ems-teal mt-0.5 flex-shrink-0">•</span>
+          <span className="flex-1">{renderBold(text)}</span>
+        </div>
+      )
+    } else if (/^\d+\.\s/.test(line.trim())) {
+      const match = line.trim().match(/^(\d+)\.\s*(.*)/)
+      if (match) {
+        elements.push(
+          <div key={key} className="flex gap-2 ml-1">
+            <span className="text-primary font-semibold min-w-[20px] flex-shrink-0">{match[1]}.</span>
+            <span className="flex-1">{renderBold(match[2])}</span>
+          </div>
+        )
+      }
+    } else if (line.trim().startsWith('# ')) {
+      elements.push(<h3 key={key} className="font-bold text-base mt-1">{renderBold(line.trim().slice(2))}</h3>)
+    } else if (line.trim().startsWith('## ')) {
+      elements.push(<h4 key={key} className="font-bold text-sm mt-1">{renderBold(line.trim().slice(3))}</h4>)
+    } else {
+      elements.push(<p key={key} className="leading-relaxed">{renderBold(line)}</p>)
+    }
+  })
+
+  return <div className="space-y-0.5">{elements}</div>
+}
+
+// ==================== Main Component ====================
+export function AIAssistantSection() {
+  const { settings, addXp } = useAppStore()
+  const { t, language } = useTranslation()
+  const isFil = language === 'fil'
+
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [input, setInput] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [showSuggestions, setShowSuggestions] = useState(true)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const sessionIdRef = useRef(Date.now().toString())
+
+  // Auto-scroll to bottom
+  const scrollToBottom = useCallback(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [])
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [messages, isLoading, scrollToBottom])
+
+  // Focus input on mount
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.focus()
+    }
+  }, [])
+
+  // Send message
+  const sendMessage = useCallback(async (messageText: string) => {
+    if (!messageText.trim() || isLoading) return
+
+    const userMessage: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: messageText.trim(),
+      timestamp: Date.now(),
+    }
+
+    setMessages(prev => [...prev, userMessage])
+    setInput('')
+    setShowSuggestions(false)
+    setIsLoading(true)
+
+    try {
+      // Build conversation history for context
+      const chatHistory = [...messages, userMessage].map(msg => ({
+        role: msg.role,
+        content: msg.content,
+      }))
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: chatHistory,
+          sessionId: sessionIdRef.current,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to get response')
+      }
+
+      const assistantMessage: ChatMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: data.response,
+        timestamp: Date.now(),
+      }
+
+      setMessages(prev => [...prev, assistantMessage])
+
+      // Award XP for using AI study assistant
+      addXp(5)
+    } catch (error) {
+      console.error('Chat error:', error)
+      const errorMessage: ChatMessage = {
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: isFil
+          ? 'Pasensya na, may nangyaring error. Subukan muli sa ibang pagkakataon. 🔄'
+          : 'Sorry, I encountered an error. Please try again. 🔄',
+        timestamp: Date.now(),
+      }
+      setMessages(prev => [...prev, errorMessage])
+    } finally {
+      setIsLoading(false)
+      inputRef.current?.focus()
+    }
+  }, [messages, isLoading, addXp, isFil])
+
+  // Clear conversation
+  const clearConversation = useCallback(() => {
+    setMessages([])
+    setShowSuggestions(true)
+    sessionIdRef.current = Date.now().toString()
+  }, [])
+
+  // Copy message to clipboard
+  const copyToClipboard = useCallback(async (text: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedId(id)
+      setTimeout(() => setCopiedId(null), 2000)
+    } catch {
+      // Fallback
+    }
+  }, [])
+
+  // Handle key press
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage(input)
+    }
+  }
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-10rem)] md:h-[calc(100vh-8rem)] max-h-[800px]">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center shadow-lg shadow-ems-teal/20">
+            <Brain className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-foreground">
+              {t('ai.title')}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {t('ai.subtitle')}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {messages.length > 0 && (
+            <Badge variant="outline" className="text-[10px] gap-1">
+              <MessageCircle className="w-3 h-3" />
+              {messages.length}
+            </Badge>
+          )}
+          <Badge variant="outline" className="text-[10px] gap-1 bg-ems-teal/10 text-ems-teal border-ems-teal/20">
+            <Zap className="w-3 h-3" />
+            +5 XP
+          </Badge>
+          {messages.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearConversation}
+              className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              {t('common.clear')}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Chat Area */}
+      <Card className="flex-1 flex flex-col overflow-hidden border-border/60 shadow-sm">
+        <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+          <div className="space-y-4">
+            {/* Welcome message when no conversation */}
+            {messages.length === 0 && showSuggestions && (
+              <div className="space-y-4">
+                {/* AI Welcome */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex gap-3"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Bot className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="flex-1 bg-muted/50 rounded-xl rounded-tl-sm p-4 max-w-[85%]">
+                    <p className="text-sm leading-relaxed">
+                      {isFil
+                        ? 'Kamusta! 👋 Ako ang iyong EMS Mentor AI. Handa kitang tulungan sa pag-aaral para sa TESDA EMS NCII certification. Magtanong ka lang tungkol sa anumang paksa sa EMS — mula sa CPR hanggang sa patient assessment, legal na aspeto, at higit pa!'
+                        : 'Hello! 👋 I\'m your EMS Mentor AI. I\'m here to help you study for the TESDA EMS NCII certification. Ask me anything about EMS topics — from CPR to patient assessment, legal aspects, and more!'}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {isFil
+                        ? '💡 Pumili ng tanong sa ibaba o mag-type ng sarili mong tanong.'
+                        : '💡 Pick a question below or type your own question.'}
+                    </p>
+                  </div>
+                </motion.div>
+
+                {/* Suggested Prompts Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 ml-11">
+                  {suggestedPrompts.map((prompt, i) => (
+                    <motion.button
+                      key={prompt.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.05 * i }}
+                      onClick={() => sendMessage(isFil ? prompt.textFil : prompt.text)}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border/60 bg-card hover:bg-muted/50 hover:border-ems-teal/30 transition-all text-left group"
+                    >
+                      <span className="text-ems-teal group-hover:scale-110 transition-transform">
+                        {prompt.icon}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs leading-snug text-foreground/90 line-clamp-2">
+                          {isFil ? prompt.textFil : prompt.text}
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 flex-shrink-0">
+                        {prompt.category}
+                      </Badge>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Chat Messages */}
+            <AnimatePresence mode="popLayout">
+              {messages.map((msg) => (
+                <motion.div
+                  key={msg.id}
+                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className={cn(
+                    'flex gap-3',
+                    msg.role === 'user' ? 'flex-row-reverse' : ''
+                  )}
+                >
+                  {/* Avatar */}
+                  {msg.role === 'assistant' ? (
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Bot className="w-4 h-4 text-white" />
+                    </div>
+                  ) : (
+                    <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-xs font-bold text-primary-foreground">You</span>
+                    </div>
+                  )}
+
+                  {/* Message Bubble */}
+                  <div
+                    className={cn(
+                      'relative group max-w-[85%] rounded-xl p-3 text-sm',
+                      msg.role === 'user'
+                        ? 'bg-primary text-primary-foreground rounded-tr-sm'
+                        : 'bg-muted/50 text-foreground rounded-tl-sm'
+                    )}
+                  >
+                    <div className={cn(
+                      msg.role === 'user' ? 'text-primary-foreground/90' : ''
+                    )}>
+                      {renderMessageContent(msg.content)}
+                    </div>
+
+                    {/* Copy button for assistant messages */}
+                    {msg.role === 'assistant' && (
+                      <button
+                        onClick={() => copyToClipboard(msg.content, msg.id)}
+                        className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-muted"
+                        title="Copy"
+                      >
+                        {copiedId === msg.id ? (
+                          <Check className="w-3 h-3 text-ems-teal" />
+                        ) : (
+                          <Copy className="w-3 h-3 text-muted-foreground" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+
+            {/* Loading Indicator */}
+            {isLoading && (
+              <motion.div
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex gap-3"
+              >
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center flex-shrink-0">
+                  <Bot className="w-4 h-4 text-white" />
+                </div>
+                <div className="bg-muted/50 rounded-xl rounded-tl-sm px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 text-ems-teal animate-spin" />
+                    <span className="text-xs text-muted-foreground">
+                      {isFil ? 'Nag-iisip...' : 'Thinking...'}
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </ScrollArea>
+
+        {/* Input Area */}
+        <div className="p-3 border-t border-border/60 bg-card/80">
+          {/* Quick re-suggest button when conversation exists */}
+          {messages.length > 0 && (
+            <div className="mb-2">
+              <button
+                onClick={() => setShowSuggestions(!showSuggestions)}
+                className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-ems-teal transition-colors"
+              >
+                <Sparkles className="w-3 h-3" />
+                {isFil ? 'Mga mungkahing tanong' : 'Suggested questions'}
+                <ChevronDown className={cn(
+                  'w-3 h-3 transition-transform',
+                  showSuggestions && 'rotate-180'
+                )} />
+              </button>
+              <AnimatePresence>
+                {showSuggestions && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {suggestedPrompts.slice(0, 4).map((prompt) => (
+                        <button
+                          key={prompt.id}
+                          onClick={() => sendMessage(isFil ? prompt.textFil : prompt.text)}
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg border border-border/50 bg-background hover:bg-muted/50 hover:border-ems-teal/30 transition-all text-[10px]"
+                        >
+                          <span className="text-ems-teal">{prompt.icon}</span>
+                          <span className="max-w-[140px] truncate">
+                            {isFil ? prompt.textFil : prompt.text}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
+          <div className="flex items-end gap-2">
+            <div className="flex-1 relative">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={isFil
+                  ? 'Magtanong tungkol sa EMS... (Enter para ipadala)'
+                  : 'Ask about EMS... (Enter to send)'}
+                className="w-full resize-none rounded-xl border border-border/60 bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ems-teal/30 focus:border-ems-teal/50 placeholder:text-muted-foreground/50 min-h-[42px] max-h-[120px]"
+                rows={1}
+                disabled={isLoading}
+              />
+            </div>
+            <Button
+              onClick={() => sendMessage(input)}
+              disabled={!input.trim() || isLoading}
+              size="sm"
+              className="h-[42px] px-4 rounded-xl bg-ems-teal hover:bg-ems-teal/90 text-white gap-1.5"
+            >
+              {isLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
+          <p className="text-[10px] text-muted-foreground/50 mt-1.5 text-center">
+            {isFil
+              ? 'Ang AI na ito ay tumutulong sa pag-aaral. Palaging suriin ang mga sagot sa iyong modules.'
+              : 'This AI assists with studying. Always verify answers against your modules.'}
+          </p>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+// ==================== Floating Chat Button ====================
+export function FloatingChatButton() {
+  const { setActiveSection, setActiveSubSection } = useAppStore()
+  const [isOpen, setIsOpen] = useState(false)
+
+  const handleOpen = () => {
+    setActiveSection('study')
+    setActiveSubSection('ai-assistant')
+    setIsOpen(false)
+  }
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: 10, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 10, scale: 0.9 }}
+          className="fixed bottom-20 md:bottom-6 right-4 z-50 bg-card border border-border rounded-xl shadow-xl p-4 w-72"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ems-teal to-ems-teal/70 flex items-center justify-center">
+                <Brain className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold">EMS Mentor AI</p>
+                <p className="text-[10px] text-muted-foreground">Study Assistant</p>
+              </div>
+            </div>
+            <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-muted">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Ask me anything about EMS NCII — CPR, patient assessment, protocols, and more!
+          </p>
+          <Button
+            onClick={handleOpen}
+            className="w-full bg-ems-teal hover:bg-ems-teal/90 text-white gap-2"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Open AI Assistant
+          </Button>
+        </motion.div>
+      )}
+
+      <motion.button
+        onClick={() => setIsOpen(!isOpen)}
+        className="fixed bottom-20 md:bottom-6 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-ems-teal to-ems-teal/80 text-white shadow-lg shadow-ems-teal/30 flex items-center justify-center hover:scale-110 transition-transform"
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
+        aria-label="AI Study Assistant"
+      >
+        {isOpen ? (
+          <X className="w-5 h-5" />
+        ) : (
+          <Brain className="w-5 h-5" />
+        )}
+      </motion.button>
+    </AnimatePresence>
+  )
+}
