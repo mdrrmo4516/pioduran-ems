@@ -40,14 +40,23 @@ export function SpeakerButton({
   }
 
   return (
-    <button
+    <span
+      role="button"
+      tabIndex={0}
       onClick={(e) => {
         e.stopPropagation()
         e.preventDefault()
         toggle(text)
       }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.stopPropagation()
+          e.preventDefault()
+          toggle(text)
+        }
+      }}
       className={cn(
-        'rounded-md transition-all flex items-center justify-center flex-shrink-0',
+        'rounded-md transition-all flex items-center justify-center flex-shrink-0 cursor-pointer',
         sizeClasses[size],
         isThisPlaying
           ? 'bg-ems-teal/20 text-ems-teal hover:bg-ems-teal/30'
@@ -66,7 +75,7 @@ export function SpeakerButton({
       ) : (
         <Volume2 className={iconSize[size]} />
       )}
-    </button>
+    </span>
   )
 }
 
