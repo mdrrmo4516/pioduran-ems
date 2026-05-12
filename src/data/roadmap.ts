@@ -8,6 +8,22 @@ export interface RoadmapTopic {
   shortDescription: string;
   content: string;
   keyPoints: string[];
+  category: 'foundation' | 'orientation' | 'core' | 'legal' | 'operations' | 'coordination' | 'clinical' | 'critical';
+  categoryColor: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  estimatedMinutes: number;
+  xpReward: number;
+  outcomes: string[];
+  whatYoullLearn: string[];
+  quickNotes: {
+    keyTerms: string[];
+    protocols: string[];
+    commonMistakes: string[];
+    mnemonics: string[];
+    summary: string;
+  };
+  sections: { id: string; title: string; type: 'overview' | 'lesson' | 'practice' | 'summary' | 'quiz' }[];
+  isCritical: boolean;
 }
 
 export const roadmapTopics: RoadmapTopic[] = [
@@ -39,6 +55,47 @@ Finally, OSH extends to your psychological well-being. EMS responders in the Phi
       "CISM (Critical Incident Stress Management) is essential for psychological well-being",
       "Proper donning and doffing of PPE prevents self-contamination and disease transmission",
     ],
+    category: 'foundation',
+    categoryColor: '#2EC4B6',
+    difficulty: 'beginner',
+    estimatedMinutes: 8,
+    xpReward: 20,
+    outcomes: [
+      "Identify OSH hazards in EMS",
+      "Apply BSI precautions correctly",
+      "Understand RA 11058 provisions",
+      "Recognize psychological hazards",
+    ],
+    whatYoullLearn: [
+      "🧤 PPE & BSI Basics",
+      "⚠️ Hazard Recognition",
+      "🚑 EMS Exposure Risks",
+      "📋 Reporting Procedures",
+      "🧠 Stress & CISM",
+    ],
+    quickNotes: {
+      keyTerms: ["BSI", "Standard Precautions", "N95", "CISM", "RA 11058"],
+      protocols: [
+        "BSI before patient contact",
+        "TB → N95 respirator",
+        "Hep B vaccination required",
+      ],
+      commonMistakes: [
+        "Forgetting BSI first",
+        "Using surgical mask instead of N95 for TB",
+        "Not reporting exposures",
+      ],
+      mnemonics: ["BSI = Body Substance Isolation (always first)"],
+      summary: "OSH protects EMS providers. BSI is first action. RA 11058 mandates safe workplaces. Standard Precautions apply to ALL patients. CISM for psychological well-being.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'OSH Fundamentals', type: 'lesson' },
+      { id: 'ppe', title: 'PPE & BSI', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: false,
   },
   {
     id: "life-on-the-line",
@@ -68,6 +125,47 @@ Life as an EMS provider in the Philippines is demanding but deeply rewarding. Yo
       "Resource limitations in Philippine EMS require adaptability and critical thinking",
       "EMS providers are the first link in the chain of survival for the community",
     ],
+    category: 'orientation',
+    categoryColor: '#6C757D',
+    difficulty: 'beginner',
+    estimatedMinutes: 7,
+    xpReward: 15,
+    outcomes: [
+      "Describe the Philippine EMS system structure",
+      "Identify TESDA NCII certification requirements",
+      "Understand career pathways in EMS",
+      "Know key EMS laws in the Philippines",
+    ],
+    whatYoullLearn: [
+      "🏥 EMS System Structure",
+      "📜 TESDA NCII Requirements",
+      "🎓 Career Pathways",
+      "⚖️ Key EMS Laws",
+      "🇵🇭 Philippine Context",
+    ],
+    quickNotes: {
+      keyTerms: ["TESDA NCII", "BFP", "NDRRMC", "RA 10971", "AMATS"],
+      protocols: [
+        "NCII required for EMS employment",
+        "ICS for disaster management",
+        "BFP under DILG",
+      ],
+      commonMistakes: [
+        "Confusing EMT levels",
+        "Operating beyond scope of practice",
+        "Not knowing the chain of command",
+      ],
+      mnemonics: ["NCII = National Certificate Level II (entry-level)"],
+      summary: "Philippine EMS involves multiple agencies. TESDA NCII is the entry certification. RA 10971 provides legal framework. Career: First Responder → EMT-B → EMT-I → Paramedic.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'EMS System', type: 'lesson' },
+      { id: 'career', title: 'Career Path', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: false,
   },
   {
     id: "first-aider",
@@ -97,6 +195,50 @@ Fracture management, splinting, and immobilization are essential first aid skill
       "Spinal Motion Restriction (SMR) is critical for motorcycle crash and fall injuries in the Philippines",
       "Always reassess the patient—conditions can change rapidly after initial treatment",
     ],
+    category: 'core',
+    categoryColor: '#1E3A5F',
+    difficulty: 'intermediate',
+    estimatedMinutes: 8,
+    xpReward: 25,
+    outcomes: [
+      "Perform primary survey using ABCDE",
+      "Control bleeding using stepwise approach",
+      "Manage burns and fractures",
+      "Apply splinting techniques correctly",
+    ],
+    whatYoullLearn: [
+      "🫁 ABCDE Primary Survey",
+      "🩸 Bleeding Control Steps",
+      "🔥 Burn Management",
+      "🦴 Fracture & Splinting",
+      "⏱️ Platinum 10 Minutes",
+    ],
+    quickNotes: {
+      keyTerms: ["ABCDE", "SAMPLE", "DCAP-BTLS", "Tourniquet", "Rule of Nines"],
+      protocols: [
+        "ABCDE always in order",
+        "Tourniquet: NOT last resort for life-threatening bleeding",
+        "Burns: cool 10-20 min with water, never ice",
+      ],
+      commonMistakes: [
+        "Applying tourniquet as last resort",
+        "Using ice on burns",
+        "Not checking distal PSM before/after splinting",
+      ],
+      mnemonics: [
+        "ABCDE = Airway, Breathing, Circulation, Disability, Exposure",
+        "SAMPLE = Signs, Allergies, Medications, Past history, Last intake, Events",
+      ],
+      summary: "Primary survey: ABCDE. Bleeding: direct pressure → tourniquet for life-threatening. Burns: cool with water 10-20 min. Fractures: immobilize above & below, check distal PSM.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'First Aid Skills', type: 'lesson' },
+      { id: 'bleeding', title: 'Bleeding Control', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: true,
   },
   {
     id: "rules-law",
@@ -126,6 +268,47 @@ Documentation is your best legal defense. The Patient Care Report (PCR) is a leg
       "Patients have the right to refuse treatment if competent and informed of risks",
       "Scope of practice: never exceed your authorized level—legal consequences apply",
     ],
+    category: 'legal',
+    categoryColor: '#845EC2',
+    difficulty: 'intermediate',
+    estimatedMinutes: 7,
+    xpReward: 20,
+    outcomes: [
+      "Distinguish expressed vs implied consent",
+      "Identify the 4 elements of negligence",
+      "Understand Good Samaritan protections",
+      "Apply proper documentation standards",
+    ],
+    whatYoullLearn: [
+      "✋ Consent Types",
+      "⚖️ Negligence Elements",
+      "🆘 Good Samaritan Law",
+      "📝 Documentation Rules",
+      "🚫 Abandonment Definition",
+    ],
+    quickNotes: {
+      keyTerms: ["Expressed consent", "Implied consent", "Negligence", "Good Samaritan", "Abandonment", "PCR"],
+      protocols: [
+        "Competent patients can refuse",
+        "Document all refusals with witnesses",
+        "PCR: if not documented, not done",
+      ],
+      commonMistakes: [
+        "Treating without consent",
+        "Failing to document refusals",
+        "Leaving without proper turnover",
+      ],
+      mnemonics: ["Duty → Breach → Cause → Damages = Negligence"],
+      summary: "Consent: expressed or implied. Negligence needs 4 elements. Good Samaritan protects good-faith rescuers. Abandonment = leaving without turnover. Document everything.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'Legal Framework', type: 'lesson' },
+      { id: 'consent', title: 'Consent Scenarios', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: false,
   },
   {
     id: "action-plan",
@@ -155,6 +338,50 @@ Communication and coordination are the glue that holds the action plan together.
       "Never enter an unsafe scene—stage and request appropriate resources first",
       "Efficient scene time + rapid transport = improved patient outcomes",
     ],
+    category: 'operations',
+    categoryColor: '#F4A261',
+    difficulty: 'intermediate',
+    estimatedMinutes: 7,
+    xpReward: 20,
+    outcomes: [
+      "Execute the EMS action plan sequence",
+      "Perform proper scene size-up",
+      "Apply START triage method",
+      "Communicate using SBAR format",
+    ],
+    whatYoullLearn: [
+      "📋 Action Plan Steps",
+      "🔍 Scene Size-Up",
+      "🏷️ START Triage",
+      "📡 SBAR Communication",
+      "⏰ Golden Hour Concept",
+    ],
+    quickNotes: {
+      keyTerms: ["Scene size-up", "MOI/NOI", "Golden Hour", "START", "SBAR", "ICS"],
+      protocols: [
+        "Scene safety FIRST",
+        "START: walk → breathe → perfuse → mental",
+        "SBAR: Situation, Background, Assessment, Recommendation",
+      ],
+      commonMistakes: [
+        "Entering unsafe scenes",
+        "Treating before triage in MCI",
+        "Poor communication with hospital",
+      ],
+      mnemonics: [
+        "SBAR = Situation, Background, Assessment, Recommendation",
+        "START = Simple Triage and Rapid Treatment",
+      ],
+      summary: "Action Plan: Dispatch → Size-Up → Assess → Treat → Transport. Scene safety first. START triage for MCI. SBAR for communication. Golden Hour = 60 min to definitive care.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'Action Plan', type: 'lesson' },
+      { id: 'triage', title: 'Triage Practice', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: true,
   },
   {
     id: "amats",
@@ -184,6 +411,47 @@ Communication within the AMATS network follows standardized radio protocols to e
       "Communication format: unit ID → location → patient status → request/notification",
       "In remote areas, AMATS may use cellular, satellite, or relay communication systems",
     ],
+    category: 'coordination',
+    categoryColor: '#A78BFA',
+    difficulty: 'intermediate',
+    estimatedMinutes: 6,
+    xpReward: 15,
+    outcomes: [
+      "Describe AMATS structure and function",
+      "Determine response priorities correctly",
+      "Execute inter-facility transfer protocols",
+      "Use standard radio communication formats",
+    ],
+    whatYoullLearn: [
+      "📡 AMATS Overview",
+      "🚨 Priority Levels",
+      "🏥 Inter-Facility Transfer",
+      "📻 Radio Protocols",
+      "🗺️ Local vs National AMATS",
+    ],
+    quickNotes: {
+      keyTerms: ["AMATS", "Priority 1/2/3", "Inter-facility transfer", "EOC", "911"],
+      protocols: [
+        "P1 = lights & sirens",
+        "Transfer needs physician auth + receiving acceptance",
+        "Unit ID → location → status → request",
+      ],
+      commonMistakes: [
+        "Wrong priority classification",
+        "Transferring without physician authorization",
+        "Poor radio communication",
+      ],
+      mnemonics: ["AMATS = Ambulance Medical Assistance & Transfer System"],
+      summary: "AMATS coordinates EMS dispatch and transfers. 3 priorities: Emergent, Urgent, Non-emergent. Transfers need physician auth. Standard radio protocols apply.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'AMATS System', type: 'lesson' },
+      { id: 'transfer', title: 'Transfer Protocol', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: false,
   },
   {
     id: "assessment-procedure",
@@ -213,6 +481,52 @@ Special assessment considerations apply to pediatric patients, geriatric patient
       "Pediatric Assessment Triangle: Appearance, Work of Breathing, Circulation to Skin",
       "Adapt assessment for geriatric atypical presentations and patients with communication barriers",
     ],
+    category: 'clinical',
+    categoryColor: '#0081CF',
+    difficulty: 'advanced',
+    estimatedMinutes: 8,
+    xpReward: 25,
+    outcomes: [
+      "Perform systematic primary survey (ABCDE)",
+      "Conduct thorough secondary survey",
+      "Apply SAMPLE, OPQRST, DCAP-BTLS tools",
+      "Adapt assessment for special populations",
+    ],
+    whatYoullLearn: [
+      "🫁 Primary Survey (ABCDE)",
+      "🔍 Secondary Survey",
+      "📝 SAMPLE & OPQRST",
+      "🩺 Vital Signs",
+      "👶 Special Populations",
+    ],
+    quickNotes: {
+      keyTerms: ["ABCDE", "SAMPLE", "OPQRST", "DCAP-BTLS", "AVPU", "GCS", "PAT"],
+      protocols: [
+        "Primary survey FIRST always",
+        "SAMPLE for history",
+        "DCAP-BTLS for trauma exam",
+        "Trends > single readings for vitals",
+      ],
+      commonMistakes: [
+        "Skipping primary survey",
+        "Not checking distal PSM",
+        "Ignoring atypical presentations in elderly",
+      ],
+      mnemonics: [
+        "ABCDE = Airway, Breathing, Circulation, Disability, Exposure",
+        "SAMPLE = Signs, Allergies, Meds, Past, Last intake, Events",
+        "OPQRST = Onset, Provocation, Quality, Radiation, Severity, Time",
+      ],
+      summary: "Primary survey (ABCDE) → treat life threats → secondary survey. SAMPLE for history. OPQRST for pain. DCAP-BTLS for trauma. Trends more meaningful than single vitals.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'Assessment Skills', type: 'lesson' },
+      { id: 'vitals', title: 'Vital Signs', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: true,
   },
   {
     id: "chain-of-survival",
@@ -242,5 +556,49 @@ For the Philippine EMS system, implementing the Chain of Survival faces unique c
       "Link 6: Recovery includes cognitive assessment, psychological support, and rehabilitation for survivors",
       "Philippine challenges: low community CPR rates, limited AED access, prolonged transport to definitive care",
     ],
+    category: 'critical',
+    categoryColor: '#E63946',
+    difficulty: 'advanced',
+    estimatedMinutes: 10,
+    xpReward: 30,
+    outcomes: [
+      "Recall all 6 links of the AHA 2025 Chain",
+      "Compare AHA 2020 vs 2025 updates",
+      "Understand survival rate factors",
+      "Identify Philippine-specific challenges",
+    ],
+    whatYoullLearn: [
+      "🔗 6 Links of Survival",
+      "📊 2020 vs 2025 Updates",
+      "⚡ Defibrillation Timing",
+      "❄️ TTM Range",
+      "🇵🇭 PH Challenges & Solutions",
+    ],
+    quickNotes: {
+      keyTerms: ["Chain of Survival", "ROSC", "TTM", "AED", "PAD", "Dispatcher CPR"],
+      protocols: [
+        "Survival drops 7-10%/min without defibrillation",
+        "TTM: 32-37.5°C",
+        "Neuroprognostication ≥72 hours",
+        "Compression-only CPR OK for bystanders",
+      ],
+      commonMistakes: [
+        "Delaying defibrillation",
+        "Using old 5-link chain",
+        "Stopping at ROSC (forget Recovery link)",
+      ],
+      mnemonics: [
+        "6 Links: Early Access → Early CPR → Early Defib → Advanced Resuscitation → Post-Arrest Care → Recovery",
+      ],
+      summary: "6-link Chain: Access → CPR → Defibrillation → Advanced → Post-Arrest → Recovery. 7-10% survival drop per minute. TTM 32-37.5°C. PH challenges: low CPR rates, limited AEDs.",
+    },
+    sections: [
+      { id: 'overview', title: 'Overview', type: 'overview' },
+      { id: 'lesson', title: 'Chain of Survival', type: 'lesson' },
+      { id: 'comparison', title: '2020 vs 2025', type: 'practice' },
+      { id: 'summary', title: 'Key Takeaways', type: 'summary' },
+      { id: 'quiz', title: 'Knowledge Check', type: 'quiz' },
+    ],
+    isCritical: true,
   },
 ];

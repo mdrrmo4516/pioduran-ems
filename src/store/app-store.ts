@@ -38,6 +38,10 @@ export interface ProgressData {
   suggestedPath: string[]
   onboarded: boolean
   moduleQuizScores: Record<string, { score: number; total: number }> // topicId -> quiz result
+  // UX improvement fields
+  moduleProgress: Record<string, { sectionsCompleted: string[]; totalSections: number }> // topicId -> section tracking
+  milestones: string[] // reached milestones like 'first-quiz', 'half-roadmap', etc.
+  lastViewedTopic: string // which topic the user was last viewing
 }
 
 export interface AppSettings {
@@ -47,6 +51,9 @@ export interface AppSettings {
   highContrast: boolean
   textToSpeech: boolean
   reducedMotion: boolean
+  // UX improvement fields
+  learningMode: 'learning' | 'quickReview'
+  dailyGoalMinutes: number
 }
 
 interface AppState {
@@ -77,6 +84,12 @@ interface AppState {
   toggleGoal: (id: string) => void
   removeGoal: (id: string) => void
   unlockBadge: (badgeId: string) => void
+  // UX improvement actions
+  setLearningMode: (mode: 'learning' | 'quickReview') => void
+  setDailyGoalMinutes: (minutes: number) => void
+  updateModuleProgress: (topicId: string, sectionId: string) => void
+  setLastViewedTopic: (topicId: string) => void
+  addMilestone: (milestone: string) => void
 
   // Settings
   settings: AppSettings
@@ -102,6 +115,9 @@ const defaultProgress: ProgressData = {
   suggestedPath: [],
   onboarded: false,
   moduleQuizScores: {},
+  moduleProgress: {},
+  milestones: [],
+  lastViewedTopic: '',
 }
 
 const defaultSettings: AppSettings = {
@@ -111,6 +127,8 @@ const defaultSettings: AppSettings = {
   highContrast: false,
   textToSpeech: false,
   reducedMotion: false,
+  learningMode: 'learning',
+  dailyGoalMinutes: 15,
 }
 
 // Badge definitions
@@ -184,36 +202,39 @@ function checkStreak(lastStudyDate: string): { streak: number; lastDate: string 
   return { streak: 1, lastDate: today }
 }
 
-function checkAndUnlockBadges(progress: ProgressData): string[] {
+function checkAndUnlockBadges(progress: ProgressData): { newBadges: string[]; newMilestones: string[] } {
   const newBadges: string[] = []
+  const newMilestones: string[] = []
   const badges = progress.badges
+  const milestones = progress.milestones
 
-  const unlock = (id: string) => {
+  const unlock = (id: string, milestone?: string) => {
     if (!badges.includes(id)) newBadges.push(id)
+    if (milestone && !milestones.includes(milestone)) newMilestones.push(milestone)
   }
 
-  if (progress.readTopics.length >= 1) unlock('first-step')
-  if (progress.readTopics.length >= 4) unlock('halfway')
-  if (progress.readTopics.length >= 8) unlock('roadmap-complete')
-  if (progress.quizScores.length >= 1) unlock('quiz-novice')
-  if (progress.quizScores.some(q => (q.score / q.total) >= 0.9)) unlock('quiz-ace')
-  if (progress.quizScores.length >= 5) unlock('quiz-master')
-  if (progress.completedSimulations.length >= 1) unlock('sim-hero')
-  if (progress.completedSimulations.length >= 5) unlock('sim-veteran')
-  if (progress.streak >= 3) unlock('streak-3')
-  if (progress.streak >= 7) unlock('streak-7')
-  if (progress.streak >= 30) unlock('streak-30')
-  if (progress.bookmarks.length >= 10) unlock('bookworm')
-  if (progress.diagnosticCompleted) unlock('diagnostic-done')
+  if (progress.readTopics.length >= 1) unlock('first-step', 'first-topic')
+  if (progress.readTopics.length >= 4) unlock('halfway', 'half-roadmap')
+  if (progress.readTopics.length >= 8) unlock('roadmap-complete', 'full-roadmap')
+  if (progress.quizScores.length >= 1) unlock('quiz-novice', 'first-quiz')
+  if (progress.quizScores.some(q => (q.score / q.total) >= 0.9)) unlock('quiz-ace', 'quiz-ace')
+  if (progress.quizScores.length >= 5) unlock('quiz-master', 'quiz-veteran')
+  if (progress.completedSimulations.length >= 1) unlock('sim-hero', 'first-simulation')
+  if (progress.completedSimulations.length >= 5) unlock('sim-veteran', 'simulation-veteran')
+  if (progress.streak >= 3) unlock('streak-3', 'streak-3')
+  if (progress.streak >= 7) unlock('streak-7', 'streak-7')
+  if (progress.streak >= 30) unlock('streak-30', 'streak-30')
+  if (progress.bookmarks.length >= 10) unlock('bookworm', 'bookworm')
+  if (progress.diagnosticCompleted) unlock('diagnostic-done', 'diagnostic-completed')
 
   // Check if any checklist is fully completed
-  const fullChecklist = Object.entries(progress.completedChecklists).some(([sceneId, checks]) => {
+  const fullChecklist = Object.entries(progress.completedChecklists).some(([_sceneId, checks]) => {
     const scene = checks
     return scene && scene.length > 0 && scene.every(c => c === true)
   })
-  if (fullChecklist) unlock('full-checklist')
+  if (fullChecklist) unlock('full-checklist', 'checklist-complete')
 
-  return newBadges
+  return { newBadges, newMilestones }
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -251,8 +272,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       lastStudyDate: today,
     }
     // Check badges
-    const newBadges = checkAndUnlockBadges(updated)
+    const { newBadges, newMilestones } = checkAndUnlockBadges(updated)
     if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+    if (newMilestones.length > 0) updated.milestones = [...updated.milestones, ...newMilestones]
 
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
@@ -275,8 +297,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       streak: newStreak,
       lastStudyDate: today,
     }
-    const newBadges = checkAndUnlockBadges(updated)
+    const { newBadges, newMilestones } = checkAndUnlockBadges(updated)
     if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+    if (newMilestones.length > 0) updated.milestones = [...updated.milestones, ...newMilestones]
 
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
@@ -298,8 +321,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       streak: newStreak,
       lastStudyDate: today,
     }
-    const newBadges = checkAndUnlockBadges(updated)
+    const { newBadges, newMilestones } = checkAndUnlockBadges(updated)
     if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+    if (newMilestones.length > 0) updated.milestones = [...updated.milestones, ...newMilestones]
 
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
@@ -314,8 +338,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     const newXp = isAdding ? p.xp + XP_PER_ACTION.BOOKMARK : p.xp
     const updated = { ...p, bookmarks, xp: newXp, level: getLevelFromXp(newXp) }
 
-    const newBadges = checkAndUnlockBadges(updated)
+    const { newBadges, newMilestones } = checkAndUnlockBadges(updated)
     if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+    if (newMilestones.length > 0) updated.milestones = [...updated.milestones, ...newMilestones]
 
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
@@ -329,8 +354,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       ...p,
       completedChecklists: { ...p.completedChecklists, [sceneId]: checks },
     }
-    const newBadges = checkAndUnlockBadges(updated)
+    const { newBadges, newMilestones } = checkAndUnlockBadges(updated)
     if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+    if (newMilestones.length > 0) updated.milestones = [...updated.milestones, ...newMilestones]
 
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
@@ -387,8 +413,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       xp: p.xp + XP_PER_ACTION.DAILY_LOGIN,
       level: getLevelFromXp(p.xp + XP_PER_ACTION.DAILY_LOGIN),
     }
-    const newBadges = checkAndUnlockBadges(updated)
+    const { newBadges, newMilestones } = checkAndUnlockBadges(updated)
     if (newBadges.length > 0) updated.badges = [...updated.badges, ...newBadges]
+    if (newMilestones.length > 0) updated.milestones = [...updated.milestones, ...newMilestones]
 
     saveToStorage('ems-progress', updated)
     set({ progress: updated })
@@ -447,6 +474,49 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ progress: updated })
   },
 
+  setLearningMode: (mode) => {
+    const updated = { ...get().settings, learningMode: mode }
+    saveToStorage('ems-settings', updated)
+    set({ settings: updated })
+  },
+
+  setDailyGoalMinutes: (minutes) => {
+    const updated = { ...get().settings, dailyGoalMinutes: minutes }
+    saveToStorage('ems-settings', updated)
+    set({ settings: updated })
+  },
+
+  updateModuleProgress: (topicId, sectionId) => {
+    const p = get().progress
+    const existing = p.moduleProgress[topicId] || { sectionsCompleted: [], totalSections: 0 }
+    if (existing.sectionsCompleted.includes(sectionId)) return
+    const updatedModule = {
+      sectionsCompleted: [...existing.sectionsCompleted, sectionId],
+      totalSections: existing.totalSections,
+    }
+    const updated = {
+      ...p,
+      moduleProgress: { ...p.moduleProgress, [topicId]: updatedModule },
+    }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  setLastViewedTopic: (topicId) => {
+    const p = get().progress
+    const updated = { ...p, lastViewedTopic: topicId }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
+  addMilestone: (milestone) => {
+    const p = get().progress
+    if (p.milestones.includes(milestone)) return
+    const updated = { ...p, milestones: [...p.milestones, milestone] }
+    saveToStorage('ems-progress', updated)
+    set({ progress: updated })
+  },
+
   settings: defaultSettings,
   updateSettings: (partial) => {
     const updated = { ...get().settings, ...partial }
@@ -489,11 +559,16 @@ if (typeof window !== 'undefined') {
     suggestedPath: storedProgress.suggestedPath || [],
     onboarded: storedProgress.onboarded || false,
     moduleQuizScores: storedProgress.moduleQuizScores || {},
+    moduleProgress: storedProgress.moduleProgress || {},
+    milestones: storedProgress.milestones || [],
+    lastViewedTopic: storedProgress.lastViewedTopic || '',
   }
 
   const migratedSettings: AppSettings = {
     ...defaultSettings,
     ...storedSettings,
+    learningMode: storedSettings.learningMode || 'learning',
+    dailyGoalMinutes: storedSettings.dailyGoalMinutes || 15,
   }
 
   useAppStore.setState({

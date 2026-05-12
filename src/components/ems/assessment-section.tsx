@@ -8,7 +8,9 @@ import { assessmentScenes } from '@/data/assessment-scenes'
 import {
   Play, Clock, CheckCircle2, XCircle, ArrowRight, ArrowLeft,
   RotateCcw, Trophy, AlertTriangle, ChevronDown, ChevronUp,
-  Timer, ClipboardCheck, AlertOctagon, FileText, Flag
+  Timer, ClipboardCheck, AlertOctagon, FileText, Flag,
+  Shield, Heart, Stethoscope, Scale, Activity, Users,
+  Pill, BookOpen, Sparkles, Target, Zap, Eye
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -18,6 +20,33 @@ import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
+
+// ==================== CATEGORY ICONS MAP ====================
+const categoryIcons: Record<string, { icon: React.ReactNode; color: string; bg: string }> = {
+  'OSH': { icon: <Shield className="w-4 h-4" />, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/30' },
+  'First Aid': { icon: <Heart className="w-4 h-4" />, color: 'text-red-500 dark:text-red-400', bg: 'bg-red-100 dark:bg-red-900/30' },
+  'BLS/CPR': { icon: <Activity className="w-4 h-4" />, color: 'text-ems-red dark:text-ems-red', bg: 'bg-red-100 dark:bg-red-900/30' },
+  'Patient Assessment': { icon: <Stethoscope className="w-4 h-4" />, color: 'text-ems-teal dark:text-ems-teal', bg: 'bg-teal-100 dark:bg-teal-900/30' },
+  'Trauma': { icon: <AlertTriangle className="w-4 h-4" />, color: 'text-orange-500 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-900/30' },
+  'Medical Emergencies': { icon: <Heart className="w-4 h-4" />, color: 'text-purple-500 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-900/30' },
+  'AMATS': { icon: <Users className="w-4 h-4" />, color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-900/30' },
+  'Legal/Ethical': { icon: <Scale className="w-4 h-4" />, color: 'text-indigo-500 dark:text-indigo-400', bg: 'bg-indigo-100 dark:bg-indigo-900/30' },
+  'Drugs': { icon: <Pill className="w-4 h-4" />, color: 'text-green-500 dark:text-green-400', bg: 'bg-green-100 dark:bg-green-900/30' },
+  'TESDA Standards': { icon: <BookOpen className="w-4 h-4" />, color: 'text-primary', bg: 'bg-primary/10' },
+}
+
+const categoryWhatYoullLearn: Record<string, string[]> = {
+  'OSH': ['BSI & Standard Precautions', 'PPE selection & doffing', 'Occupational health laws (RA 11058)', 'Exposure management protocols'],
+  'First Aid': ['Bleeding control & tourniquets', 'Burn management', 'Splinting & fracture care', 'Wound management principles'],
+  'BLS/CPR': ['Compression technique & rate', 'AED operation', 'Rescue breathing', 'Choking management'],
+  'Patient Assessment': ['ABCDE primary survey', 'SAMPLE & OPQRST history', 'GCS & AVPU scoring', 'Head-to-toe examination'],
+  'Trauma': ['Hemorrhage control', 'Chest injury management', 'Spinal motion restriction', 'Shock recognition & treatment'],
+  'Medical Emergencies': ['Stroke recognition (FAST)', 'Anaphylaxis management', 'Diabetic emergencies', 'Cardiac arrest protocols'],
+  'AMATS': ['Ambulance operations', 'Patient transport protocols', 'Communication procedures', 'Equipment maintenance'],
+  'Legal/Ethical': ['Consent & refusal laws', 'Documentation requirements', 'Scope of practice', 'Patient rights & confidentiality'],
+  'Drugs': ['Medication routes & dosages', 'Epinephrine administration', 'Nitroglycerin protocols', 'Drug storage & handling'],
+  'TESDA Standards': ['Competency assessment criteria', 'Training regulations', 'Certification requirements', 'Practical exam preparation'],
+}
 
 // ==================== QUIZ ENGINE ====================
 type QuizMode = 'timed' | 'practice' | 'category'
@@ -130,72 +159,83 @@ export function QuizEngine() {
             <CardTitle className="text-lg">EMS NCII Self-Assessment Quiz</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Category selector */}
+            {/* Category selector with visual icons */}
             <div>
               <h3 className="font-semibold text-sm mb-2">Select Category</h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   className={cn(
-                    'px-3 py-1.5 rounded-full text-xs font-medium transition-all',
+                    'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5',
                     selectedCategory === 'all'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
                   )}
                   onClick={() => setSelectedCategory('all')}
                 >
+                  <Sparkles className="w-3 h-3" />
                   All Categories ({questions.length})
                 </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    className={cn(
-                      'px-3 py-1.5 rounded-full text-xs font-medium transition-all',
-                      selectedCategory === cat
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    )}
-                    onClick={() => setSelectedCategory(cat)}
-                  >
-                    {cat} ({questions.filter((q) => q.category === cat).length})
-                  </button>
-                ))}
+                {categories.map((cat) => {
+                  const catInfo = categoryIcons[cat]
+                  return (
+                    <button
+                      key={cat}
+                      className={cn(
+                        'px-3 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5',
+                        selectedCategory === cat
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                      )}
+                      onClick={() => setSelectedCategory(cat)}
+                    >
+                      {catInfo ? <span className={selectedCategory === cat ? '' : catInfo.color}>{catInfo.icon}</span> : null}
+                      {cat} ({questions.filter((q) => q.category === cat).length})
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
             <Separator />
 
-            {/* Mode selection */}
+            {/* Mode selection with card-modern */}
             <div>
               <h3 className="font-semibold text-sm mb-3">Choose Quiz Mode</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <Card
-                  className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                  className="card-modern cursor-pointer hover:border-primary transition-all"
                   onClick={() => startQuiz('timed')}
                 >
                   <CardContent className="p-4 text-center">
-                    <Clock className="w-8 h-8 mx-auto mb-2 text-ems-red" />
+                    <div className="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-3">
+                      <Clock className="w-6 h-6 text-ems-red" />
+                    </div>
                     <h4 className="font-semibold text-sm">Timed Mode</h4>
                     <p className="text-xs text-muted-foreground mt-1">60 questions / 60 minutes</p>
                     <p className="text-xs text-muted-foreground">Simulates actual exam</p>
                   </CardContent>
                 </Card>
                 <Card
-                  className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                  className="card-modern cursor-pointer hover:border-primary transition-all"
                   onClick={() => startQuiz('practice')}
                 >
                   <CardContent className="p-4 text-center">
-                    <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-ems-teal" />
+                    <div className="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mx-auto mb-3">
+                      <CheckCircle2 className="w-6 h-6 text-ems-teal" />
+                    </div>
                     <h4 className="font-semibold text-sm">Practice Mode</h4>
                     <p className="text-xs text-muted-foreground mt-1">10 questions, no timer</p>
                     <p className="text-xs text-muted-foreground">See answer after each Q</p>
                   </CardContent>
                 </Card>
                 <Card
-                  className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                  className="card-modern cursor-pointer hover:border-primary transition-all"
                   onClick={() => startQuiz('category')}
                 >
                   <CardContent className="p-4 text-center">
-                    <Flag className="w-8 h-8 mx-auto mb-2 text-primary" />
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                      <Flag className="w-6 h-6 text-primary" />
+                    </div>
                     <h4 className="font-semibold text-sm">Category Mode</h4>
                     <p className="text-xs text-muted-foreground mt-1">20 questions per category</p>
                     <p className="text-xs text-muted-foreground">Focus on weak areas</p>
@@ -203,6 +243,40 @@ export function QuizEngine() {
                 </Card>
               </div>
             </div>
+
+            {/* What you'll learn preview */}
+            {selectedCategory !== 'all' && categoryWhatYoullLearn[selectedCategory] && (
+              <div className="p-4 rounded-xl bg-gradient-to-r from-primary/5 to-ems-teal/5 border border-primary/10">
+                <div className="flex items-center gap-2 mb-2">
+                  <Eye className="w-4 h-4 text-primary" />
+                  <h4 className="font-semibold text-sm">What you&apos;ll learn</h4>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {categoryWhatYoullLearn[selectedCategory].map((item, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <CheckCircle2 className="w-3 h-3 text-ems-teal flex-shrink-0" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selectedCategory === 'all' && (
+              <div className="p-4 rounded-xl bg-gradient-to-r from-primary/5 to-ems-teal/5 border border-primary/10">
+                <div className="flex items-center gap-2 mb-2">
+                  <Eye className="w-4 h-4 text-primary" />
+                  <h4 className="font-semibold text-sm">What you&apos;ll learn</h4>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {['Comprehensive exam preparation', 'All EMS NCII competency areas', 'Test-taking strategies', 'Identify knowledge gaps'].map((item, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <CheckCircle2 className="w-3 h-3 text-ems-teal flex-shrink-0" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -249,8 +323,14 @@ export function QuizEngine() {
           <CardContent className="space-y-2">
             {Object.entries(categoryBreakdown).map(([cat, data]) => {
               const pct = Math.round((data.correct / data.total) * 100)
+              const catInfo = categoryIcons[cat]
               return (
                 <div key={cat} className="flex items-center gap-3">
+                  {catInfo && (
+                    <span className={cn('flex items-center justify-center w-6 h-6 rounded-md', catInfo.bg, catInfo.color)}>
+                      {catInfo.icon}
+                    </span>
+                  )}
                   <span className="text-xs font-medium w-36 truncate">{cat}</span>
                   <Progress value={pct} className="flex-1 h-2" />
                   <span className="text-xs text-muted-foreground w-16 text-right">
@@ -307,6 +387,7 @@ export function QuizEngine() {
   // Active quiz
   const current = quizQuestions[currentIndex]
   const answeredCount = answers.filter((a) => a !== null).length
+  const currentCatInfo = categoryIcons[current.category]
 
   return (
     <div className="content-transition space-y-4">
@@ -328,6 +409,11 @@ export function QuizEngine() {
       <Card>
         <CardContent className="p-5">
           <div className="flex items-center gap-2 mb-3">
+            {currentCatInfo && (
+              <span className={cn('flex items-center justify-center w-5 h-5 rounded', currentCatInfo.bg, currentCatInfo.color)}>
+                {currentCatInfo.icon}
+              </span>
+            )}
             <Badge variant="outline" className="text-[10px]">{current.category}</Badge>
             <span className="text-xs text-muted-foreground">
               Question {currentIndex + 1} of {quizQuestions.length}
@@ -491,7 +577,7 @@ export function SimulationEngine() {
             return (
               <Card
                 key={s.id}
-                className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                className="card-modern cursor-pointer hover:border-primary transition-all"
                 onClick={() => startScenario(s.id)}
               >
                 <CardContent className="p-4">
@@ -715,7 +801,7 @@ export function PreAssessmentPanel() {
             return (
               <Card
                 key={s.id}
-                className="cursor-pointer hover:shadow-md hover:border-primary transition-all"
+                className="card-modern cursor-pointer hover:border-primary transition-all"
                 onClick={() => {
                   setActiveScene(s.id)
                   setTimeElapsed(0)
@@ -844,32 +930,129 @@ export function PreAssessmentPanel() {
   )
 }
 
+// ==================== DIAGNOSTIC PRE-ASSESSMENT (ENHANCED) ====================
+export function DiagnosticPreAssessment() {
+  const { progress, setDiagnosticScores, setActiveSection, setActiveSubSection } = useAppStore()
+
+  if (progress.diagnosticCompleted) {
+    return (
+      <Card className="border-ems-teal/30 card-modern">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Target className="w-5 h-5 text-ems-teal" />
+            <h3 className="font-semibold text-sm">Diagnostic Results</h3>
+          </div>
+          <div className="space-y-2 mb-3">
+            {Object.entries(progress.diagnosticScores).map(([cat, pct]) => {
+              const catInfo = categoryIcons[cat]
+              return (
+                <div key={cat} className="flex items-center gap-2">
+                  {catInfo && (
+                    <span className={cn('flex items-center justify-center w-5 h-5 rounded', catInfo.bg, catInfo.color)}>
+                      {catInfo.icon}
+                    </span>
+                  )}
+                  <span className="text-xs w-28 truncate">{cat}</span>
+                  <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className={cn('h-full rounded-full transition-all', pct >= 70 ? 'bg-green-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500')}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] text-muted-foreground w-8">{pct}%</span>
+                </div>
+              )
+            })}
+          </div>
+          {progress.suggestedPath.length > 0 && (
+            <Button size="sm" variant="outline" className="w-full" onClick={() => {
+              setActiveSection('roadmap')
+              setActiveSubSection(progress.suggestedPath[0])
+            }}>
+              Start Your Personalized Path
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <Card className="card-modern border-primary/20 bg-gradient-to-br from-primary/5 to-ems-teal/5 overflow-hidden">
+      <CardContent className="p-6">
+        {/* Illustration area */}
+        <div className="flex flex-col items-center text-center mb-5">
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-ems-teal/20 flex items-center justify-center mb-4 relative">
+            <Target className="w-10 h-10 text-primary" />
+            <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-ems-teal/20 flex items-center justify-center">
+              <Zap className="w-3.5 h-3.5 text-ems-teal" />
+            </div>
+          </div>
+          <h3 className="font-bold text-lg mb-1">🎯 Diagnostic Pre-Assessment</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Discover your strengths and weaknesses before diving into study material.
+          </p>
+        </div>
+
+        {/* Benefits list */}
+        <div className="space-y-2.5 mb-5">
+          {[
+            { icon: <Target className="w-4 h-4" />, text: 'Find your weak areas', color: 'text-red-500' },
+            { icon: <Sparkles className="w-4 h-4" />, text: 'Personalized roadmap', color: 'text-purple-500' },
+            { icon: <Clock className="w-4 h-4" />, text: 'Takes only 5 minutes', color: 'text-amber-500' },
+            { icon: <Zap className="w-4 h-4" />, text: 'Unlock skill recommendations', color: 'text-ems-teal' },
+          ].map((benefit, i) => (
+            <div key={i} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-background/60">
+              <span className={benefit.color}>{benefit.icon}</span>
+              <span className="text-sm font-medium">{benefit.text}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* CTA Button */}
+        <Button
+          className="w-full bg-primary hover:bg-primary/90 text-base py-5"
+          onClick={() => {
+            setActiveSubSection('quiz')
+          }}
+        >
+          <Play className="w-5 h-5 mr-2" /> Start Assessment
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+
 // ==================== ASSESSMENT SECTION ====================
 export function AssessmentSection() {
-  const { activeSubSection, setActiveSubSection } = useAppStore()
+  const { activeSubSection, setActiveSubSection, progress } = useAppStore()
   const defaultTab = activeSubSection || 'quiz'
 
   return (
-    <Tabs
-      defaultValue={defaultTab}
-      value={activeSubSection || undefined}
-      onValueChange={(v) => setActiveSubSection(v)}
-      className="content-transition"
-    >
-      <TabsList className="w-full justify-start mb-4">
-        <TabsTrigger value="quiz" className="text-xs sm:text-sm">Pre-Self Exam</TabsTrigger>
-        <TabsTrigger value="simulation" className="text-xs sm:text-sm">Simulation</TabsTrigger>
-        <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm">Pre-Assessment</TabsTrigger>
-      </TabsList>
-      <TabsContent value="quiz">
-        <QuizEngine />
-      </TabsContent>
-      <TabsContent value="simulation">
-        <SimulationEngine />
-      </TabsContent>
-      <TabsContent value="pre-assessment">
-        <PreAssessmentPanel />
-      </TabsContent>
-    </Tabs>
+    <div className="content-transition space-y-6">
+      {/* Diagnostic Pre-Assessment - shown if not completed */}
+      {!progress.diagnosticCompleted && <DiagnosticPreAssessment />}
+
+      <Tabs
+        defaultValue={defaultTab}
+        value={activeSubSection || undefined}
+        onValueChange={(v) => setActiveSubSection(v)}
+      >
+        <TabsList className="w-full justify-start mb-4">
+          <TabsTrigger value="quiz" className="text-xs sm:text-sm">Pre-Self Exam</TabsTrigger>
+          <TabsTrigger value="simulation" className="text-xs sm:text-sm">Simulation</TabsTrigger>
+          <TabsTrigger value="pre-assessment" className="text-xs sm:text-sm">Pre-Assessment</TabsTrigger>
+        </TabsList>
+        <TabsContent value="quiz">
+          <QuizEngine />
+        </TabsContent>
+        <TabsContent value="simulation">
+          <SimulationEngine />
+        </TabsContent>
+        <TabsContent value="pre-assessment">
+          <PreAssessmentPanel />
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

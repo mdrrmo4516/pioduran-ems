@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useAppStore } from '@/store/app-store'
+import { useAppStore, type Section } from '@/store/app-store'
 import { Sidebar } from '@/components/ems/sidebar'
 import { Header } from '@/components/ems/header'
 import { RoadmapSection } from '@/components/ems/roadmap-section'
@@ -10,6 +10,50 @@ import { VisualSection } from '@/components/ems/visual-section'
 import { AssessmentSection } from '@/components/ems/assessment-section'
 import { SettingsSection } from '@/components/ems/settings-section'
 import { GlobalSearch, OnboardingWalkthrough } from '@/components/ems/shared-components'
+import { BookOpen, BookText, Heart, ClipboardCheck, Settings } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+const bottomNavItems: { section: Section; label: string; icon: React.ElementType }[] = [
+  { section: 'roadmap', label: 'Roadmap', icon: BookOpen },
+  { section: 'study', label: 'Study', icon: BookText },
+  { section: 'visual', label: 'Visual', icon: Heart },
+  { section: 'assessment', label: 'Assessment', icon: ClipboardCheck },
+  { section: 'settings', label: 'Settings', icon: Settings },
+]
+
+function MobileBottomNav() {
+  const { activeSection, setActiveSection, setSidebarOpen } = useAppStore()
+
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      {bottomNavItems.map(({ section, label, icon: Icon }) => {
+        const isActive = activeSection === section
+        return (
+          <button
+            key={section}
+            onClick={() => {
+              setActiveSection(section)
+              setSidebarOpen(false)
+            }}
+            className={cn(
+              'flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-colors min-w-[56px]',
+              isActive
+                ? 'text-primary'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+            aria-label={label}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            <Icon className={cn('w-5 h-5', isActive && 'text-primary')} />
+            <span className={cn('text-[10px] leading-tight', isActive && 'font-semibold text-primary')}>
+              {label}
+            </span>
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
 
 function SectionContent() {
   const { activeSection } = useAppStore()
@@ -42,7 +86,7 @@ export default function HomePage() {
         <Header />
 
         {/* Content */}
-        <main className="flex-1 p-4 md:p-6 overflow-y-auto" role="main">
+        <main className="flex-1 p-4 md:p-6 pb-16 md:pb-6 overflow-y-auto" role="main">
           <div className="max-w-4xl mx-auto">
             <SectionContent />
           </div>
@@ -55,6 +99,9 @@ export default function HomePage() {
           </p>
         </footer>
       </div>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav />
 
       {/* Global overlay components */}
       <GlobalSearch />

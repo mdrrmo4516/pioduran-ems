@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { useAppStore } from '@/store/app-store'
 import { acronyms } from '@/data/acronyms'
 import { definitions } from '@/data/definitions'
@@ -8,7 +8,10 @@ import { drugs } from '@/data/drugs'
 import {
   Search, Copy, BookOpen, Heart, AlertTriangle, CheckCircle2,
   Bookmark, BookmarkCheck, ChevronDown, ChevronUp, Filter,
-  Shuffle, X, ArrowRight, Pill, ShieldAlert, Beaker
+  Shuffle, X, ArrowRight, Pill, ShieldAlert, Beaker,
+  Eye, EyeOff, GraduationCap, Zap, Scale, Stethoscope,
+  ClipboardCheck, Globe, Building2, Truck, Lightbulb,
+  RotateCcw
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -18,8 +21,143 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
 
+// ==================== HELPERS ====================
+
+/** Map category names to CSS variable colors for left borders */
+const CATEGORY_COLORS: Record<string, string> = {
+  philippines: 'var(--cat-foundation)',
+  clinical: 'var(--cat-clinical)',
+  assessment: 'var(--cat-assessment)',
+  drugs: 'var(--cat-operations)',
+  general: 'var(--cat-orientation)',
+  legal: 'var(--cat-legal)',
+  operations: 'var(--cat-coordination)',
+}
+
+/** Map category names to Lucide icon components */
+const CATEGORY_ICONS: Record<string, React.ElementType> = {
+  philippines: Building2,
+  clinical: Stethoscope,
+  assessment: ClipboardCheck,
+  drugs: Pill,
+  general: Globe,
+  legal: Scale,
+  operations: Truck,
+}
+
+/** Get the border color for a category */
+function getCategoryColor(category: string): string {
+  return CATEGORY_COLORS[category] || 'var(--primary)'
+}
+
+/** Get the icon component for a category */
+function getCategoryIcon(category: string): React.ElementType {
+  return CATEGORY_ICONS[category] || BookOpen
+}
+
+// ==================== MODE TOGGLE ====================
+function ModeToggle() {
+  const { settings, setLearningMode } = useAppStore()
+  const mode = settings.learningMode
+  const containerRef = useRef<HTMLDivElement>(null)
+  const sliderRef = useRef<HTMLDivElement>(null)
+
+  // Position the slider based on active mode
+  useEffect(() => {
+    if (!containerRef.current || !sliderRef.current) return
+    const options = containerRef.current.querySelectorAll('[data-mode]')
+    options.forEach((opt) => {
+      const htmlOpt = opt as HTMLElement
+      if (htmlOpt.dataset.mode === mode) {
+        sliderRef.current!.style.left = htmlOpt.offsetLeft + 'px'
+        sliderRef.current!.style.width = htmlOpt.offsetWidth + 'px'
+      }
+    })
+  }, [mode])
+
+  return (
+    <div ref={containerRef} className="mode-toggle relative">
+      <div ref={sliderRef} className="mode-toggle-slider" />
+      <button
+        data-mode="learning"
+        className={cn('mode-toggle-option flex items-center gap-1.5', mode === 'learning' && 'active')}
+        onClick={() => setLearningMode('learning')}
+      >
+        <GraduationCap className="w-3.5 h-3.5" />
+        <span>Learning</span>
+      </button>
+      <button
+        data-mode="quickReview"
+        className={cn('mode-toggle-option flex items-center gap-1.5', mode === 'quickReview' && 'active')}
+        onClick={() => setLearningMode('quickReview')}
+      >
+        <Zap className="w-3.5 h-3.5" />
+        <span>Quick Review</span>
+      </button>
+    </div>
+  )
+}
+
+// ==================== IMPROVED EMPTY STATE ====================
+function EmptyState({
+  emoji,
+  title,
+  description,
+  onClear,
+}: {
+  emoji: string
+  title: string
+  description: string
+  onClear?: () => void
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+      <div className="text-5xl mb-3">{emoji}</div>
+      <h4 className="font-semibold text-foreground mb-1">{title}</h4>
+      <p className="text-sm text-muted-foreground max-w-xs">{description}</p>
+      {onClear && (
+        <Button variant="outline" size="sm" className="mt-4 gap-1.5" onClick={onClear}>
+          <RotateCcw className="w-3.5 h-3.5" />
+          Clear filters
+        </Button>
+      )}
+    </div>
+  )
+}
+
+// ==================== FILTER CHIP ====================
+function FilterChip({
+  label,
+  active,
+  onClick,
+  icon: Icon,
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+  icon?: React.ElementType
+}) {
+  return (
+    <button
+      className={cn(
+        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all',
+        active
+          ? 'bg-primary text-primary-foreground shadow-sm'
+          : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+      )}
+      onClick={onClick}
+    >
+      {Icon && <Icon className="w-3 h-3" />}
+      <span className="capitalize">{label}</span>
+    </button>
+  )
+}
+
 // ==================== ACRONYMS ====================
 export function AcronymsPanel() {
+  const { settings } = useAppStore()
+  const isQuickReview = settings.learningMode === 'quickReview'
+
   const { toast } = useToast()
   const [search, setSearch] = useState('')
   const [activeLetter, setActiveLetter] = useState<string>('')
@@ -30,6 +168,9 @@ export function AcronymsPanel() {
   const [quizScore, setQuizScore] = useState(0)
   const [quizTotal, setQuizTotal] = useState(0)
   const [quizQuestions, setQuizQuestions] = useState<typeof acronyms>([])
+
+  // Quick Review state: track which cards are flipped
+  const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set())
 
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
@@ -43,6 +184,15 @@ export function AcronymsPanel() {
       return true
     })
     .sort((a, b) => a.acronym.localeCompare(b.acronym))
+
+  const toggleFlip = useCallback((acronym: string) => {
+    setFlippedCards((prev) => {
+      const next = new Set(prev)
+      if (next.has(acronym)) next.delete(acronym)
+      else next.add(acronym)
+      return next
+    })
+  }, [])
 
   const copyToClipboard = useCallback(
     (text: string) => {
@@ -97,7 +247,7 @@ export function AcronymsPanel() {
             <X className="w-4 h-4 mr-1" /> Exit Quiz
           </Button>
         </div>
-        <Card>
+        <Card className="card-modern">
           <CardContent className="p-6 text-center">
             <p className="text-sm text-muted-foreground mb-2">
               Question {quizCurrent + 1} of {quizQuestions.length}
@@ -188,37 +338,116 @@ export function AcronymsPanel() {
 
       {/* Acronym list */}
       <div className="space-y-2 max-h-[calc(100vh-350px)] overflow-y-auto custom-scrollbar pr-1">
-        {filtered.map((item) => (
-          <div
-            key={item.acronym}
-            className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border hover:border-primary/30 transition-colors"
-          >
-            <div className="flex-shrink-0 w-16 md:w-20">
-              <span className="font-bold text-primary text-sm md:text-base">{item.acronym}</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{item.definition}</p>
-            </div>
-            <div className="flex items-center gap-1 flex-shrink-0">
-              <Badge variant="outline" className="text-[10px]">
-                {item.category}
-              </Badge>
-              <button
-                onClick={() => copyToClipboard(`${item.acronym}: ${item.fullTerm}`)}
-                className="p-1.5 rounded hover:bg-muted transition-colors"
-                title="Copy"
+        {filtered.map((item) => {
+          const isFlipped = flippedCards.has(item.acronym)
+          const catColor = getCategoryColor(item.category)
+          const CatIcon = getCategoryIcon(item.category)
+
+          // Quick Review Mode: flashcard style
+          if (isQuickReview) {
+            return (
+              <div
+                key={item.acronym}
+                className={cn(
+                  'knowledge-block card-modern cursor-pointer',
+                  isFlipped && 'border-primary/30'
+                )}
+                style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}
+                onClick={() => toggleFlip(item.acronym)}
               >
-                <Copy className="w-3.5 h-3.5 text-muted-foreground" />
-              </button>
+                <div className="flex items-center gap-3 w-full">
+                  <div
+                    className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                    style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
+                  >
+                    <CatIcon className="w-4 h-4" style={{ color: catColor }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="font-bold text-primary text-base">{item.acronym}</span>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] capitalize"
+                      style={{ borderColor: catColor, color: catColor }}
+                    >
+                      {item.category}
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 gap-1 text-xs"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleFlip(item.acronym)
+                      }}
+                    >
+                      {isFlipped ? (
+                        <><EyeOff className="w-3.5 h-3.5" /> Hide</>
+                      ) : (
+                        <><Eye className="w-3.5 h-3.5" /> Flip</>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+                {isFlipped && (
+                  <div className="mt-3 pt-3 border-t border-border content-transition">
+                    <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{item.definition}</p>
+                  </div>
+                )}
+              </div>
+            )
+          }
+
+          // Learning Mode: full details with knowledge blocks
+          return (
+            <div
+              key={item.acronym}
+              className="knowledge-block card-modern"
+              style={{ borderLeftWidth: '4px', borderLeftColor: catColor }}
+            >
+              <div className="flex-shrink-0">
+                <div
+                  className="w-9 h-9 rounded-lg flex items-center justify-center"
+                  style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
+                >
+                  <CatIcon className="w-4 h-4" style={{ color: catColor }} />
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="font-bold text-primary text-sm md:text-base">{item.acronym}</span>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] capitalize"
+                    style={{ borderColor: catColor, color: catColor }}
+                  >
+                    {item.category}
+                  </Badge>
+                </div>
+                <p className="font-medium text-sm text-foreground">{item.fullTerm}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{item.definition}</p>
+              </div>
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <button
+                  onClick={() => copyToClipboard(`${item.acronym}: ${item.fullTerm}`)}
+                  className="p-1.5 rounded hover:bg-muted transition-colors"
+                  title="Copy"
+                >
+                  <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
         {filtered.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground">
-            <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p>No acronyms found</p>
-          </div>
+          <EmptyState
+            emoji="🔍"
+            title="No acronyms found"
+            description="Try adjusting your search or letter filter to find what you're looking for."
+            onClear={() => { setSearch(''); setActiveLetter('') }}
+          />
         )}
       </div>
     </div>
@@ -227,14 +456,17 @@ export function AcronymsPanel() {
 
 // ==================== DEFINITIONS ====================
 export function DefinitionsPanel() {
-  const { progress, toggleBookmark } = useAppStore()
+  const { progress, toggleBookmark, settings } = useAppStore()
+  const isQuickReview = settings.learningMode === 'quickReview'
+
   const { toast } = useToast()
   const [search, setSearch] = useState('')
   const [activeLetter, setActiveLetter] = useState<string>('')
   const [activeCategory, setActiveCategory] = useState<string>('all')
+  const [expandedTerms, setExpandedTerms] = useState<Set<string>>(new Set())
 
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
-  const categories = ['all', 'legal', 'clinical', 'operations', 'assessment', 'general']
+  const categories = ['all', 'legal', 'clinical', 'operations', 'assessment', 'general'] as const
 
   const filtered = definitions
     .filter((d) => {
@@ -247,6 +479,15 @@ export function DefinitionsPanel() {
       return true
     })
     .sort((a, b) => a.term.localeCompare(b.term))
+
+  const toggleExpanded = useCallback((term: string) => {
+    setExpandedTerms((prev) => {
+      const next = new Set(prev)
+      if (next.has(term)) next.delete(term)
+      else next.add(term)
+      return next
+    })
+  }, [])
 
   return (
     <div className="content-transition space-y-4">
@@ -261,22 +502,20 @@ export function DefinitionsPanel() {
         />
       </div>
 
-      {/* Category filter */}
+      {/* Category filter chips */}
       <div className="flex flex-wrap gap-2">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-xs font-medium capitalize transition-all',
-              activeCategory === cat
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80'
-            )}
-            onClick={() => setActiveCategory(cat)}
-          >
-            {cat}
-          </button>
-        ))}
+        {categories.map((cat) => {
+          const CatIcon = cat === 'all' ? Filter : getCategoryIcon(cat)
+          return (
+            <FilterChip
+              key={cat}
+              label={cat}
+              active={activeCategory === cat}
+              onClick={() => setActiveCategory(cat)}
+              icon={CatIcon}
+            />
+          )
+        })}
       </div>
 
       {/* Alphabet quick-jump */}
@@ -300,14 +539,103 @@ export function DefinitionsPanel() {
       <div className="space-y-3 max-h-[calc(100vh-400px)] overflow-y-auto custom-scrollbar pr-1">
         {filtered.map((item) => {
           const isBookmarked = progress.bookmarks.includes(item.term)
+          const isExpanded = expandedTerms.has(item.term)
+          const catColor = getCategoryColor(item.category)
+          const CatIcon = getCategoryIcon(item.category)
+
+          // Quick Review Mode: term name only, expand for details
+          if (isQuickReview) {
+            return (
+              <Card
+                key={item.term}
+                className="card-modern overflow-hidden"
+              >
+                <CardContent className="p-0">
+                  <button
+                    className="w-full text-left p-4 flex items-center gap-3"
+                    onClick={() => toggleExpanded(item.term)}
+                  >
+                    <div
+                      className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
+                    >
+                      <CatIcon className="w-4 h-4" style={{ color: catColor }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="font-semibold text-sm text-foreground">{item.term}</span>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] capitalize"
+                        style={{ borderColor: catColor, color: catColor }}
+                      >
+                        {item.category}
+                      </Badge>
+                      {isExpanded ? (
+                        <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                      )}
+                    </div>
+                  </button>
+                  {isExpanded && (
+                    <div className="px-4 pb-4 pt-0 content-transition" style={{ borderLeftWidth: '4px', borderLeftColor: catColor, marginLeft: '16px', paddingLeft: '16px' }}>
+                      <p className="text-sm text-foreground/80">{item.definition}</p>
+                      <p className="text-xs text-muted-foreground mt-2 italic">
+                        <strong>Example:</strong> {item.example}
+                      </p>
+                      <div className="mt-2">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            toggleBookmark(item.term)
+                            toast({
+                              title: isBookmarked ? 'Bookmark Removed' : 'Bookmarked!',
+                              description: item.term,
+                            })
+                          }}
+                          className="p-1.5 rounded hover:bg-muted transition-colors inline-flex items-center gap-1 text-xs"
+                        >
+                          {isBookmarked ? (
+                            <><BookmarkCheck className="w-3.5 h-3.5 text-ems-teal" /> Saved</>
+                          ) : (
+                            <><Bookmark className="w-3.5 h-3.5 text-muted-foreground" /> Save</>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )
+          }
+
+          // Learning Mode: full definition with knowledge block styling
           return (
-            <Card key={item.term} className="hover:shadow-sm transition-shadow">
+            <Card
+              key={item.term}
+              className="card-modern overflow-hidden"
+            >
               <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-2">
+                <div
+                  className="flex items-start justify-between gap-2"
+                  style={{ borderLeftWidth: '4px', borderLeftColor: catColor, paddingLeft: '12px' }}
+                >
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
+                      <div
+                        className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0"
+                        style={{ backgroundColor: `color-mix(in srgb, ${catColor} 15%, transparent)` }}
+                      >
+                        <CatIcon className="w-3 h-3" style={{ color: catColor }} />
+                      </div>
                       <h4 className="font-semibold text-sm text-foreground">{item.term}</h4>
-                      <Badge variant="outline" className="text-[10px] capitalize">
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] capitalize"
+                        style={{ borderColor: catColor, color: catColor }}
+                      >
                         {item.category}
                       </Badge>
                     </div>
@@ -339,10 +667,12 @@ export function DefinitionsPanel() {
           )
         })}
         {filtered.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground">
-            <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p>No terms found</p>
-          </div>
+          <EmptyState
+            emoji="📖"
+            title="No terms found"
+            description="Try a different search term or category filter. You can also browse by letter using the alphabet above."
+            onClear={() => { setSearch(''); setActiveCategory('all'); setActiveLetter('') }}
+          />
         )}
       </div>
     </div>
@@ -351,6 +681,9 @@ export function DefinitionsPanel() {
 
 // ==================== DRUG REFERENCE ====================
 export function DrugReferencePanel() {
+  const { settings } = useAppStore()
+  const isQuickReview = settings.learningMode === 'quickReview'
+
   const [search, setSearch] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [filterScope, setFilterScope] = useState<string>('all')
@@ -391,32 +724,26 @@ export function DrugReferencePanel() {
         />
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3">
+      {/* Filter chips */}
+      <div className="flex flex-wrap gap-3 items-center">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">Scope:</span>
+          <span className="text-xs font-medium text-muted-foreground">Scope:</span>
           {['all', 'BLS', 'ALS'].map((scope) => (
-            <button
+            <FilterChip
               key={scope}
-              className={cn(
-                'px-2.5 py-1 rounded-full text-xs font-medium transition-all',
-                filterScope === scope
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
-              )}
+              label={scope === 'all' ? 'All' : scope}
+              active={filterScope === scope}
               onClick={() => setFilterScope(scope)}
-            >
-              {scope === 'all' ? 'All' : scope}
-            </button>
+              icon={scope === 'BLS' ? ShieldAlert : scope === 'ALS' ? Beaker : Filter}
+            />
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">Route:</span>
+          <span className="text-xs font-medium text-muted-foreground">Route:</span>
           <select
             value={filterRoute}
             onChange={(e) => setFilterRoute(e.target.value)}
-            className="text-xs rounded-md border border-input bg-background px-2 py-1"
+            className="text-xs rounded-full border border-input bg-background px-3 py-1.5 font-medium"
           >
             {routes.map((r) => (
               <option key={r} value={r}>
@@ -436,18 +763,87 @@ export function DrugReferencePanel() {
         {filtered.map((drug) => {
           const isExpanded = expandedId === drug.id
           const scopeColor = drug.scope === 'BLS' ? 'text-ems-teal' : drug.scope === 'ALS' ? 'text-ems-red' : 'text-primary'
+          const scopeBg = drug.scope === 'BLS' ? 'bg-ems-teal/10' : drug.scope === 'ALS' ? 'bg-ems-red/10' : 'bg-primary/10'
+          const borderColor = drug.scope === 'BLS' ? 'var(--cat-foundation)' : drug.scope === 'ALS' ? 'var(--cat-critical)' : 'var(--primary)'
 
+          // Quick Review Mode: drug name + key info only, expand for details
+          if (isQuickReview) {
+            return (
+              <Card key={drug.id} className="card-modern overflow-hidden">
+                <CardContent className="p-0">
+                  <button
+                    className="w-full text-left p-4"
+                    onClick={() => setExpandedId(isExpanded ? null : drug.id)}
+                    style={{ borderLeftWidth: '4px', borderLeftColor: borderColor, paddingLeft: '16px' }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0', scopeBg)}>
+                          <Pill className={cn('w-4 h-4', scopeColor)} />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-sm">{drug.genericName}</h4>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <Badge variant="outline" className="text-[10px]">{drug.drugClass}</Badge>
+                            <Badge variant="outline" className={cn('text-[10px]', scopeColor)}>
+                              {drug.scope}
+                            </Badge>
+                            <span className="text-[10px] text-muted-foreground">{drug.route}</span>
+                          </div>
+                        </div>
+                      </div>
+                      {isExpanded ? (
+                        <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      )}
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="px-4 pb-4 pt-0 content-transition space-y-3" style={{ paddingLeft: '20px' }}>
+                      <div className="border-t border-border pt-4" />
+                      <InfoRow icon={<ShieldAlert className="w-4 h-4 text-ems-red" />} label="Indications" items={drug.indications} />
+                      <InfoRow icon={<AlertTriangle className="w-4 h-4 text-amber-500" />} label="Contraindications" items={drug.contraindications} />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="p-3 rounded-lg bg-muted/50">
+                          <p className="text-xs font-semibold text-foreground mb-1">Adult Dose</p>
+                          <p className="text-sm text-foreground/70">{drug.adultDose}</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-muted/50">
+                          <p className="text-xs font-semibold text-foreground mb-1">Pediatric Dose</p>
+                          <p className="text-sm text-foreground/70">{drug.pediatricDose}</p>
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-lg bg-muted/50">
+                        <p className="text-xs font-semibold text-foreground mb-1">Route</p>
+                        <p className="text-sm text-foreground/70">{drug.route}</p>
+                      </div>
+                      <InfoRow icon={<Beaker className="w-4 h-4 text-purple-500" />} label="Side Effects" items={drug.sideEffects} />
+                      <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                        <p className="text-xs font-semibold text-primary mb-1">Special Notes (PH Context)</p>
+                        <p className="text-sm text-foreground/70">{drug.specialNotes}</p>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )
+          }
+
+          // Learning Mode: full card with knowledge block styling
           return (
-            <Card key={drug.id} className="hover:shadow-sm transition-shadow">
+            <Card key={drug.id} className="card-modern overflow-hidden">
               <CardContent className="p-4">
                 <button
                   className="w-full text-left"
                   onClick={() => setExpandedId(isExpanded ? null : drug.id)}
+                  style={{ borderLeftWidth: '4px', borderLeftColor: borderColor, paddingLeft: '12px' }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Pill className="w-4 h-4 text-primary" />
+                      <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0', scopeBg)}>
+                        <Pill className={cn('w-4 h-4', scopeColor)} />
                       </div>
                       <div>
                         <h4 className="font-semibold text-sm">{drug.genericName}</h4>
@@ -499,10 +895,12 @@ export function DrugReferencePanel() {
           )
         })}
         {filtered.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground">
-            <Pill className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p>No drugs found</p>
-          </div>
+          <EmptyState
+            emoji="💊"
+            title="No drugs found"
+            description="Try adjusting your search or scope/route filters. Remember to always verify drug information with your local protocols."
+            onClear={() => { setSearch(''); setFilterScope('all'); setFilterRoute('all') }}
+          />
         )}
       </div>
     </div>
@@ -535,26 +933,33 @@ export function StudySection() {
   const defaultTab = activeSubSection || 'acronyms'
 
   return (
-    <Tabs
-      defaultValue={defaultTab}
-      value={activeSubSection || undefined}
-      onValueChange={(v) => setActiveSubSection(v)}
-      className="content-transition"
-    >
-      <TabsList className="w-full justify-start mb-4">
-        <TabsTrigger value="acronyms" className="text-xs sm:text-sm">Acronyms</TabsTrigger>
-        <TabsTrigger value="definitions" className="text-xs sm:text-sm">Definitions</TabsTrigger>
-        <TabsTrigger value="drugs" className="text-xs sm:text-sm">Drug Reference</TabsTrigger>
-      </TabsList>
-      <TabsContent value="acronyms">
-        <AcronymsPanel />
-      </TabsContent>
-      <TabsContent value="definitions">
-        <DefinitionsPanel />
-      </TabsContent>
-      <TabsContent value="drugs">
-        <DrugReferencePanel />
-      </TabsContent>
-    </Tabs>
+    <div className="content-transition space-y-4">
+      {/* Mode Toggle at the top */}
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold text-lg text-foreground">Study Materials</h3>
+        <ModeToggle />
+      </div>
+
+      <Tabs
+        defaultValue={defaultTab}
+        value={activeSubSection || undefined}
+        onValueChange={(v) => setActiveSubSection(v)}
+      >
+        <TabsList className="w-full justify-start mb-4">
+          <TabsTrigger value="acronyms" className="text-xs sm:text-sm">Acronyms</TabsTrigger>
+          <TabsTrigger value="definitions" className="text-xs sm:text-sm">Definitions</TabsTrigger>
+          <TabsTrigger value="drugs" className="text-xs sm:text-sm">Drug Reference</TabsTrigger>
+        </TabsList>
+        <TabsContent value="acronyms">
+          <AcronymsPanel />
+        </TabsContent>
+        <TabsContent value="definitions">
+          <DefinitionsPanel />
+        </TabsContent>
+        <TabsContent value="drugs">
+          <DrugReferencePanel />
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

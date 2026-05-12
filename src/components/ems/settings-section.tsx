@@ -5,7 +5,9 @@ import { useAppStore, getLevelFromXp, getXpForNextLevel, BADGE_DEFINITIONS } fro
 import {
   Sun, Moon, Type, Palette, BarChart3, Trash2, Download,
   Info, Shield, Eye, Volume2, AlertTriangle, BookOpen,
-  ClipboardCheck, Heart, Zap, Flame, Award, Target, RotateCcw
+  ClipboardCheck, Heart, Zap, Flame, Award, Target, RotateCcw,
+  Clock, GraduationCap, Rocket, Trophy, Star, Sparkles,
+  CheckCircle2, Milestone, TrendingUp
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -29,8 +31,26 @@ import { useToast } from '@/hooks/use-toast'
 import { roadmapTopics } from '@/data/roadmap'
 import { BadgeDisplay, XPBar, GoalsTracker } from '@/components/ems/shared-components'
 
+// ==================== MILESTONE DEFINITIONS ====================
+const MILESTONE_INFO: Record<string, { label: string; icon: string; color: string }> = {
+  'first-topic': { label: 'First Topic Read', icon: '📖', color: 'bg-green-100 dark:bg-green-900/30 border-green-200 dark:border-green-800' },
+  'half-roadmap': { label: 'Halfway Through Roadmap', icon: '🏁', color: 'bg-amber-100 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800' },
+  'full-roadmap': { label: 'Roadmap Complete', icon: '🏆', color: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-200 dark:border-yellow-800' },
+  'first-quiz': { label: 'First Quiz Taken', icon: '📝', color: 'bg-blue-100 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800' },
+  'quiz-ace': { label: 'Quiz Ace (90%+)', icon: '⭐', color: 'bg-purple-100 dark:bg-purple-900/30 border-purple-200 dark:border-purple-800' },
+  'quiz-veteran': { label: '5 Quizzes Completed', icon: '🧠', color: 'bg-indigo-100 dark:bg-indigo-900/30 border-indigo-200 dark:border-indigo-800' },
+  'first-simulation': { label: 'First Simulation', icon: '🦸', color: 'bg-teal-100 dark:bg-teal-900/30 border-teal-200 dark:border-teal-800' },
+  'simulation-veteran': { label: '5 Simulations Done', icon: '🎖️', color: 'bg-orange-100 dark:bg-orange-900/30 border-orange-200 dark:border-orange-800' },
+  'streak-3': { label: '3-Day Streak', icon: '🔥', color: 'bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800' },
+  'streak-7': { label: '7-Day Streak', icon: '🔥', color: 'bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800' },
+  'streak-30': { label: '30-Day Streak', icon: '💎', color: 'bg-cyan-100 dark:bg-cyan-900/30 border-cyan-200 dark:border-cyan-800' },
+  'bookworm': { label: '10 Bookmarks', icon: '📚', color: 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800' },
+  'diagnostic-completed': { label: 'Diagnostic Done', icon: '🎯', color: 'bg-violet-100 dark:bg-violet-900/30 border-violet-200 dark:border-violet-800' },
+  'checklist-complete': { label: 'Full Checklist', icon: '✅', color: 'bg-lime-100 dark:bg-lime-900/30 border-lime-200 dark:border-lime-800' },
+}
+
 export function SettingsSection() {
-  const { settings, updateSettings, progress, resetProgress } = useAppStore()
+  const { settings, updateSettings, progress, resetProgress, setLearningMode, setDailyGoalMinutes } = useAppStore()
   const { toast } = useToast()
 
   const totalTopics = roadmapTopics.length
@@ -43,6 +63,15 @@ export function SettingsSection() {
   const totalBookmarks = progress.bookmarks.length
   const xpInfo = getXpForNextLevel(progress.xp)
 
+  // Calculate preparedness score
+  const roadmapProgress = totalTopics > 0 ? readTopics / totalTopics : 0
+  const quizReadiness = avgScore / 100
+  const simProgress = Math.min(progress.completedSimulations.length / 5, 1)
+  const diagnosticBonus = progress.diagnosticCompleted ? 0.1 : 0
+  const preparednessScore = Math.round(
+    (roadmapProgress * 0.35 + quizReadiness * 0.35 + simProgress * 0.2 + diagnosticBonus) * 100
+  )
+
   const accentColors = [
     { id: 'navy' as const, label: 'Navy Blue', color: '#1E3A5F' },
     { id: 'teal' as const, label: 'Medical Teal', color: '#2EC4B6' },
@@ -54,6 +83,8 @@ export function SettingsSection() {
     { id: 'medium' as const, label: 'Medium' },
     { id: 'large' as const, label: 'Large' },
   ]
+
+  const dailyGoalOptions = [5, 15, 30, 60]
 
   const handleExport = () => {
     const data = {
@@ -71,46 +102,238 @@ export function SettingsSection() {
     toast({ title: 'Exported!', description: 'Progress data downloaded as JSON' })
   }
 
+  // Preparedness level label
+  const getPreparednessLabel = (score: number) => {
+    if (score >= 85) return { label: 'Exam Ready', color: 'text-green-500', bg: 'bg-green-50 dark:bg-green-950/20' }
+    if (score >= 65) return { label: 'Almost There', color: 'text-amber-500', bg: 'bg-amber-50 dark:bg-amber-950/20' }
+    if (score >= 40) return { label: 'In Progress', color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/20' }
+    return { label: 'Getting Started', color: 'text-muted-foreground', bg: 'bg-muted/50' }
+  }
+
+  const prepInfo = getPreparednessLabel(preparednessScore)
+
   return (
     <div className="content-transition space-y-6">
       {/* XP & Gamification Summary */}
       <XPBar />
 
+      {/* Enhanced Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Card className="bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-800/30">
+        <Card className="card-modern bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/30 dark:to-amber-900/20 border-amber-200/50 dark:border-amber-800/30">
           <CardContent className="p-4 text-center">
-            <Zap className="w-6 h-6 mx-auto text-amber-500 mb-1" />
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center mx-auto mb-2">
+              <Zap className="w-5 h-5 text-amber-500" />
+            </div>
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{progress.xp}</p>
             <p className="text-xs text-muted-foreground">Total XP</p>
-            <p className="text-[10px] text-amber-500">Level {getLevelFromXp(progress.xp)}</p>
+            <div className="mt-1 flex items-center justify-center gap-1">
+              <Star className="w-3 h-3 text-amber-500" />
+              <p className="text-[10px] text-amber-500 font-medium">Level {getLevelFromXp(progress.xp)}</p>
+            </div>
           </CardContent>
         </Card>
-        <Card className="bg-orange-50/50 dark:bg-orange-950/20 border-orange-200/50 dark:border-orange-800/30">
+        <Card className="card-modern bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/30 dark:to-orange-900/20 border-orange-200/50 dark:border-orange-800/30">
           <CardContent className="p-4 text-center">
-            <Flame className="w-6 h-6 mx-auto text-orange-500 mb-1" />
+            <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center mx-auto mb-2">
+              <Flame className="w-5 h-5 text-orange-500" />
+            </div>
             <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{progress.streak}</p>
             <p className="text-xs text-muted-foreground">Day Streak</p>
-            <p className="text-[10px] text-orange-500">Keep it going!</p>
+            <p className="text-[10px] text-orange-500 font-medium mt-1">Keep it going! 🔥</p>
           </CardContent>
         </Card>
-        <Card className="bg-purple-50/50 dark:bg-purple-950/20 border-purple-200/50 dark:border-purple-800/30">
+        <Card className="card-modern bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-950/30 dark:to-purple-900/20 border-purple-200/50 dark:border-purple-800/30">
           <CardContent className="p-4 text-center">
-            <Award className="w-6 h-6 mx-auto text-purple-500 mb-1" />
+            <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center mx-auto mb-2">
+              <Award className="w-5 h-5 text-purple-500" />
+            </div>
             <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{progress.badges.length}/{BADGE_DEFINITIONS.length}</p>
             <p className="text-xs text-muted-foreground">Badges</p>
-            <p className="text-[10px] text-purple-500">{BADGE_DEFINITIONS.length - progress.badges.length} to unlock</p>
+            <p className="text-[10px] text-purple-500 font-medium mt-1">{BADGE_DEFINITIONS.length - progress.badges.length} to unlock</p>
           </CardContent>
         </Card>
       </div>
 
+      {/* Preparedness Score */}
+      <Card className="card-modern overflow-hidden">
+        <CardContent className="p-0">
+          <div className={cn('p-5', prepInfo.bg)}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-sm">Preparedness Score</h3>
+                  <p className="text-[10px] text-muted-foreground">Estimated exam readiness</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className={cn('text-3xl font-bold', prepInfo.color)}>{preparednessScore}%</p>
+                <Badge variant="outline" className={cn('text-[10px]', prepInfo.color, 'border-current/30')}>
+                  {prepInfo.label}
+                </Badge>
+              </div>
+            </div>
+            <Progress value={preparednessScore} className="h-2.5 [&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-ems-teal" />
+          </div>
+          <div className="grid grid-cols-3 gap-px bg-border">
+            <div className="bg-card p-3 text-center">
+              <p className="text-xs text-muted-foreground">Roadmap</p>
+              <p className="text-sm font-bold">{Math.round(roadmapProgress * 100)}%</p>
+              <p className="text-[9px] text-muted-foreground">35% weight</p>
+            </div>
+            <div className="bg-card p-3 text-center">
+              <p className="text-xs text-muted-foreground">Quiz Avg</p>
+              <p className="text-sm font-bold">{avgScore}%</p>
+              <p className="text-[9px] text-muted-foreground">35% weight</p>
+            </div>
+            <div className="bg-card p-3 text-center">
+              <p className="text-xs text-muted-foreground">Simulations</p>
+              <p className="text-sm font-bold">{Math.round(simProgress * 100)}%</p>
+              <p className="text-[9px] text-muted-foreground">30% weight</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Badges */}
       <BadgeDisplay />
+
+      {/* Milestones */}
+      <Card className="card-modern">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-sm flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-amber-500" />
+              Milestones
+            </h3>
+            <Badge variant="outline" className="text-[10px]">
+              {progress.milestones.length} achieved
+            </Badge>
+          </div>
+
+          {progress.milestones.length === 0 ? (
+            <div className="text-center py-6">
+              <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mx-auto mb-2">
+                <Milestone className="w-6 h-6 text-muted-foreground/50" />
+              </div>
+              <p className="text-xs text-muted-foreground">Start studying to unlock your first milestone!</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Read a topic, take a quiz, or complete a simulation</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto custom-scrollbar">
+              {progress.milestones.map((milestone) => {
+                const info = MILESTONE_INFO[milestone]
+                return (
+                  <div
+                    key={milestone}
+                    className={cn(
+                      'flex items-center gap-2 p-2.5 rounded-lg border milestone-celebrate',
+                      info?.color || 'bg-muted/30 border-border'
+                    )}
+                  >
+                    <span className="text-lg flex-shrink-0">{info?.icon || '🏆'}</span>
+                    <span className="text-[11px] font-medium leading-tight">{info?.label || milestone}</span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Learning Goals */}
       <GoalsTracker />
 
+      {/* Learning Mode & Daily Goal */}
+      <Card className="card-modern">
+        <CardHeader>
+          <CardTitle className="text-sm flex items-center gap-2">
+            <GraduationCap className="w-4 h-4" /> Learning Preferences
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {/* Learning Mode Toggle */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Rocket className="w-4 h-4" />
+              <div>
+                <p className="text-sm font-medium">Learning Mode</p>
+                <p className="text-xs text-muted-foreground">Choose your study pace</p>
+              </div>
+            </div>
+            <div className="mode-toggle bg-muted">
+              <div
+                className={cn(
+                  'mode-toggle-slider',
+                  settings.learningMode === 'quickReview' ? 'translate-x-full' : 'translate-x-0'
+                )}
+              />
+              <button
+                className={cn('mode-toggle-option', settings.learningMode === 'learning' && 'active')}
+                onClick={() => setLearningMode('learning')}
+              >
+                <GraduationCap className="w-3.5 h-3.5 mr-1.5" />
+                Learning
+              </button>
+              <button
+                className={cn('mode-toggle-option', settings.learningMode === 'quickReview' && 'active')}
+                onClick={() => setLearningMode('quickReview')}
+              >
+                <Rocket className="w-3.5 h-3.5 mr-1.5" />
+                Quick Review
+              </button>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2">
+              {settings.learningMode === 'learning'
+                ? '📖 Full explanations, detailed content, step-by-step guidance'
+                : '⚡ Key points only, flashcards format, quick summaries'}
+            </p>
+          </div>
+
+          <Separator />
+
+          {/* Daily Goal */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="w-4 h-4" />
+              <div>
+                <p className="text-sm font-medium">Daily Goal</p>
+                <p className="text-xs text-muted-foreground">Set your daily study target</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {dailyGoalOptions.map((minutes) => (
+                <button
+                  key={minutes}
+                  className={cn(
+                    'relative flex flex-col items-center p-3 rounded-xl border-2 transition-all',
+                    settings.dailyGoalMinutes === minutes
+                      ? 'border-primary bg-primary/5 shadow-sm'
+                      : 'border-border bg-card hover:border-primary/30 hover:bg-muted/30'
+                  )}
+                  onClick={() => setDailyGoalMinutes(minutes)}
+                >
+                  {settings.dailyGoalMinutes === minutes && (
+                    <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                      <CheckCircle2 className="w-3 h-3 text-primary-foreground" />
+                    </div>
+                  )}
+                  <span className="text-lg font-bold">{minutes}</span>
+                  <span className="text-[10px] text-muted-foreground">min</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2">
+              💡 Recommended: 15 min/day builds a strong habit
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Appearance */}
-      <Card>
+      <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
             <Palette className="w-4 h-4" /> Appearance
@@ -195,36 +418,36 @@ export function SettingsSection() {
       </Card>
 
       {/* Progress & Data */}
-      <Card>
+      <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
             <BarChart3 className="w-4 h-4" /> Progress & Data
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* Summary stats */}
+          {/* Summary stats - enhanced with gradient backgrounds */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="p-3 rounded-lg bg-muted/50 text-center">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-primary/5 to-primary/10 text-center border border-primary/10">
               <BookOpen className="w-5 h-5 mx-auto mb-1 text-primary" />
               <p className="text-lg font-bold">{readTopics}/{totalTopics}</p>
               <p className="text-[10px] text-muted-foreground">Topics Read</p>
             </div>
-            <div className="p-3 rounded-lg bg-muted/50 text-center">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-teal-500/5 to-teal-500/10 text-center border border-teal-500/10">
               <ClipboardCheck className="w-5 h-5 mx-auto mb-1 text-ems-teal" />
               <p className="text-lg font-bold">{totalQuizzes}</p>
               <p className="text-[10px] text-muted-foreground">Quizzes Taken</p>
             </div>
-            <div className="p-3 rounded-lg bg-muted/50 text-center">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-red-500/5 to-red-500/10 text-center border border-red-500/10">
               <BarChart3 className="w-5 h-5 mx-auto mb-1 text-ems-red" />
               <p className="text-lg font-bold">{avgScore}%</p>
               <p className="text-[10px] text-muted-foreground">Avg Score</p>
             </div>
-            <div className="p-3 rounded-lg bg-muted/50 text-center">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500/5 to-purple-500/10 text-center border border-purple-500/10">
               <Heart className="w-5 h-5 mx-auto mb-1 text-purple-500" />
               <p className="text-lg font-bold">{totalSimulations}</p>
               <p className="text-[10px] text-muted-foreground">Simulations</p>
             </div>
-            <div className="p-3 rounded-lg bg-muted/50 text-center">
+            <div className="p-3 rounded-xl bg-gradient-to-br from-amber-500/5 to-amber-500/10 text-center border border-amber-500/10 sm:col-span-1 col-span-2">
               <BookOpen className="w-5 h-5 mx-auto mb-1 text-amber-500" />
               <p className="text-lg font-bold">{totalBookmarks}</p>
               <p className="text-[10px] text-muted-foreground">Bookmarks</p>
@@ -310,7 +533,7 @@ export function SettingsSection() {
       </Card>
 
       {/* Accessibility */}
-      <Card>
+      <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
             <Eye className="w-4 h-4" /> Accessibility
@@ -376,7 +599,7 @@ export function SettingsSection() {
       </Card>
 
       {/* About */}
-      <Card>
+      <Card className="card-modern">
         <CardHeader>
           <CardTitle className="text-sm flex items-center gap-2">
             <Info className="w-4 h-4" /> About
